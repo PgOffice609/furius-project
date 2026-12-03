@@ -1,31 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  /* Primitives — Sincronizados 1:1 com Figma Design System */
-  --furius-obsidian-950: #05060A;
-  --furius-obsidian-900: #0B0E14;
-  --furius-obsidian-800: #121722;
-  --furius-obsidian-700: #1E2636;
-  --furius-titanium-50:  #F8FAFC;
-  --furius-titanium-200: #CBD5E1;
-  --furius-titanium-400: #94A3B8;
-  --furius-magma-500:    #FF2E00;
-  --furius-magma-600:    #CC2500;
-  --furius-hydro-400:    #00E5FF;
-  --furius-emerald-400:  #10B981;
+  /* Paleta Radical Monocromática & Vermelho Furius */
+  --furius-black-950:   #030304;
+  --furius-carbon-900:  #0A0A0C;
+  --furius-zinc-850:    #121215;
+  --furius-zinc-800:    #1C1C21;
+  --furius-zinc-700:    #2A2A32;
+  --furius-silver-400:  #9E9EA8;
+  --furius-silver-200:  #D4D4DC;
+  --furius-white:       #FFFFFF;
+  --furius-crimson-500: #E10600;
+  --furius-crimson-400: #FF1E1E;
+  --furius-crimson-700: #8A0300;
 
-  /* Semantic Tokens */
-  --color-bg-canvas:     var(--furius-obsidian-950);
-  --color-bg-surface:    var(--furius-obsidian-900);
-  --color-bg-elevated:   var(--furius-obsidian-800);
-  --color-brand-primary: var(--furius-magma-500);
-  --color-brand-hydro:   var(--furius-hydro-400);
-  --color-status-ready:  var(--furius-emerald-400);
-  --color-text-primary:  var(--furius-titanium-50);
-  --color-text-secondary:var(--furius-titanium-200);
-  --color-text-muted:    var(--furius-titanium-400);
-  --color-border-subtle: var(--furius-obsidian-700);
-  --color-border-accent: var(--furius-magma-500);
+  /* Tokens Semânticos */
+  --color-bg-canvas:      var(--furius-black-950);
+  --color-bg-surface:     var(--furius-carbon-900);
+  --color-bg-elevated:    var(--furius-zinc-850);
+  --color-brand-primary:  var(--furius-crimson-500);
+  --color-brand-glow:     var(--furius-crimson-400);
+  --color-text-primary:   var(--furius-white);
+  --color-text-secondary: var(--furius-silver-200);
+  --color-text-muted:     var(--furius-silver-400);
+  --color-border-subtle:  var(--furius-zinc-800);
+  --color-border-accent:  var(--furius-crimson-500);
 
   --font-display: 'Chakra Petch', sans-serif;
   --font-sans: 'Space Grotesk', sans-serif;
@@ -40,6 +39,16 @@
     scroll-behavior: smooth;
   }
 
+  @media (pointer: fine) {
+    body.custom-cursor-ready,
+    body.custom-cursor-ready a,
+    body.custom-cursor-ready button,
+    body.custom-cursor-ready input,
+    body.custom-cursor-ready select {
+      cursor: none !important;
+    }
+  }
+
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }
@@ -49,103 +58,128 @@
   }
 }
 
-/* Custom Scrollbar Minimalista */
+/* Scrollbar Aço & Vermelho */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #05060A;
+  background: #030304;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1E2636;
-  border-radius: 3px;
+  background: #27272E;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #FF2E00;
+  background: #E10600;
 }
 
-/* Texturas CAD & Glass Cockpit */
+/* Grades Táticas CAD em Branco/Cinza & Vermelho Sutil */
 .bg-cad-grid {
   background-image:
-    linear-gradient(to right, rgba(0, 229, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 229, 255, 0.045) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 52px 52px;
 }
 
 .bg-radial-glow {
-  background: radial-gradient(circle at 50% 35%, rgba(0, 229, 255, 0.09), rgba(255, 46, 0, 0.05) 42%, transparent 72%);
+  background: radial-gradient(
+    circle at 55% 35%,
+    rgba(225, 6, 0, 0.14),
+    rgba(255, 255, 255, 0.03) 40%,
+    transparent 72%
+  );
 }
 
 .glass-panel {
-  background: rgba(11, 14, 20, 0.78);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.glass-panel-hydro {
-  background: rgba(8, 13, 22, 0.84);
+  background: rgba(10, 10, 12, 0.82);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(0, 229, 255, 0.25);
-  box-shadow: 0 0 32px rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
-/* Botões Chamfered Estilo Aeroespacial */
+.glass-panel-crimson {
+  background: rgba(12, 8, 9, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(225, 6, 0, 0.45);
+  box-shadow: 0 0 36px rgba(225, 6, 0, 0.16);
+}
+
+/* Tipografia Vazada Radical (Stroke Text) */
+.text-stroke-zinc {
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.22);
+  color: transparent;
+}
+
+.text-stroke-red {
+  -webkit-text-stroke: 1.5px rgba(225, 6, 0, 0.65);
+  color: transparent;
+}
+
+/* Recortes Aeroespaciais */
 .clip-chamfer {
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
 }
 
 .clip-chamfer-sm {
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
 }
 
-/* Range Slider Customizado para Simulador de Aceleração */
+/* Manete de Aceleração Preto/Prata/Vermelho */
 input[type='range'].furius-slider {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
-  cursor: pointer;
 }
 input[type='range'].furius-slider::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #00E5FF 0%, #FF2E00 100%);
+  background: linear-gradient(90deg, #3F3F46 0%, #FFFFFF 45%, #E10600 100%);
 }
 input[type='range'].furius-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
-  margin-top: -7px;
-  border-radius: 50%;
-  background: #F8FAFC;
-  border: 3px solid #FF2E00;
-  box-shadow: 0 0 16px rgba(255, 46, 0, 0.8);
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: #FFFFFF;
+  border: 3px solid #E10600;
+  box-shadow: 0 0 20px rgba(225, 6, 0, 0.9);
   transition: transform 0.15s ease;
 }
 input[type='range'].furius-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.18);
+  transform: rotate(45deg) scale(1.2);
 }
 
-@keyframes pulseRing {
-  0% { transform: scale(0.85); opacity: 0.9; }
-  75% { transform: scale(2.1); opacity: 0; }
-  100% { transform: scale(2.1); opacity: 0; }
+/* Animações Laser & Scanline */
+@keyframes pulseRingRed {
+  0% { transform: scale(0.85); opacity: 0.95; }
+  75% { transform: scale(2.3); opacity: 0; }
+  100% { transform: scale(2.3); opacity: 0; }
 }
 
 .animate-pulse-ring {
-  animation: pulseRing 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: pulseRingRed 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-@keyframes marqueeScroll {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+@keyframes scanlineSweep {
+  0% { transform: translateY(-100%); opacity: 0; }
+  20% { opacity: 0.45; }
+  80% { opacity: 0.45; }
+  100% { transform: translateY(500%); opacity: 0; }
 }
 
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 32s linear infinite;
+.animate-scanline {
+  animation: scanlineSweep 4.8s linear infinite;
+}
+
+@keyframes redlineFlash {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.75; }
+}
+
+.animate-redline {
+  animation: redlineFlash 0.9s ease-in-out infinite;
 }

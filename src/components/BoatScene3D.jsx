@@ -1,19 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { Maximize2, Minimize2 } from 'lucide-react';
 import { HOTSPOTS_3D } from '../data/furiusData';
 import { soundFX } from '../utils/soundEngine';
 
 // ============================================================================
-// GERADOR DE ENVIRONMENT MAP PROCEDURAL (REFLEXOS PBR SHOWROOM & HORIZONTE)
+// GERADOR DE ENVIRONMENT MAP PROCEDURAL (PRETO OBSIDIANA, PRATA & VERMELHO)
 // ============================================================================
 function createProceduralEnvMap(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color('#050811');
+  envScene.background = new THREE.Color('#040406');
 
-  // Domo gradiente horizonte náutico
   const skyGeo = new THREE.SphereGeometry(40, 32, 24);
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
@@ -29,33 +29,32 @@ function createProceduralEnvMap(renderer) {
       varying vec3 vWorldPos;
       void main() {
         float h = normalize(vWorldPos).y;
-        vec3 deep = vec3(0.015, 0.022, 0.045);
-        vec3 horizon = vec3(0.02, 0.14, 0.22);
-        vec3 zenith = vec3(0.01, 0.015, 0.03);
-        vec3 col = h > 0.0 ? mix(horizon, zenith, pow(h, 0.55)) : mix(horizon * 0.5, deep, pow(-h, 0.5));
+        vec3 deep = vec3(0.012, 0.012, 0.015);
+        vec3 horizon = vec3(0.14, 0.14, 0.16);
+        vec3 zenith = vec3(0.015, 0.015, 0.02);
+        vec3 col = h > 0.0 ? mix(horizon, zenith, pow(h, 0.55)) : mix(horizon * 0.45, deep, pow(-h, 0.5));
         gl_FragColor = vec4(col, 1.0);
       }
     `,
   });
   envScene.add(new THREE.Mesh(skyGeo, skyMat));
 
-  // Softboxes de estúdio para reflexos metálicos nítidos no casco
-  const stripGeo = new THREE.PlaneGeometry(26, 2.2);
+  const stripGeo = new THREE.PlaneGeometry(28, 2.4);
   const stripWhite = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-  const stripHydro = new THREE.MeshBasicMaterial({ color: 0x00e5ff, side: THREE.DoubleSide });
-  const stripMagma = new THREE.MeshBasicMaterial({ color: 0xff2e00, side: THREE.DoubleSide });
+  const stripSilver = new THREE.MeshBasicMaterial({ color: 0xd4d4dc, side: THREE.DoubleSide });
+  const stripCrimson = new THREE.MeshBasicMaterial({ color: 0xe10600, side: THREE.DoubleSide });
 
   const overhead = new THREE.Mesh(stripGeo, stripWhite);
   overhead.position.set(0, 14, 0);
   overhead.rotation.x = Math.PI / 2;
   envScene.add(overhead);
 
-  const rimLeft = new THREE.Mesh(stripGeo, stripHydro);
+  const rimLeft = new THREE.Mesh(stripGeo, stripSilver);
   rimLeft.position.set(-13, 6, 2);
   rimLeft.lookAt(0, 0, 0);
   envScene.add(rimLeft);
 
-  const rimRight = new THREE.Mesh(stripGeo, stripMagma);
+  const rimRight = new THREE.Mesh(stripGeo, stripCrimson);
   rimRight.position.set(13, 5, -3);
   rimRight.lookAt(0, 0, 0);
   envScene.add(rimRight);
@@ -65,15 +64,15 @@ function createProceduralEnvMap(renderer) {
   skyMat.dispose();
   stripGeo.dispose();
   stripWhite.dispose();
-  stripHydro.dispose();
-  stripMagma.dispose();
+  stripSilver.dispose();
+  stripCrimson.dispose();
   pmrem.dispose();
 
   return target.texture;
 }
 
 // ============================================================================
-// TEXTURAS PROCEDURAIS EM CANVAS (PISO EVA CNC & TELAS SONAR GLASS COCKPIT)
+// TEXTURAS PROCEDURAIS EM CANVAS (PISO EVA CNC PRETO/VERMELHO & SONAR TÁTICO)
 // ============================================================================
 function createEvaDeckTexture() {
   const canvas = document.createElement('canvas');
@@ -81,11 +80,10 @@ function createEvaDeckTexture() {
   canvas.height = 512;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#141820';
+  ctx.fillStyle = '#121216';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Frisos usinados em CNC
-  ctx.strokeStyle = '#07090D';
+  ctx.strokeStyle = '#050507';
   ctx.lineWidth = 4;
   for (let x = 16; x < 512; x += 24) {
     ctx.beginPath();
@@ -94,12 +92,11 @@ function createEvaDeckTexture() {
     ctx.stroke();
   }
 
-  // Moldura perimetral esportiva Furius
-  ctx.strokeStyle = '#FF2E00';
+  ctx.strokeStyle = '#E10600';
   ctx.lineWidth = 6;
   ctx.strokeRect(14, 14, 484, 484);
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
   ctx.lineWidth = 2;
   ctx.strokeRect(26, 26, 460, 460);
 
@@ -116,11 +113,10 @@ function createSonarScreenTexture() {
   canvas.height = 128;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#040B14';
+  ctx.fillStyle = '#060608';
   ctx.fillRect(0, 0, 256, 128);
 
-  // Grade batimétrica SideScan
-  ctx.strokeStyle = 'rgba(0, 229, 255, 0.22)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
   ctx.lineWidth = 1;
   for (let i = 0; i < 256; i += 24) {
     ctx.beginPath();
@@ -135,25 +131,23 @@ function createSonarScreenTexture() {
     ctx.stroke();
   }
 
-  // Curva de fundo do sonar
   ctx.beginPath();
   ctx.moveTo(0, 96);
   for (let x = 0; x <= 256; x += 8) {
     const y = 82 + Math.sin(x * 0.06) * 16 + Math.cos(x * 0.15) * 6;
     ctx.lineTo(x, y);
   }
-  ctx.strokeStyle = '#00E5FF';
+  ctx.strokeStyle = '#E10600';
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  // Alvos de cardume & telemetria Mercury
-  ctx.fillStyle = '#FF2E00';
-  ctx.fillRect(12, 12, 68, 18);
+  ctx.fillStyle = '#E10600';
+  ctx.fillRect(12, 12, 72, 18);
   ctx.fillStyle = '#FFFFFF';
   ctx.font = 'bold 11px monospace';
-  ctx.fillText('68.4 KN', 18, 25);
-  ctx.fillStyle = '#00E5FF';
-  ctx.fillText('SONAR UHD', 165, 24);
+  ctx.fillText('88.0 KN', 18, 25);
+  ctx.fillStyle = '#D4D4DC';
+  ctx.fillText('SONAR PRO', 162, 24);
 
   return new THREE.CanvasTexture(canvas);
 }
@@ -163,19 +157,16 @@ function createSonarScreenTexture() {
 // ============================================================================
 function createSteppedHullGeometry() {
   const stations = 48;
-  const halfLength = 2.75; // Comprimento base ~5.5 unidades (escalado pelo modelo)
+  const halfLength = 2.75;
   const positions = [];
   const uvs = [];
   const indices = [];
-
-  // 13 pontos de seção transversal (bombordo -> quilha -> estibordo -> borda interna)
   const ptsPerRing = 13;
 
   for (let i = 0; i <= stations; i++) {
-    const t = i / stations; // 0 = popa (transom), 1 = bico de proa (bow)
+    const t = i / stations;
     const z = -halfLength + t * (halfLength * 2);
 
-    // Largura (meia-boca): larga da popa até 60%, afinando suavemente em ogiva até a proa
     let halfBeam;
     if (t < 0.62) {
       halfBeam = 0.96 + Math.sin((t / 0.62) * Math.PI * 0.5) * 0.1;
@@ -184,16 +175,12 @@ function createSteppedHullGeometry() {
       halfBeam = 1.06 * Math.pow(Math.max(0.015, 1 - Math.pow(u, 1.55)), 0.82);
     }
 
-    // Degraus hidrodinâmicos Stepped-V (dupla quebra real na parte inferior do casco!)
     let stepLift = 0;
     if (t > 0.28) stepLift += 0.032;
     if (t > 0.54) stepLift += 0.032;
 
-    // Quilha sobe suavemente rumo à proa (sheer & bow entry)
     const bowRise = t > 0.68 ? Math.pow((t - 0.68) / 0.32, 1.85) * 0.52 : 0;
     const keelY = -0.36 + stepLift + bowRise;
-
-    // Borda livre (gunwale sheer line) sobe de forma agressiva na proa
     const gunwaleY = 0.28 + Math.pow(t, 1.7) * 0.16;
     const chineY = keelY + 0.15 + (1 - t) * 0.04;
     const chineW = halfBeam * 0.84;
@@ -202,19 +189,19 @@ function createSteppedHullGeometry() {
     const coamingW = Math.max(0.01, halfBeam * 0.86);
 
     const ring = [
-      [-coamingW, gunwaleY - 0.02, z],     // 0: Aba interna bombordo
-      [-halfBeam, gunwaleY, z],            // 1: Verdugo bombordo
-      [-halfBeam * 0.96, chineY + 0.16, z],// 2: Costado superior bombordo
-      [-chineW, chineY, z],                // 3: Chine reverso bombordo
-      [-strakeW, strakeY, z],              // 4: Strake hidrodinâmico bombordo
-      [-0.04 * (1 - t * 0.8), keelY + 0.01, z], // 5: Pad de planeio bombordo
-      [0, keelY, z],                       // 6: Quilha central V
-      [0.04 * (1 - t * 0.8), keelY + 0.01, z],  // 7: Pad de planeio estibordo
-      [strakeW, strakeY, z],               // 8: Strake hidrodinâmico estibordo
-      [chineW, chineY, z],                 // 9: Chine reverso estibordo
-      [halfBeam * 0.96, chineY + 0.16, z], // 10: Costado superior estibordo
-      [halfBeam, gunwaleY, z],             // 11: Verdugo estibordo
-      [coamingW, gunwaleY - 0.02, z],      // 12: Aba interna estibordo
+      [-coamingW, gunwaleY - 0.02, z],
+      [-halfBeam, gunwaleY, z],
+      [-halfBeam * 0.96, chineY + 0.16, z],
+      [-chineW, chineY, z],
+      [-strakeW, strakeY, z],
+      [-0.04 * (1 - t * 0.8), keelY + 0.01, z],
+      [0, keelY, z],
+      [0.04 * (1 - t * 0.8), keelY + 0.01, z],
+      [strakeW, strakeY, z],
+      [chineW, chineY, z],
+      [halfBeam * 0.96, chineY + 0.16, z],
+      [halfBeam, gunwaleY, z],
+      [coamingW, gunwaleY - 0.02, z],
     ];
 
     for (let j = 0; j < ptsPerRing; j++) {
@@ -234,7 +221,6 @@ function createSteppedHullGeometry() {
     }
   }
 
-  // Fechamento do Espelho de Popa (Transom em t = 0)
   const transomCenterIdx = positions.length / 3;
   positions.push(0, 0.05, -halfLength);
   uvs.push(0.5, 0);
@@ -250,9 +236,6 @@ function createSteppedHullGeometry() {
   return geo;
 }
 
-// ============================================================================
-// PRESETS DE CÂMERA CINEMATOGRÁFICA
-// ============================================================================
 const CAMERA_PRESETS = {
   hero:    { pos: [5.05, 2.1,  4.55], target: [0, 0.16, 0.05] },
   quarter: { pos: [4.85, 2.15, 4.25], target: [0, 0.18, 0] },
@@ -265,7 +248,7 @@ const CAMERA_PRESETS = {
 };
 
 // ============================================================================
-// COMPONENTE PRINCIPAL: BOAT SCENE 3D WEBGL
+// COMPONENTE PRINCIPAL: BOAT SCENE 3D WEBGL (EDIÇÃO BLACK, SILVER & RED)
 // ============================================================================
 export default function BoatScene3D({
   model,
@@ -273,20 +256,22 @@ export default function BoatScene3D({
   motor,
   selectedAccs = ['eva', 'sonar', 'led'],
   cameraPreset = 'quarter',
-  envMode = 'ocean', // 'ocean' | 'showroom' | 'xray'
-  throttle = 28,     // 0 a 100
+  envMode = 'ocean',
+  throttle = 28,
   showHotspots = true,
   activeHotspotId = null,
   onSelectHotspot,
   allowWheelZoom = false,
+  enableFullscreenToggle = true,
   className = '',
 }) {
+  const wrapperRef = useRef(null);
   const mountRef = useRef(null);
   const hotspotRefs = useRef({});
   const [touchInteractive, setTouchInteractive] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Refs mutáveis lidas no loop de 60fps sem recriar o contexto WebGL
   const stateRef = useRef({
     model,
     hullColor,
@@ -313,12 +298,27 @@ export default function BoatScene3D({
 
   useEffect(() => {
     const checkMobile = () => setIsMobileViewport(window.innerWidth < 768);
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
     checkMobile();
     window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => {
+      window.removeEventListener('resize', checkMobile);
+      document.removeEventListener('fullscreenchange', onFsChange);
+    };
   }, []);
 
-  // Referências para atualizar materiais e subgrupos reativamente
+  const toggleFullscreen = () => {
+    soundFX.playWhoosh();
+    const el = wrapperRef.current;
+    if (!el) return;
+    if (!document.fullscreenElement) {
+      el.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+
   const sceneRefs = useRef(null);
   const orbitRef = useRef({
     isDragging: false,
@@ -329,7 +329,6 @@ export default function BoatScene3D({
     radiusScale: 1,
   });
 
-  // Resetar offsets de órbita ao trocar de preset de câmera
   useEffect(() => {
     orbitRef.current.thetaOffset = 0;
     orbitRef.current.phiOffset = 0;
@@ -343,7 +342,6 @@ export default function BoatScene3D({
     const width = container.clientWidth || 800;
     const height = container.clientHeight || 500;
 
-    // 1. Renderer WebGL de Alta Precisão
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: true,
@@ -352,36 +350,36 @@ export default function BoatScene3D({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.22;
+    renderer.toneMappingExposure = 1.25;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2('#05060A', 0.042);
+    scene.fog = new THREE.FogExp2('#030304', 0.042);
 
     const envMap = createProceduralEnvMap(renderer);
     scene.environment = envMap;
 
     const camera = new THREE.PerspectiveCamera(39, width / height, 0.1, 120);
-    camera.position.set(4.1, 1.95, 3.55);
-    const currentLookAt = new THREE.Vector3(0, 0.2, 0);
+    camera.position.set(4.85, 2.15, 4.25);
+    const currentLookAt = new THREE.Vector3(0, 0.18, 0);
 
-    // 2. Iluminação Dramática Naval
-    const ambient = new THREE.AmbientLight('#94A3B8', 0.65);
+    // Iluminação Dramática Monocromática & Vermelho Furius
+    const ambient = new THREE.AmbientLight('#D4D4DC', 0.62);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight('#F8FAFC', 2.4);
+    const keyLight = new THREE.DirectionalLight('#FFFFFF', 2.55);
     keyLight.position.set(6, 9, 5);
     scene.add(keyLight);
 
-    const hydroRim = new THREE.DirectionalLight('#00E5FF', 1.65);
-    hydroRim.position.set(-7, 3.5, -4);
-    scene.add(hydroRim);
+    const silverRim = new THREE.DirectionalLight('#E4E4E7', 1.5);
+    silverRim.position.set(-7, 4, -4);
+    scene.add(silverRim);
 
-    const magmaRim = new THREE.PointLight('#FF2E00', 2.2, 14);
-    magmaRim.position.set(3.5, 1.6, -3.5);
-    scene.add(magmaRim);
+    const crimsonRim = new THREE.PointLight('#E10600', 2.9, 15);
+    crimsonRim.position.set(3.5, 1.6, -3.5);
+    scene.add(crimsonRim);
 
-    // 3. Superfície Oceânica Custom GLSL Shader
+    // Superfície Oceânica Custom GLSL Shader (Obsidiana Líquida + Espuma Branca + Brilho Carmesim)
     const oceanGeo = new THREE.PlaneGeometry(65, 65, 128, 128);
     oceanGeo.rotateX(-Math.PI / 2);
     const oceanMat = new THREE.ShaderMaterial({
@@ -389,7 +387,7 @@ export default function BoatScene3D({
       uniforms: {
         uTime: { value: 0 },
         uThrottle: { value: 0.28 },
-        uGlowColor: { value: new THREE.Color('#00E5FF') },
+        uGlowColor: { value: new THREE.Color('#E10600') },
         uGlowStrength: { value: 1.0 },
       },
       vertexShader: `
@@ -400,18 +398,17 @@ export default function BoatScene3D({
 
         void main() {
           vec3 p = position;
-          float speed = 1.2 + uThrottle * 5.5;
+          float speed = 1.2 + uThrottle * 6.2;
           float w1 = sin(p.x * 1.35 + uTime * 1.4) * cos(p.z * 1.1 - uTime * speed) * 0.055;
           float w2 = sin(p.x * 3.1 - uTime * 2.1 + p.z * 2.4) * 0.022;
 
-          // Esteira em V atrás da popa (z < -2.3)
           float wakeZone = smoothstep(-2.1, -3.2, p.z);
           float spread = max(0.35, (-p.z - 2.0) * 0.42);
           float wakeProfile = exp(-pow(abs(p.x) - spread * 0.55, 2.0) / (0.18 + spread * 0.15));
-          float wakeTurb = sin(p.z * 7.0 - uTime * (4.0 + uThrottle * 14.0)) * 0.045 * uThrottle;
+          float wakeTurb = sin(p.z * 7.0 - uTime * (4.5 + uThrottle * 15.0)) * 0.048 * uThrottle;
 
           p.y += w1 + w2 + wakeZone * wakeProfile * wakeTurb;
-          vWave = w1 + w2 + wakeZone * wakeProfile * (0.35 + uThrottle * 0.85);
+          vWave = w1 + w2 + wakeZone * wakeProfile * (0.35 + uThrottle * 0.9);
           vPos = p;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
         }
@@ -427,29 +424,29 @@ export default function BoatScene3D({
           float dist = length(vPos.xz);
           float fade = 1.0 - smoothstep(10.0, 30.0, dist);
 
-          vec3 deepCol = vec3(0.016, 0.028, 0.052);
-          vec3 crestCol = vec3(0.0, 0.45, 0.62);
-          vec3 foamCol = vec3(0.82, 0.96, 1.0);
+          vec3 deepCol = vec3(0.015, 0.015, 0.018);
+          vec3 crestCol = vec3(0.22, 0.22, 0.25);
+          vec3 foamCol = vec3(0.96, 0.96, 0.98);
 
           float crest = smoothstep(0.01, 0.09, vWave);
-          vec3 col = mix(deepCol, crestCol, crest * 0.65);
+          vec3 col = mix(deepCol, crestCol, crest * 0.68);
 
-          // Espuma hidrodinâmica na esteira da hélice
+          // Espuma branca pura na esteira da hélice
           float sternDist = smoothstep(-2.2, -14.0, vPos.z);
-          float wakeFoam = smoothstep(0.22, 0.68, vWave) * (0.25 + uThrottle * 0.95) * (1.0 - sternDist * 0.65);
-          col = mix(col, foamCol, clamp(wakeFoam, 0.0, 0.82));
+          float wakeFoam = smoothstep(0.22, 0.68, vWave) * (0.28 + uThrottle * 1.0) * (1.0 - sternDist * 0.65);
+          col = mix(col, foamCol, clamp(wakeFoam, 0.0, 0.88));
 
-          // Luz subaquática Hydro-Glow na popa
-          float ledPool = exp(-length(vPos.xz - vec2(0.0, -3.1)) * 0.85) * uGlowStrength;
-          col += uGlowColor * ledPool * 0.55;
+          // Luz subaquática Crimson-Glow na popa
+          float ledPool = exp(-length(vPos.xz - vec2(0.0, -3.1)) * 0.82) * uGlowStrength;
+          col += uGlowColor * ledPool * 0.68;
 
-          // Grade sutil de telemetria náutica sobre a água
+          // Grade tática sutil em prata/vermelho sobre a água
           float gx = abs(fract(vPos.x * 0.5 - 0.5) - 0.5) / fwidth(vPos.x * 0.5);
           float gz = abs(fract(vPos.z * 0.5 - 0.5) - 0.5) / fwidth(vPos.z * 0.5);
           float grid = 1.0 - min(min(gx, gz), 1.0);
-          col += vec3(0.0, 0.9, 1.0) * grid * 0.06 * fade;
+          col += vec3(0.85, 0.1, 0.08) * grid * 0.065 * fade;
 
-          gl_FragColor = vec4(col, fade * 0.94);
+          gl_FragColor = vec4(col, fade * 0.96);
         }
       `,
     });
@@ -457,14 +454,14 @@ export default function BoatScene3D({
     oceanMesh.position.y = -0.22;
     scene.add(oceanMesh);
 
-    // 4. Piso Showroom Dark Carbon & Grade Blueprint
+    // Piso Showroom Carbono Preto & Anel Laser Vermelho
     const showroomGroup = new THREE.Group();
     const floorDisk = new THREE.Mesh(
       new THREE.CylinderGeometry(7.2, 7.6, 0.08, 64),
       new THREE.MeshStandardMaterial({
-        color: '#090C14',
-        metalness: 0.75,
-        roughness: 0.22,
+        color: '#08080A',
+        metalness: 0.78,
+        roughness: 0.2,
       })
     );
     floorDisk.position.y = -0.62;
@@ -472,20 +469,20 @@ export default function BoatScene3D({
 
     const ringGlow = new THREE.Mesh(
       new THREE.RingGeometry(4.15, 4.22, 96),
-      new THREE.MeshBasicMaterial({ color: '#FF2E00', side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: '#E10600', side: THREE.DoubleSide })
     );
     ringGlow.rotation.x = -Math.PI / 2;
     ringGlow.position.y = -0.57;
     showroomGroup.add(ringGlow);
 
-    const gridHelper = new THREE.GridHelper(24, 24, '#00E5FF', '#121A2A');
+    const gridHelper = new THREE.GridHelper(24, 24, '#E10600', '#1C1C22');
     gridHelper.position.y = -0.575;
     showroomGroup.add(gridHelper);
     showroomGroup.visible = false;
     scene.add(showroomGroup);
 
     // ========================================================================
-    // 5. MONTAGEM COMPLETA DA EMBARCAÇÃO FURIUS 3D (BOAT ROOT)
+    // MONTAGEM DA EMBARCAÇÃO FURIUS 3D
     // ========================================================================
     const boatRoot = new THREE.Group();
     scene.add(boatRoot);
@@ -493,10 +490,9 @@ export default function BoatScene3D({
     const hullScaleGroup = new THREE.Group();
     boatRoot.add(hullScaleGroup);
 
-    // 5.1 Casco Principal Stepped-V
     const hullGeo = createSteppedHullGeometry();
     const hullMat = new THREE.MeshPhysicalMaterial({
-      color: '#14171F',
+      color: '#0D0D10',
       metalness: 0.65,
       roughness: 0.28,
       clearcoat: 0.9,
@@ -506,21 +502,20 @@ export default function BoatScene3D({
     const hullMesh = new THREE.Mesh(hullGeo, hullMat);
     hullScaleGroup.add(hullMesh);
 
-    // Wireframe Holográfico CAD (usado no modo Raio-X)
+    // Wireframe Branco/Prata CAD (Modo Raio-X)
     const hullWire = new THREE.LineSegments(
       new THREE.WireframeGeometry(hullGeo),
-      new THREE.LineBasicMaterial({ color: '#00E5FF', transparent: true, opacity: 0.28 })
+      new THREE.LineBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.24 })
     );
     hullWire.visible = false;
     hullScaleGroup.add(hullWire);
 
-    // Faixa Esportiva Lateral (Accent Stripe Furius)
     const accentMat = new THREE.MeshStandardMaterial({
-      color: '#FF2E00',
-      emissive: '#FF2E00',
-      emissiveIntensity: 0.22,
+      color: '#E10600',
+      emissive: '#E10600',
+      emissiveIntensity: 0.28,
       metalness: 0.5,
-      roughness: 0.25,
+      roughness: 0.22,
     });
     [-1, 1].forEach((side) => {
       const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.045, 4.15), accentMat);
@@ -529,37 +524,34 @@ export default function BoatScene3D({
       hullScaleGroup.add(stripe);
     });
 
-    // 5.2 Esqueleto Estrutural Interno em Alumínio TIG (Modo Raio-X)
+    // Esqueleto Interno Solda TIG (Prata Titânio + Tanque Vermelho Carmesim)
     const skeletonGroup = new THREE.Group();
     const tigMat = new THREE.MeshStandardMaterial({
-      color: '#00E5FF',
-      emissive: '#005577',
-      emissiveIntensity: 0.55,
-      metalness: 0.85,
-      roughness: 0.2,
+      color: '#E4E4E7',
+      emissive: '#52525B',
+      emissiveIntensity: 0.45,
+      metalness: 0.9,
+      roughness: 0.18,
     });
-    // Longarinas longitudinais
     [-0.52, -0.22, 0.22, 0.52].forEach((lx) => {
       const stringer = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.16, 4.4), tigMat);
       stringer.position.set(lx, -0.14, -0.15);
       skeletonGroup.add(stringer);
     });
-    // Cavernas transversais
     for (let rz = -2.2; rz <= 1.8; rz += 0.5) {
       const w = rz > 0.8 ? 1.35 - (rz - 0.8) * 0.55 : 1.62;
       const rib = new THREE.Mesh(new THREE.BoxGeometry(w, 0.14, 0.03), tigMat);
       rib.position.set(0, -0.12, rz);
       skeletonGroup.add(rib);
     }
-    // Tanque estrutural central de alumínio com quebra-ondas
     const tankMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.76, 0.19, 1.35),
       new THREE.MeshStandardMaterial({
-        color: '#FF2E00',
-        emissive: '#FF2E00',
-        emissiveIntensity: 0.3,
+        color: '#E10600',
+        emissive: '#E10600',
+        emissiveIntensity: 0.42,
         metalness: 0.7,
-        roughness: 0.3,
+        roughness: 0.25,
       })
     );
     tankMesh.position.set(0, -0.06, -0.85);
@@ -567,17 +559,16 @@ export default function BoatScene3D({
     skeletonGroup.visible = false;
     hullScaleGroup.add(skeletonGroup);
 
-    // 5.3 Convés Estrutural (Plataforma de Proa, Cockpit Rebaixado e Popa)
+    // Convés Estrutural
     const deckGroup = new THREE.Group();
     hullScaleGroup.add(deckGroup);
 
     const deckMetalMat = new THREE.MeshStandardMaterial({
-      color: '#181E29',
-      metalness: 0.62,
-      roughness: 0.42,
+      color: '#16161B',
+      metalness: 0.65,
+      roughness: 0.4,
     });
 
-    // Plataforma elevada de proa (formato trapezoidal esculpido)
     const bowShape = new THREE.Shape();
     bowShape.moveTo(-0.88, 0.25);
     bowShape.lineTo(0.88, 0.25);
@@ -588,25 +579,21 @@ export default function BoatScene3D({
 
     const bowDeckGeo = new THREE.ExtrudeGeometry(bowShape, { depth: 0.06, bevelEnabled: false });
     bowDeckGeo.rotateX(-Math.PI / 2);
-    // Nota: após rotateX(-PI/2), Y do shape vira -Z; invertemos escala Z para apontar para +Z (proa)
     bowDeckGeo.scale(1, 1, -1);
     bowDeckGeo.computeVertexNormals();
     const bowDeck = new THREE.Mesh(bowDeckGeo, deckMetalMat);
     bowDeck.position.set(0, 0.21, 0);
     deckGroup.add(bowDeck);
 
-    // Piso central rebaixado do cockpit
     const cockpitFloor = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.05, 1.48), deckMetalMat);
     cockpitFloor.position.set(0, 0.02, -0.5);
     deckGroup.add(cockpitFloor);
 
-    // Plataforma de popa + viveiro
     const aftDeck = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.24, 1.32), deckMetalMat);
     aftDeck.position.set(0, 0.11, -1.9);
     deckGroup.add(aftDeck);
 
-    // Cunhos de amarração em inox polido
-    const chromeMat = new THREE.MeshStandardMaterial({ color: '#F8FAFC', metalness: 0.96, roughness: 0.08 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: '#FAFAFA', metalness: 0.96, roughness: 0.08 });
     [
       [-0.86, 0.34, -2.35],
       [0.86, 0.34, -2.35],
@@ -618,7 +605,7 @@ export default function BoatScene3D({
       deckGroup.add(cleat);
     });
 
-    // 5.4 Piso Náutico EVA 8mm Fresado CNC (Toggleável!)
+    // Piso EVA CNC Preto/Vermelho
     const evaGroup = new THREE.Group();
     const evaTex = createEvaDeckTexture();
     const evaMat = new THREE.MeshStandardMaterial({
@@ -640,35 +627,34 @@ export default function BoatScene3D({
     evaGroup.add(floorEva);
     deckGroup.add(evaGroup);
 
-    // 5.5 Consoles Aerodinâmicos, Para-brisas Fumê e Bancos Concha
+    // Consoles & Bancos Concha
     const consolesGroup = new THREE.Group();
     deckGroup.add(consolesGroup);
 
     const carbonConsoleMat = new THREE.MeshPhysicalMaterial({
-      color: '#0D111A',
+      color: '#0C0C0F',
       metalness: 0.55,
       roughness: 0.26,
       clearcoat: 0.85,
     });
     const glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#081826',
-      metalness: 0.15,
+      color: '#0A0A0E',
+      metalness: 0.18,
       roughness: 0.05,
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.68,
       clearcoat: 1.0,
       side: THREE.DoubleSide,
     });
     const sonarTex = createSonarScreenTexture();
     const screenMat = new THREE.MeshStandardMaterial({
       map: sonarTex,
-      emissive: '#00A8CC',
+      emissive: '#FFFFFF',
       emissiveMap: sonarTex,
       emissiveIntensity: 0.95,
       roughness: 0.15,
     });
 
-    // Console Estibordo (Piloto — sempre presente)
     const helmPod = new THREE.Group();
     const helmBody = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.44, 0.62), carbonConsoleMat);
     helmBody.position.set(0.46, 0.34, -0.05);
@@ -679,20 +665,17 @@ export default function BoatScene3D({
     helmShield.rotation.x = -0.58;
     helmPod.add(helmShield);
 
-    // Volante inox esportivo
     const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.016, 12, 24), chromeMat);
     wheel.position.set(0.46, 0.46, -0.37);
     wheel.rotation.x = -0.35;
     helmPod.add(wheel);
 
-    // Tela Primária cockpit
     const mainScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.15), screenMat);
     mainScreen.position.set(0.46, 0.55, -0.355);
     mainScreen.rotation.x = -0.22;
     helmPod.add(mainScreen);
     consolesGroup.add(helmPod);
 
-    // Console Bombordo (Co-Piloto — exibido em 'dual' e 'offshore')
     const portConsolePod = new THREE.Group();
     const portBody = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.44, 0.62), carbonConsoleMat);
     portBody.position.set(-0.46, 0.34, -0.05);
@@ -704,14 +687,12 @@ export default function BoatScene3D({
     portConsolePod.add(portShield);
     consolesGroup.add(portConsolePod);
 
-    // Ponte Para-brisa Integral Offshore (exibido apenas em 'offshore' — V8 Apex & GT-R 750)
     const offshoreBridge = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.25, 0.04), glassMat);
     offshoreBridge.position.set(0, 0.63, 0.14);
     offshoreBridge.rotation.x = -0.58;
     consolesGroup.add(offshoreBridge);
 
-    // Bancos Concha Anatômicos Furius Racing
-    const seatBaseMat = new THREE.MeshStandardMaterial({ color: '#11151E', roughness: 0.55, metalness: 0.2 });
+    const seatBaseMat = new THREE.MeshStandardMaterial({ color: '#101014', roughness: 0.55, metalness: 0.2 });
     [-0.46, 0.46].forEach((sx) => {
       const seat = new THREE.Group();
       const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.1, 0.46), seatBaseMat);
@@ -729,7 +710,7 @@ export default function BoatScene3D({
       consolesGroup.add(seat);
     });
 
-    // 5.6 Opcionais Eletrônicos 3D (Sonar Duplo, Motor Elétrico Proa, Som 800W, LEDs Subaquáticos)
+    // Opcionais 3D
     const sonarUpgradeGroup = new THREE.Group();
     const secondScreenPod = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.16, 0.03), carbonConsoleMat);
     secondScreenPod.position.set(0.7, 0.58, -0.33);
@@ -756,7 +737,7 @@ export default function BoatScene3D({
     [-0.78, 0.78].forEach((ax) => {
       const spkRing = new THREE.Mesh(
         new THREE.TorusGeometry(0.085, 0.012, 10, 24),
-        new THREE.MeshBasicMaterial({ color: '#00E5FF' })
+        new THREE.MeshBasicMaterial({ color: '#E10600' })
       );
       spkRing.rotation.y = Math.PI / 2;
       spkRing.position.set(ax, 0.2, -0.58);
@@ -765,21 +746,21 @@ export default function BoatScene3D({
     deckGroup.add(audioGroup);
 
     const ledGroup = new THREE.Group();
-    const ledBarMat = new THREE.MeshBasicMaterial({ color: '#00E5FF' });
+    const ledBarMat = new THREE.MeshBasicMaterial({ color: '#FF1E1E' });
     [-0.52, 0.52].forEach((lx) => {
       const bar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.035, 0.03), ledBarMat);
       bar.position.set(lx, -0.16, -2.77);
       ledGroup.add(bar);
     });
-    const sternGlowLight = new THREE.PointLight('#00E5FF', 2.4, 5.5);
+    const sternGlowLight = new THREE.PointLight('#E10600', 2.8, 5.8);
     sternGlowLight.position.set(0, -0.15, -3.15);
     ledGroup.add(sternGlowLight);
     hullScaleGroup.add(ledGroup);
 
-    // 5.7 Carreta Rodoviária Trucada Galvanizada (Modo Showroom + Opcional Trailer)
+    // Carreta Black Edition
     const trailerGroup = new THREE.Group();
-    const galvMat = new THREE.MeshStandardMaterial({ color: '#94A3B8', metalness: 0.85, roughness: 0.28 });
-    const tireMat = new THREE.MeshStandardMaterial({ color: '#0F131A', roughness: 0.85 });
+    const galvMat = new THREE.MeshStandardMaterial({ color: '#27272E', metalness: 0.85, roughness: 0.26 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: '#0A0A0D', roughness: 0.88 });
     [-0.95, 0.95].forEach((tx) => {
       const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 5.4), galvMat);
       rail.position.set(tx, -0.38, 0.1);
@@ -800,28 +781,26 @@ export default function BoatScene3D({
     trailerGroup.visible = false;
     boatRoot.add(trailerGroup);
 
-    // 5.8 Motor de Popa Oficial MERCURY Pro XS / Racing V8-V10
+    // Motor Oficial MERCURY Racing
     const motorGroup = new THREE.Group();
     motorGroup.position.set(0, 0.15, -2.82);
     hullScaleGroup.add(motorGroup);
 
-    // Jack Plate Hidráulico
     const jackPlate = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.22), chromeMat);
     jackPlate.position.set(0, 0.08, 0.05);
     motorGroup.add(jackPlate);
 
-    // Capô Esculpido Mercury Racing (V8 / V10 Angular)
     const mercuryBlackMat = new THREE.MeshPhysicalMaterial({
-      color: '#090B10',
-      metalness: 0.65,
-      roughness: 0.14,
+      color: '#070709',
+      metalness: 0.68,
+      roughness: 0.12,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
+      clearcoatRoughness: 0.05,
     });
     const motorAccentMat = new THREE.MeshStandardMaterial({
-      color: '#FF2E00',
-      emissive: '#FF2E00',
-      emissiveIntensity: 0.35,
+      color: '#E10600',
+      emissive: '#E10600',
+      emissiveIntensity: 0.4,
       metalness: 0.5,
       roughness: 0.2,
     });
@@ -836,13 +815,11 @@ export default function BoatScene3D({
     cowlTop.rotation.x = -0.12;
     motorGroup.add(cowlTop);
 
-    // Faixa Dorsal Mercury Racing
     const dorsalSlash = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.44), motorAccentMat);
     dorsalSlash.position.set(0, 0.72, -0.2);
     dorsalSlash.rotation.x = 0.18;
     motorGroup.add(dorsalSlash);
 
-    // Rabeta (Midsection + Torpedo Sport Master)
     const midSec = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.62, 0.32), mercuryBlackMat);
     midSec.position.set(0, -0.05, -0.18);
     midSec.rotation.x = 0.08;
@@ -857,7 +834,6 @@ export default function BoatScene3D({
     skeg.position.set(0, -0.52, -0.24);
     motorGroup.add(skeg);
 
-    // Hélice Tri-Pá em Aço Inox (Gira conforme o Throttle!)
     const propellerGroup = new THREE.Group();
     propellerGroup.position.set(0, -0.4, -0.51);
     for (let b = 0; b < 3; b++) {
@@ -870,10 +846,8 @@ export default function BoatScene3D({
     }
     motorGroup.add(propellerGroup);
 
-    // ========================================================================
-    // 6. SISTEMA DE PARTÍCULAS DE SPRAY HIDRODINÂMICO (WATER WAKE)
-    // ========================================================================
-    const sprayCount = 240;
+    // Spray Hidrodinâmico Branco Puro
+    const sprayCount = 260;
     const sprayPositions = new Float32Array(sprayCount * 3);
     const sprayVels = [];
     for (let i = 0; i < sprayCount; i++) {
@@ -882,18 +856,18 @@ export default function BoatScene3D({
       sprayPositions[i * 3 + 2] = -2.5 - Math.random() * 5;
       sprayVels.push({
         vx: (Math.random() - 0.5) * 1.4,
-        vy: 0.4 + Math.random() * 1.1,
-        vz: -3.5 - Math.random() * 5.5,
+        vy: 0.4 + Math.random() * 1.15,
+        vz: -3.5 - Math.random() * 6.0,
         side: i % 2 === 0 ? 1 : -1,
       });
     }
     const sprayGeo = new THREE.BufferGeometry();
     sprayGeo.setAttribute('position', new THREE.BufferAttribute(sprayPositions, 3));
     const sprayMat = new THREE.PointsMaterial({
-      color: '#D8F8FF',
+      color: '#FFFFFF',
       size: 0.075,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.72,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -921,9 +895,6 @@ export default function BoatScene3D({
       showroomGroup,
     };
 
-    // ========================================================================
-    // 7. CONTROLES DE ÓRBITA SUAVES (MOUSE & TOUCH 360°)
-    // ========================================================================
     const dom = renderer.domElement;
 
     const onPointerDown = (e) => {
@@ -949,7 +920,7 @@ export default function BoatScene3D({
     };
 
     const onWheel = (e) => {
-      if (!allowWheelZoom) return;
+      if (!allowWheelZoom && !document.fullscreenElement) return;
       e.preventDefault();
       orbitRef.current.radiusScale = Math.max(
         0.62,
@@ -962,7 +933,6 @@ export default function BoatScene3D({
     window.addEventListener('pointerup', onPointerUp);
     dom.addEventListener('wheel', onWheel, { passive: false });
 
-    // ResizeObserver Responsivo
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const w = entry.contentRect.width;
@@ -976,9 +946,6 @@ export default function BoatScene3D({
     });
     resizeObserver.observe(container);
 
-    // ========================================================================
-    // 8. LOOP DE ANIMAÇÃO 60 FPS (FÍSICA DE PLANEIO, SHADER & HOTSPOTS)
-    // ========================================================================
     const clock = new THREE.Clock();
     const tempVec = new THREE.Vector3();
     const desiredCamPos = new THREE.Vector3();
@@ -996,18 +963,22 @@ export default function BoatScene3D({
       const hasMotor = st.motor?.id !== 'none';
       const activeThrottle = hasMotor ? thr : 0;
 
-      // Escala dinâmica conforme o modelo (S5 5.5m -> GT-R 7.5m)
       const prof = st.model?.hullProfile || { lengthScale: 1, beamScale: 1, consoleStyle: 'dual' };
       hullScaleGroup.scale.x = THREE.MathUtils.lerp(hullScaleGroup.scale.x, prof.beamScale, 0.08);
       hullScaleGroup.scale.z = THREE.MathUtils.lerp(hullScaleGroup.scale.z, prof.lengthScale, 0.08);
 
-      // Dinâmica do Barco (Balanço natural em repouso -> Trim de Planeio em velocidade)
+      // Efeito Speed-Warp Radical: FOV abre suavemente em alta velocidade!
+      const targetFov = 39 + activeThrottle * 9.5;
+      if (Math.abs(camera.fov - targetFov) > 0.05) {
+        camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.08);
+        camera.updateProjectionMatrix();
+      }
+
       if (st.envMode === 'ocean') {
-        const heave = Math.sin(elapsed * (1.8 + activeThrottle * 5.0)) * (0.025 + activeThrottle * 0.015);
+        const heave = Math.sin(elapsed * (1.8 + activeThrottle * 5.8)) * (0.025 + activeThrottle * 0.016);
         const roll = Math.cos(elapsed * 1.35) * (0.028 * (1 - activeThrottle * 0.55));
-        // Em meia aceleração a proa levanta, acima de 55% estabiliza no degrau Stepped-V!
-        const planingPitch = -Math.sin(Math.min(1, activeThrottle * 1.25) * Math.PI * 0.65) * 0.075;
-        boatRoot.position.y = THREE.MathUtils.lerp(boatRoot.position.y, heave + activeThrottle * 0.09, 0.1);
+        const planingPitch = -Math.sin(Math.min(1, activeThrottle * 1.25) * Math.PI * 0.65) * 0.078;
+        boatRoot.position.y = THREE.MathUtils.lerp(boatRoot.position.y, heave + activeThrottle * 0.095, 0.1);
         boatRoot.rotation.z = THREE.MathUtils.lerp(boatRoot.rotation.z, roll, 0.1);
         boatRoot.rotation.x = THREE.MathUtils.lerp(boatRoot.rotation.x, planingPitch, 0.08);
       } else {
@@ -1016,33 +987,29 @@ export default function BoatScene3D({
         boatRoot.rotation.x = THREE.MathUtils.lerp(boatRoot.rotation.x, 0, 0.1);
       }
 
-      // Rotação da hélice inox
-      propellerGroup.rotation.z += dt * (2.5 + activeThrottle * 42.0) * (hasMotor ? 1 : 0);
+      propellerGroup.rotation.z += dt * (2.5 + activeThrottle * 45.0) * (hasMotor ? 1 : 0);
 
-      // Atualizar Ocean Shader
       oceanMat.uniforms.uTime.value = elapsed;
       oceanMat.uniforms.uThrottle.value = THREE.MathUtils.lerp(
         oceanMat.uniforms.uThrottle.value,
         activeThrottle,
         0.08
       );
-      oceanMat.uniforms.uGlowStrength.value = st.selectedAccs.includes('led') ? 1.25 : 0.0;
+      oceanMat.uniforms.uGlowStrength.value = st.selectedAccs.includes('led') ? 1.35 : 0.0;
 
-      // Atualizar Partículas de Spray Hidrodinâmico
       const showSpray = st.envMode === 'ocean' && activeThrottle > 0.08;
       sprayPoints.visible = showSpray;
       if (showSpray) {
-        sprayMat.opacity = Math.min(0.75, activeThrottle * 0.85);
+        sprayMat.opacity = Math.min(0.82, activeThrottle * 0.9);
         const posArr = sprayGeo.attributes.position.array;
         for (let i = 0; i < sprayCount; i++) {
           const idx = i * 3;
           const v = sprayVels[i];
           posArr[idx] += v.vx * dt * (0.5 + activeThrottle);
           posArr[idx + 1] += v.vy * dt * activeThrottle - 1.9 * dt;
-          posArr[idx + 2] += v.vz * dt * (0.4 + activeThrottle * 1.8);
+          posArr[idx + 2] += v.vz * dt * (0.4 + activeThrottle * 1.9);
 
           if (posArr[idx + 1] < -0.25 || posArr[idx + 2] < -11) {
-            // Nasce nos degraus Stepped-V laterais ou na esteira da hélice
             if (i % 3 === 0) {
               posArr[idx] = (Math.random() - 0.5) * 0.35;
               posArr[idx + 1] = -0.18;
@@ -1057,7 +1024,6 @@ export default function BoatScene3D({
         sprayGeo.attributes.position.needsUpdate = true;
       }
 
-      // Câmera Esférica + Interpolação Cinematográfica
       const preset = CAMERA_PRESETS[st.cameraPreset] || CAMERA_PRESETS.quarter;
       desiredTarget.set(preset.target[0], preset.target[1], preset.target[2]);
 
@@ -1072,13 +1038,20 @@ export default function BoatScene3D({
       offsetSpherical.radius *= orbitRef.current.radiusScale;
 
       desiredCamPos.setFromSpherical(offsetSpherical).add(desiredTarget);
+
+      // Micro-vibração de adrenalina acima de 75% de aceleração
+      if (st.envMode === 'ocean' && activeThrottle > 0.75) {
+        const shake = (activeThrottle - 0.75) * 0.032;
+        desiredCamPos.x += Math.sin(elapsed * 48) * shake;
+        desiredCamPos.y += Math.cos(elapsed * 54) * shake;
+      }
+
       camera.position.lerp(desiredCamPos, 0.085);
       currentLookAt.lerp(desiredTarget, 0.1);
       camera.lookAt(currentLookAt);
 
       renderer.render(scene, camera);
 
-      // Projeção 3D -> 2D dos Hotspots de Engenharia
       if (st.showHotspots) {
         const cw = container.clientWidth;
         const ch = container.clientHeight;
@@ -1094,7 +1067,7 @@ export default function BoatScene3D({
           const inFront = tempVec.z < 1;
           const rawX = (tempVec.x * 0.5 + 0.5) * cw;
           const rawY = (-tempVec.y * 0.5 + 0.5) * ch;
-          const padX = cw < 640 ? 28 : 135;
+          const padX = cw < 640 ? 28 : 138;
           const sx = Math.max(padX, Math.min(cw - padX, rawX));
           const sy = Math.max(58, Math.min(ch - 68, rawY));
           el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
@@ -1126,7 +1099,6 @@ export default function BoatScene3D({
     };
   }, [allowWheelZoom]);
 
-  // Sincronização Reativa de Pintura, Motor, Opcionais e Ambiente 3D
   useEffect(() => {
     const refs = sceneRefs.current;
     if (!refs) return;
@@ -1135,43 +1107,38 @@ export default function BoatScene3D({
     const isOcean = envMode === 'ocean';
     const isShowroom = envMode === 'showroom';
 
-    // Pintura e Acabamento PBR do Casco
     if (hullColor) {
-      refs.hullMat.color.set(isXray ? '#083344' : hullColor.hex);
-      refs.hullMat.metalness = isXray ? 0.2 : hullColor.metalness;
-      refs.hullMat.roughness = isXray ? 0.15 : hullColor.roughness;
+      refs.hullMat.color.set(isXray ? '#1C1C22' : hullColor.hex);
+      refs.hullMat.metalness = isXray ? 0.25 : hullColor.metalness;
+      refs.hullMat.roughness = isXray ? 0.18 : hullColor.roughness;
       refs.hullMat.clearcoat = hullColor.clearcoat;
       refs.hullMat.transparent = isXray;
-      refs.hullMat.opacity = isXray ? 0.26 : 1.0;
+      refs.hullMat.opacity = isXray ? 0.24 : 1.0;
       refs.hullMat.needsUpdate = true;
 
       refs.accentMat.color.set(hullColor.accent);
       refs.accentMat.emissive.set(hullColor.accent);
     }
 
-    // Modo Raio-X vs Oceano vs Showroom
     refs.hullWire.visible = isXray;
     refs.skeletonGroup.visible = isXray;
     refs.oceanMesh.visible = isOcean;
     refs.showroomGroup.visible = isShowroom || isXray;
 
-    // Layout de Consoles por Modelo
     const cStyle = model?.hullProfile?.consoleStyle || 'dual';
     refs.portConsolePod.visible = cStyle === 'dual' || cStyle === 'offshore';
     refs.offshoreBridge.visible = cStyle === 'offshore';
 
-    // Motorização Mercury
     if (motor && motor.id !== 'none') {
       refs.motorGroup.visible = true;
       const s = motor.scale || 1;
       refs.motorGroup.scale.set(s, s, s);
-      refs.motorAccentMat.color.set(motor.accentHex || '#FF2E00');
-      refs.motorAccentMat.emissive.set(motor.accentHex || '#FF2E00');
+      refs.motorAccentMat.color.set(motor.accentHex || '#E10600');
+      refs.motorAccentMat.emissive.set(motor.accentHex || '#E10600');
     } else {
       refs.motorGroup.visible = false;
     }
 
-    // Opcionais 3D em Tempo Real
     refs.evaGroup.visible = selectedAccs.includes('eva');
     refs.sonarUpgradeGroup.visible = selectedAccs.includes('sonar');
     refs.trollingGroup.visible = selectedAccs.includes('trolling');
@@ -1180,7 +1147,6 @@ export default function BoatScene3D({
     refs.trailerGroup.visible = isShowroom && selectedAccs.includes('trailer');
   }, [model, hullColor, motor, selectedAccs, envMode]);
 
-  // Sincroniza flag touch no canvas para não travar rolagem mobile por acidente
   useEffect(() => {
     const dom = mountRef.current?.querySelector('canvas');
     if (!dom) return;
@@ -1193,15 +1159,47 @@ export default function BoatScene3D({
     }
   }, [isMobileViewport, touchInteractive]);
 
-  return (
-    <div className={`relative w-full h-full select-none overflow-hidden ${className}`}>
-      {/* Canvas WebGL */}
-      <div
-        ref={mountRef}
-        className="w-full h-full cursor-grab active:cursor-grabbing"
-      />
+  const isHighSpeed = throttle > 72 && envMode === 'ocean' && motor?.id !== 'none';
 
-      {/* Hotspots 3D Projetados do Mundo */}
+  return (
+    <div
+      ref={wrapperRef}
+      data-cursor
+      className={`relative w-full h-full select-none overflow-hidden bg-[#050507] ${className}`}
+    >
+      {/* Cantoneiras Táticas Aeroespaciais */}
+      <span className="pointer-events-none absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-white/25 z-20" />
+      <span className="pointer-events-none absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#E10600]/60 z-20" />
+      <span className="pointer-events-none absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-white/25 z-20" />
+      <span className="pointer-events-none absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[#E10600]/60 z-20" />
+
+      {/* Vinheta Redline quando em Velocidade Extrema (>72%) */}
+      {isHighSpeed && (
+        <div
+          className="pointer-events-none absolute inset-0 z-10 animate-redline"
+          style={{
+            background:
+              'radial-gradient(circle at center, transparent 58%, rgba(225, 6, 0, 0.28) 100%)',
+          }}
+        />
+      )}
+
+      {/* Canvas WebGL */}
+      <div ref={mountRef} className="w-full h-full" />
+
+      {/* Botão Fullscreen Cockpit 3D */}
+      {enableFullscreenToggle && (
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          title={isFullscreen ? 'Sair da Tela Cheia' : 'Imersão 3D em Tela Cheia'}
+          className="hidden sm:flex absolute top-4 right-4 z-30 w-9 h-9 rounded-lg glass-panel hover:border-[#E10600] text-zinc-300 hover:text-white items-center justify-center transition-all"
+        >
+          {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+        </button>
+      )}
+
+      {/* Hotspots 3D Projetados */}
       {showHotspots &&
         HOTSPOTS_3D.map((hs) => {
           const isSelected = activeHotspotId === hs.id;
@@ -1220,28 +1218,28 @@ export default function BoatScene3D({
               style={{ opacity: 0 }}
             >
               <span className="relative flex h-6 w-6 items-center justify-center">
-                <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#00E5FF]" />
+                <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#E10600]" />
                 <span
-                  className={`relative inline-flex h-3 w-3 rounded-full border border-white transition-colors ${
-                    isSelected ? 'bg-[#FF2E00] scale-125' : 'bg-[#00E5FF]'
+                  className={`relative inline-flex h-3 w-3 rounded-full border border-white transition-transform ${
+                    isSelected ? 'bg-[#E10600] scale-125' : 'bg-white group-hover:bg-[#E10600]'
                   }`}
                 />
               </span>
               <span
                 className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[10px] font-mono-tech font-bold uppercase tracking-wider backdrop-blur-md border transition-all ${
                   isSelected
-                    ? 'bg-[#FF2E00] text-white border-[#FF2E00] shadow-lg shadow-[#FF2E00]/30'
-                    : 'bg-[#0B0E14]/85 text-slate-100 border-[#00E5FF]/40 group-hover:border-[#FF2E00]'
+                    ? 'bg-[#E10600] text-white border-[#E10600] shadow-lg shadow-[#E10600]/40'
+                    : 'bg-[#0A0A0C]/90 text-zinc-100 border-white/20 group-hover:border-[#E10600]'
                 }`}
               >
-                <span className={isSelected ? 'text-white' : 'text-[#FF2E00]'}>{hs.code}</span>
+                <span className={isSelected ? 'text-white' : 'text-[#E10600]'}>{hs.code}</span>
                 <span>{hs.title}</span>
               </span>
             </button>
           );
         })}
 
-      {/* Botão Mobile para alternar entre Rolagem da Página e Giro 360° Touch */}
+      {/* Toggle Giro 360° Touch Mobile */}
       {isMobileViewport && (
         <button
           type="button"
@@ -1251,8 +1249,8 @@ export default function BoatScene3D({
           }}
           className={`absolute bottom-16 right-3 z-30 px-2.5 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase tracking-wider border backdrop-blur-md transition-all ${
             touchInteractive
-              ? 'bg-[#FF2E00] text-white border-[#FF2E00]'
-              : 'bg-[#0B0E14]/90 text-[#00E5FF] border-[#00E5FF]/40'
+              ? 'bg-[#E10600] text-white border-[#E10600]'
+              : 'bg-[#0A0A0C]/90 text-white border-white/25'
           }`}
         >
           {touchInteractive ? '✓ 360° Ativo' : 'Giro 360° Touch'}

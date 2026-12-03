@@ -1,5 +1,5 @@
 // ============================================================================
-// BANCO DE DADOS OFICIAL — FURIUS BARCOS, MAKINUS 630 & MOTORES MERCURY
+// BANCO DE DADOS OFICIAL — FURIUS BARCOS (EDIÇÃO STEALTH BLACK, GRAY & RED)
 // ============================================================================
 
 export const BOAT_MODELS = [
@@ -9,7 +9,7 @@ export const BOAT_MODELS = [
     badge: 'ÍCONE OFICIAL FURIUS',
     tagline: 'A lancha multi-missão consagrada da Furius: velocidade brutal, convés amplo e navegação seca.',
     category: 'Lancha Performance',
-    stockStatus: 'Pronta Reserva • 2 Slots no Mês',
+    stockStatus: 'PRONTA RESERVA • 02 SLOTS',
     basePrice: 228000,
     specSummary: '6.3m • Até 200 HP Mercury • 470 kg',
     image: '/renders/makinus-630.jpg',
@@ -54,7 +54,7 @@ export const BOAT_MODELS = [
     badge: 'TORNEIO & ÁGUAS RASAS',
     tagline: 'Agilidade cirúrgica e calado ultrabaixo para dominar estruturas fechadas e torneios.',
     category: 'Pesca Esportiva',
-    stockStatus: 'Entrega Rápida • Lote Ativo',
+    stockStatus: 'ENTREGA RÁPIDA • LOTE ATIVO',
     basePrice: 178000,
     specSummary: '5.5m • Até 115 HP Mercury • 380 kg',
     image: '/renders/furius-s5.jpg',
@@ -98,7 +98,7 @@ export const BOAT_MODELS = [
     badge: 'CAMPEÃO BASS BOAT',
     tagline: 'O equilíbrio definitivo entre aceleração explosiva, estabilidade de arremesso e aerodinâmica.',
     category: 'Bass Boat',
-    stockStatus: 'Pronta Reserva • Mais Vendido',
+    stockStatus: 'PRONTA RESERVA • MAIS VENDIDO',
     basePrice: 245000,
     specSummary: '6.2m • Até 200 HP Mercury • 490 kg',
     image: '/renders/furius-x1.jpg',
@@ -107,7 +107,7 @@ export const BOAT_MODELS = [
       beamScale: 1.02,
       deadrise: 0.40,
       consoleStyle: 'dual',
-      defaultColor: 'carbon',
+      defaultColor: 'obsidian',
       defaultMotor: 'm200',
       maxKnotsNumeric: 68,
     },
@@ -142,7 +142,7 @@ export const BOAT_MODELS = [
     badge: 'HIDRODINÂMICA EXTREMA',
     tagline: 'Projetada em CFD para cortar mar aberto e grandes represas sem impacto estrutural.',
     category: 'Performance',
-    stockStatus: 'Sob Encomenda • 35 Dias',
+    stockStatus: 'SOB ENCOMENDA • 35 DIAS',
     basePrice: 389000,
     specSummary: '7.1m • Até 300 HP Racing • 640 kg',
     image: '/renders/furius-v8.jpg',
@@ -151,7 +151,7 @@ export const BOAT_MODELS = [
       beamScale: 1.08,
       deadrise: 0.48,
       consoleStyle: 'offshore',
-      defaultColor: 'abyss',
+      defaultColor: 'graphite',
       defaultMotor: 'm300',
       maxKnotsNumeric: 79,
     },
@@ -186,7 +186,7 @@ export const BOAT_MODELS = [
     badge: 'EDIÇÃO NUMERADA FLAGSHIP',
     tagline: 'O ápice da engenharia naval brasileira. Liga aeroespacial 5.0mm e 88 nós de pura adrenalina.',
     category: 'Performance',
-    stockStatus: 'Série Limitada • 03 Unidades/Ano',
+    stockStatus: 'SÉRIE LIMITADA • 03 UNID/ANO',
     basePrice: 495000,
     specSummary: '7.5m • Até 400 HP V10 • 710 kg',
     image: '/renders/furius-gtr.jpg',
@@ -195,7 +195,7 @@ export const BOAT_MODELS = [
       beamScale: 1.12,
       deadrise: 0.52,
       consoleStyle: 'offshore',
-      defaultColor: 'carbon',
+      defaultColor: 'silver',
       defaultMotor: 'm400',
       maxKnotsNumeric: 88,
     },
@@ -227,18 +227,18 @@ export const BOAT_MODELS = [
 ];
 
 export const HULL_COLORS = [
-  { id: 'carbon',   name: 'Carbono Fosco',     hex: '#14171F', accent: '#FF2E00', metalness: 0.65, roughness: 0.34, clearcoat: 0.55, price: 0 },
-  { id: 'radical',  name: 'Vermelho Furius',   hex: '#D91E00', accent: '#F8FAFC', metalness: 0.55, roughness: 0.18, clearcoat: 1.0,  price: 6800 },
-  { id: 'stealth',  name: 'Titânio Stealth',   hex: '#475569', accent: '#00E5FF', metalness: 0.82, roughness: 0.24, clearcoat: 0.9,  price: 4500 },
-  { id: 'arctic',   name: 'Branco Ártico',     hex: '#E2E8F0', accent: '#FF2E00', metalness: 0.25, roughness: 0.16, clearcoat: 1.0,  price: 3500 },
-  { id: 'abyss',    name: 'Azul Abissal',      hex: '#0A2444', accent: '#00E5FF', metalness: 0.72, roughness: 0.2,  clearcoat: 1.0,  price: 5900 },
-  { id: 'tactical', name: 'Verde Tático',      hex: '#1F2F26', accent: '#FF2E00', metalness: 0.42, roughness: 0.42, clearcoat: 0.35, price: 5200 },
+  { id: 'obsidian', name: 'Preto Obsidiana Fosco', hex: '#0D0D10', accent: '#E10600', metalness: 0.62, roughness: 0.36, clearcoat: 0.45, price: 0 },
+  { id: 'radical',  name: 'Vermelho Furius Racing',hex: '#C80800', accent: '#FFFFFF', metalness: 0.58, roughness: 0.16, clearcoat: 1.0,  price: 6800 },
+  { id: 'stealth',  name: 'Cinza Chumbo Stealth',  hex: '#27272E', accent: '#E10600', metalness: 0.78, roughness: 0.25, clearcoat: 0.85, price: 4500 },
+  { id: 'graphite', name: 'Titânio Acetinado',     hex: '#52525B', accent: '#E10600', metalness: 0.88, roughness: 0.2,  clearcoat: 0.95, price: 5400 },
+  { id: 'silver',   name: 'Prata Puro Aeroespacial',hex:'#A1A1AA', accent: '#E10600', metalness: 0.92, roughness: 0.14, clearcoat: 1.0,  price: 5900 },
+  { id: 'arctic',   name: 'Branco Glacial Puro',   hex: '#F4F4F6', accent: '#E10600', metalness: 0.22, roughness: 0.14, clearcoat: 1.0,  price: 3500 },
 ];
 
 export const MOTOR_OPTIONS = [
   {
     id: 'none',
-    name: 'Apenas Casco (Preparação Mercury)',
+    name: 'Apenas Casco (Pré-Rigging Mercury)',
     shortName: 'Sem Motor',
     hp: '0 HP',
     hpNumeric: 0,
@@ -246,7 +246,7 @@ export const MOTOR_OPTIONS = [
     weight: '0 kg',
     price: 0,
     scale: 0,
-    accentHex: '#64748B',
+    accentHex: '#52525B',
     desc: 'Casco completo com chicote e direção prontos para receber seu motor.',
   },
   {
@@ -259,7 +259,7 @@ export const MOTOR_OPTIONS = [
     weight: '165 kg',
     price: 74000,
     scale: 0.88,
-    accentHex: '#EF4444',
+    accentHex: '#E10600',
     desc: 'Arrancada imediata, baixo peso na popa e eficiência líder da categoria.',
   },
   {
@@ -272,7 +272,7 @@ export const MOTOR_OPTIONS = [
     weight: '215 kg',
     price: 128000,
     scale: 1.0,
-    accentHex: '#FF2E00',
+    accentHex: '#E10600',
     desc: 'Torque brutal em média rotação, ideal para Makinus 630 e X1 Carbon.',
   },
   {
@@ -285,7 +285,7 @@ export const MOTOR_OPTIONS = [
     weight: '239 kg',
     price: 189000,
     scale: 1.12,
-    accentHex: '#FF2E00',
+    accentHex: '#E10600',
     desc: 'Bloco V8 aspirado de competição com rabeta Sport Master de alta velocidade.',
   },
   {
@@ -298,7 +298,7 @@ export const MOTOR_OPTIONS = [
     weight: '315 kg',
     price: 264000,
     scale: 1.24,
-    accentHex: '#00E5FF',
+    accentHex: '#FFFFFF',
     desc: 'Propulsão extrema V10 com hélice Revolution X e controle digital DTS.',
   },
 ];
@@ -306,9 +306,9 @@ export const MOTOR_OPTIONS = [
 export const ACCESSORIES = [
   {
     id: 'eva',
-    name: 'Piso Náutico EVA 8mm Fresado CNC',
+    name: 'Piso Náutico EVA 8mm Fresado CNC (Preto & Vermelho)',
     tag: 'CONVÉS 3D',
-    desc: 'Tapete antiderrapante de célula fechada com gravação a laser Furius.',
+    desc: 'Tapete antiderrapante de célula fechada com frisos vermelhos gravados a laser.',
     price: 8900,
   },
   {
@@ -327,23 +327,23 @@ export const ACCESSORIES = [
   },
   {
     id: 'led',
-    name: 'Pack Iluminação Subaquática Hydro-Glow IP68',
+    name: 'Pack Iluminação Subaquática Crimson-Glow IP68',
     tag: 'ESTÉTICA 3D',
-    desc: 'Barras de LED subaquáticas de alta potência na popa + cortesia interna.',
+    desc: 'Barras de LED subaquáticas vermelho/branco na popa + luzes de cortesia.',
     price: 4600,
   },
   {
     id: 'audio',
-    name: 'Sistema de Som Marinizado 800W DSP RGB',
+    name: 'Sistema de Som Marinizado 800W DSP',
     tag: 'ÁUDIO',
     desc: '6 alto-falantes coaxiais marinizados + subwoofer selado e amplificador classe D.',
     price: 7200,
   },
   {
     id: 'trailer',
-    name: 'Carreta Rodoviária Trucada Galvanizada a Fogo',
+    name: 'Carreta Rodoviária Trucada Black Edition',
     tag: 'TRANSPORTE',
-    desc: 'Eixo duplo com freio hidráulico, berços em carpete náutico e rodas de liga.',
+    desc: 'Eixo duplo com freio hidráulico, berços em carpete náutico e rodas diamantadas.',
     price: 24000,
   },
 ];
@@ -353,7 +353,7 @@ export const HOTSPOTS_3D = [
     id: 'bow',
     code: '01',
     title: 'Proa Elevada & Âncora GPS',
-    detail: 'Plataforma frontal ampla em alumínio estrutural com suporte integrado para motor elétrico GPS e caixa seca de varas.',
+    detail: 'Plataforma frontal estrutural em alumínio com suporte integrado para motor elétrico GPS e caixas secas.',
     pos: [0, 0.56, 2.35],
     cameraPreset: 'bow',
   },
@@ -361,7 +361,7 @@ export const HOTSPOTS_3D = [
     id: 'hull',
     code: '02',
     title: 'Casco Stepped-V 5052-H34',
-    detail: 'Degraus hidrodinâmicos ventilados que injetam microbolhas sob o casco, reduzindo o arrasto em até 22% e acelerando o planeio.',
+    detail: 'Degraus hidrodinâmicos ventilados que reduzem o arrasto em até 22% e aceleram o planeio instantâneo.',
     pos: [0.95, -0.12, 0.35],
     cameraPreset: 'profile',
   },
@@ -369,7 +369,7 @@ export const HOTSPOTS_3D = [
     id: 'cockpit',
     code: '03',
     title: 'Glass Cockpit & Bancos Concha',
-    detail: 'Consoles aerodinâmicos com para-brisas fumê, telas de telemetria e bancos anatômicos com absorção de impacto em ondas.',
+    detail: 'Consoles em carbono fosco, para-brisas fumê e bancos concha com costuras vermelhas Furius Racing.',
     pos: [0.35, 0.72, -0.15],
     cameraPreset: 'cockpit',
   },
@@ -377,7 +377,7 @@ export const HOTSPOTS_3D = [
     id: 'motor',
     code: '04',
     title: 'Propulsão Oficial Mercury Racing',
-    detail: 'Jack Plate hidráulico acoplado aos motores Mercury Pro XS e Racing, entregando trimagem milimétrica em velocidade máxima.',
+    detail: 'Jack Plate hidráulico acoplado aos motores Mercury Pro XS e Racing V8/V10 para trimagem extrema.',
     pos: [0, 0.75, -2.95],
     cameraPreset: 'motor',
   },
@@ -386,21 +386,23 @@ export const HOTSPOTS_3D = [
 export const STORY_CHAPTERS = [
   {
     index: '01 / HIDRODINÂMICA VENTILADA',
+    watermark: 'STEPPED-V',
     title: 'CORTA A ÁGUA COMO LÂMINA.',
     subtitle: 'Casco Stepped-V projetado em dinâmica de fluidos computacional (CFD).',
     description:
-      'Ao atingir velocidade de planeio, os degraus transversais criam um colchão laminar de ar e água sob a quilha. O resultado é aceleração instantânea, curvas cravadas sem derrapagem lateral e economia real de combustível.',
+      'Ao atingir velocidade de planeio, os degraus transversais injetam ar sob a quilha. O resultado é aceleração brutal, curvas travadas sem derrapagem e eficiência superior.',
     metric: '-22% ARRASTO HIDRODINÂMICO',
     cameraPreset: 'profile',
     envMode: 'ocean',
-    throttle: 35,
+    throttle: 38,
   },
   {
     index: '02 / RAIO-X DE ENGENHARIA',
+    watermark: 'TIG 5052',
     title: 'ESQUELETO NAVAL EM SOLDA TIG.',
     subtitle: 'Alumínio Naval 5052-H34 de 3.2mm a 5.0mm com cavernamento longitudinal.',
     description:
-      'Ativamos a visão Raio-X para revelar o que nenhum outro estaleiro mostra: longarinas contínuas intertravadas, tanque central de alumínio com quebra-ondas e espuma de flutuação de célula fechada.',
+      'A visão Raio-X revela a engenharia oculta: longarinas contínuas intertravadas, cavernas reforçadas e tanque central em alumínio com quebra-ondas interno.',
     metric: 'ZERO REBITES • 100% TIG ESTRUTURAL',
     cameraPreset: 'xray',
     envMode: 'xray',
@@ -408,25 +410,27 @@ export const STORY_CHAPTERS = [
   },
   {
     index: '03 / COMANDO DIGITAL',
+    watermark: 'COCKPIT',
     title: 'ERGONOMIA DE COCKPIT DE CAÇA.',
-    subtitle: 'Visão desobstruída, telas Touch de até 16" e comandos na ponta dos dedos.',
+    subtitle: 'Visão desobstruída, telas Touch de até 16" e comandos blindados IP68.',
     description:
-      'Cada interruptor IP68, volante hidráulico e tela multifunção foi posicionado para leitura imediata sob sol forte ou navegação noturna, mantendo piloto e co-piloto protegidos pelo para-brisa aerodinâmico.',
+      'Painel preto antirreflexo com instrumentação tática vermelha e branca para leitura imediata sob sol intenso ou navegação noturna em alta velocidade.',
     metric: 'PAINEL BLINDADO IP68 AERONÁUTICO',
     cameraPreset: 'cockpit',
     envMode: 'ocean',
-    throttle: 45,
+    throttle: 48,
   },
   {
     index: '04 / PARCERIA MERCURY RACING',
+    watermark: '88 KNOTS',
     title: 'ATÉ 88 NÓS DE ADRENALINA PURA.',
     subtitle: 'Integração nativa de fábrica com motores Mercury Pro XS e Racing V8/V10.',
     description:
-      'Do ágil Pro XS 115 HP ao colossal V10 400R, cada conjunto sai de fábrica calibrado com Jack Plate hidráulico e hélice em inox passo-a-passo para extrair 100% da cavalaria.',
+      'Do Pro XS 115 HP ao colossal V10 400R, cada conjunto sai calibrado com Jack Plate hidráulico e hélice em inox polido para extrair 100% da cavalaria.',
     metric: 'ATÉ 400 HP • HÉLICE INOX RACING',
     cameraPreset: 'motor',
     envMode: 'ocean',
-    throttle: 92,
+    throttle: 95,
   },
 ];
 
