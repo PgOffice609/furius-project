@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+:root {
+  /* Primitives — Sincronizados 1:1 com Figma Design System */
+  --furius-obsidian-950: #05060A;
+  --furius-obsidian-900: #0B0E14;
+  --furius-obsidian-800: #121722;
+  --furius-obsidian-700: #1E2636;
+  --furius-titanium-50:  #F8FAFC;
+  --furius-titanium-200: #CBD5E1;
+  --furius-titanium-400: #94A3B8;
+  --furius-magma-500:    #FF2E00;
+  --furius-magma-600:    #CC2500;
+  --furius-hydro-400:    #00E5FF;
+  --furius-emerald-400:  #10B981;
+
+  /* Semantic Tokens */
+  --color-bg-canvas:     var(--furius-obsidian-950);
+  --color-bg-surface:    var(--furius-obsidian-900);
+  --color-bg-elevated:   var(--furius-obsidian-800);
+  --color-brand-primary: var(--furius-magma-500);
+  --color-brand-hydro:   var(--furius-hydro-400);
+  --color-status-ready:  var(--furius-emerald-400);
+  --color-text-primary:  var(--furius-titanium-50);
+  --color-text-secondary:var(--furius-titanium-200);
+  --color-text-muted:    var(--furius-titanium-400);
+  --color-border-subtle: var(--furius-obsidian-700);
+  --color-border-accent: var(--furius-magma-500);
+
+  --font-display: 'Chakra Petch', sans-serif;
+  --font-sans: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text-primary);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tech {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Custom Scrollbar Minimalista */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #05060A;
+}
+::-webkit-scrollbar-thumb {
+  background: #1E2636;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #FF2E00;
+}
+
+/* Texturas CAD & Glass Cockpit */
+.bg-cad-grid {
+  background-image:
+    linear-gradient(to right, rgba(0, 229, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-radial-glow {
+  background: radial-gradient(circle at 50% 35%, rgba(0, 229, 255, 0.09), rgba(255, 46, 0, 0.05) 42%, transparent 72%);
+}
+
+.glass-panel {
+  background: rgba(11, 14, 20, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-panel-hydro {
+  background: rgba(8, 13, 22, 0.84);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  box-shadow: 0 0 32px rgba(0, 229, 255, 0.08);
+}
+
+/* Botões Chamfered Estilo Aeroespacial */
+.clip-chamfer {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+.clip-chamfer-sm {
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+/* Range Slider Customizado para Simulador de Aceleração */
+input[type='range'].furius-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range'].furius-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00E5FF 0%, #FF2E00 100%);
+}
+input[type='range'].furius-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: #F8FAFC;
+  border: 3px solid #FF2E00;
+  box-shadow: 0 0 16px rgba(255, 46, 0, 0.8);
+  transition: transform 0.15s ease;
+}
+input[type='range'].furius-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  75% { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
