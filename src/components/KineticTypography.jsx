@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   motion,
   useAnimationFrame,
@@ -26,7 +26,7 @@ export function ScrambleText({
   const [display, setDisplay] = useState(text);
   const animRef = useRef(null);
 
-  const triggerScramble = () => {
+  const triggerScramble = useCallback(() => {
     if (animRef.current) clearInterval(animRef.current);
     let iteration = 0;
     const target = String(text);
@@ -48,7 +48,7 @@ export function ScrambleText({
         setDisplay(target);
       }
     }, speed);
-  };
+  }, [text, speed]);
 
   useEffect(() => {
     if (isInView) {
@@ -57,7 +57,7 @@ export function ScrambleText({
     return () => {
       if (animRef.current) clearInterval(animRef.current);
     };
-  }, [isInView, text]);
+  }, [isInView, triggerScramble]);
 
   return (
     <span
@@ -269,7 +269,9 @@ export function MagneticButton({
 export function TacticalCursor() {
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
-  const [enabled, setEnabled] = useState(false);
+  const [enabled] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches
+  );
 
   const cx = useMotionValue(-100);
   const cy = useMotionValue(-100);
@@ -277,9 +279,7 @@ export function TacticalCursor() {
   const ry = useSpring(cy, { stiffness: 420, damping: 28 });
 
   useEffect(() => {
-    const fine = window.matchMedia('(pointer: fine)').matches;
-    if (!fine) return;
-    setEnabled(true);
+    if (!enabled) return;
     document.body.classList.add('custom-cursor-ready');
 
     const onMove = (e) => {
@@ -300,7 +300,7 @@ export function TacticalCursor() {
       window.removeEventListener('mousedown', onDown);
       window.removeEventListener('mouseup', onUp);
     };
-  }, [cx, cy]);
+  }, [cx, cy, enabled]);
 
   if (!enabled) return null;
 

@@ -4,6 +4,9 @@ import {
 } from 'lucide-react';
 import BoatScene3D from './BoatScene3D';
 import {
+  MagneticButton, ScrambleText, SpeedTachometerHUD, SplitKineticHeading
+} from './KineticTypography';
+import {
   ACCESSORIES, BOAT_MODELS, formatBRL, HULL_COLORS, MOTOR_OPTIONS
 } from '../data/furiusData';
 import { soundFX } from '../utils/soundEngine';
@@ -19,7 +22,7 @@ const CAM_BUTTONS = [
 
 const ENV_MODES = [
   { id: 'ocean',    label: 'Mar Aberto CFD', icon: Waves },
-  { id: 'showroom', label: 'Showroom Carbon', icon: Sparkles },
+  { id: 'showroom', label: 'Showroom Black', icon: Sparkles },
   { id: 'xray',     label: 'Raio-X Solda TIG', icon: Layers },
 ];
 
@@ -33,8 +36,8 @@ export default function StudioConfigurator3D({
   const [selectedAccs, setSelectedAccs] = useState(['eva', 'sonar', 'led']);
   const [cameraPreset, setCameraPreset] = useState('quarter');
   const [envMode, setEnvMode] = useState('ocean');
-  const [throttle, setThrottle] = useState(32);
-  const [activeStepTab, setActiveStepTab] = useState('hull'); // 'hull' | 'paint' | 'motor' | 'packs'
+  const [throttle, setThrottle] = useState(34);
+  const [activeStepTab, setActiveStepTab] = useState('hull');
   const [activeHotspot, setActiveHotspot] = useState(null);
   const [installments, setInstallments] = useState(48);
 
@@ -46,7 +49,6 @@ export default function StudioConfigurator3D({
     soundFX.playTick();
     setSelectedAccs((prev) => {
       const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
-      // Se ativar a carreta, mostra no Showroom automaticamente para visualização 3D!
       if (id === 'trailer' && !prev.includes('trailer')) {
         setEnvMode('showroom');
       }
@@ -60,15 +62,13 @@ export default function StudioConfigurator3D({
   );
   const totalPrice = model.basePrice + hullColor.price + motor.price + accsTotal;
 
-  // Simulador de financiamento náutico (30% entrada + saldo parcelado)
   const downPayment = Math.round(totalPrice * 0.3);
   const financedBalance = totalPrice - downPayment;
-  const monthlyRate = 0.0119; // 1.19% a.m. náutico
+  const monthlyRate = 0.0119;
   const monthlyInstallment = Math.round(
     (financedBalance * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -installments))
   );
 
-  // Telemetria simulada ao vivo de acordo com motor + throttle
   const powerFactor = motor.hpNumeric > 0 ? Math.min(1.12, 0.65 + motor.hpNumeric / 680) : 0;
   const simulatedKnots = Math.round(
     model.hullProfile.maxKnotsNumeric * powerFactor * (throttle / 100)
@@ -98,21 +98,26 @@ export default function StudioConfigurator3D({
   return (
     <section
       id="configurador"
-      className="relative py-20 md:py-32 bg-[#05060A] border-t border-white/10 overflow-hidden"
+      className="relative py-20 md:py-32 bg-[#030304] border-t border-white/10 overflow-hidden"
     >
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12">
-        {/* Cabeçalho da Seção */}
+      {/* Marca d'água monumental de fundo */}
+      <div className="pointer-events-none select-none absolute top-10 right-6 text-[18vw] leading-none font-display font-bold uppercase text-white/[0.02] tracking-tighter">
+        STUDIO
+      </div>
+
+      <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div>
-            <span className="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold tracking-[0.28em] uppercase text-[#FF2E00]">
-              <Cpu size={14} /> FURIUS 3D STUDIO • WEBGL CONFIGURATOR
+            <span className="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold tracking-[0.28em] uppercase text-[#E10600]">
+              <Cpu size={14} /> <ScrambleText text="FURIUS 3D STUDIO • WEBGL CONFIGURATOR" />
             </span>
-            <h2 className="text-3xl sm:text-5xl md:text-6xl font-display font-bold uppercase tracking-tight mt-2">
-              CONSTRUA & PILOTE SEU <span className="text-[#00E5FF]">FURIUS EM 3D</span>
-            </h2>
+            <SplitKineticHeading
+              text="CONSTRUA & PILOTE SEU FURIUS EM 3D"
+              highlightWords={['FURIUS', '3D']}
+              className="text-3xl sm:text-5xl md:text-6xl font-display font-bold uppercase tracking-tight mt-2"
+            />
           </div>
 
-          {/* Seletor de Ambiente 3D */}
           <div className="flex flex-wrap gap-2">
             {ENV_MODES.map(({ id, label, icon: Icon }) => (
               <button
@@ -125,8 +130,8 @@ export default function StudioConfigurator3D({
                 }}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-mono-tech font-bold uppercase tracking-wider border transition-all ${
                   envMode === id
-                    ? 'bg-[#00E5FF] text-[#05060A] border-[#00E5FF] shadow-lg shadow-[#00E5FF]/25'
-                    : 'bg-[#0B0E14] text-slate-300 border-white/10 hover:border-white/30'
+                    ? 'bg-[#E10600] text-white border-[#E10600] shadow-lg shadow-[#E10600]/30'
+                    : 'bg-[#0A0A0C] text-zinc-300 border-white/10 hover:border-white/35'
                 }`}
               >
                 <Icon size={14} />
@@ -136,12 +141,10 @@ export default function StudioConfigurator3D({
           </div>
         </div>
 
-        {/* Grid Principal: Palco 3D (7 col) + Painel de Engenharia & Compra (5 col) */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
-          {/* COLUNA ESQUERDA: VIEWPORT 3D INTERATIVO + SIMULADOR DE MAR */}
+          {/* VIEWPORT 3D + SIMULADOR */}
           <div className="xl:col-span-7 xl:sticky xl:top-24 space-y-4">
-            <div className="relative h-[380px] sm:h-[500px] lg:h-[560px] rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 bg-[#0B0E14] bg-cad-grid bg-radial-glow shadow-[0_20px_80px_rgba(0,0,0,0.8)]">
-              {/* Badge Superior Esquerdo: Pintura & Modelo Ativo */}
+            <div className="relative h-[380px] sm:h-[500px] lg:h-[560px] rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 bg-[#0A0A0C] bg-cad-grid bg-radial-glow shadow-[0_20px_80px_rgba(0,0,0,0.9)]">
               <div className="absolute top-4 left-4 z-20 flex flex-wrap items-center gap-2 pointer-events-none">
                 <div className="glass-panel px-3.5 py-2 rounded-lg flex items-center gap-2.5">
                   <span
@@ -151,23 +154,22 @@ export default function StudioConfigurator3D({
                   <span className="text-xs font-display font-bold uppercase tracking-wider text-white">
                     {model.name}
                   </span>
-                  <span className="text-[10px] font-mono-tech text-[#00E5FF] uppercase">
+                  <span className="text-[10px] font-mono-tech text-[#E10600] uppercase">
                     • {hullColor.name}
                   </span>
                 </div>
               </div>
 
-              {/* Card Flutuante quando um Hotspot 3D é clicado */}
               {activeHotspot && (
-                <div className="absolute top-16 left-4 right-4 sm:right-auto sm:max-w-xs z-30 glass-panel-hydro p-4 rounded-xl animate-[fadeIn_0.2s_ease-out]">
+                <div className="absolute top-16 left-4 right-4 sm:right-auto sm:max-w-xs z-30 glass-panel-crimson p-4 rounded-xl">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[10px] font-mono-tech font-bold text-[#FF2E00] uppercase">
+                    <span className="text-[10px] font-mono-tech font-bold text-[#E10600] uppercase">
                       PONTO TÉCNICO #{activeHotspot.code}
                     </span>
                     <button
                       type="button"
                       onClick={() => setActiveHotspot(null)}
-                      className="text-[10px] font-mono-tech text-slate-400 hover:text-white"
+                      className="text-[10px] font-mono-tech text-zinc-400 hover:text-white"
                     >
                       [FECHAR]
                     </button>
@@ -175,13 +177,12 @@ export default function StudioConfigurator3D({
                   <h4 className="text-sm font-display font-bold uppercase text-white">
                     {activeHotspot.title}
                   </h4>
-                  <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                  <p className="text-xs text-zinc-300 mt-1.5 leading-relaxed">
                     {activeHotspot.detail}
                   </p>
                 </div>
               )}
 
-              {/* CENA 3D THREE.JS */}
               <BoatScene3D
                 model={model}
                 hullColor={hullColor}
@@ -196,7 +197,6 @@ export default function StudioConfigurator3D({
                 allowWheelZoom={false}
               />
 
-              {/* Barra Inferior de Ângulos de Câmera 3D */}
               <div className="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-2 overflow-x-auto py-1 px-1">
                 <div className="flex items-center gap-1.5">
                   {CAM_BUTTONS.map((cam) => (
@@ -209,8 +209,8 @@ export default function StudioConfigurator3D({
                       }}
                       className={`px-3 py-1.5 rounded-md text-[10px] font-mono-tech font-bold uppercase whitespace-nowrap transition-all ${
                         cameraPreset === cam.id
-                          ? 'bg-[#FF2E00] text-white shadow-md shadow-[#FF2E00]/40'
-                          : 'glass-panel text-slate-300 hover:text-white'
+                          ? 'bg-[#E10600] text-white shadow-md shadow-[#E10600]/40'
+                          : 'glass-panel text-zinc-300 hover:text-white'
                       }`}
                     >
                       {cam.label}
@@ -226,7 +226,7 @@ export default function StudioConfigurator3D({
                     setEnvMode('ocean');
                     setActiveHotspot(null);
                   }}
-                  className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md glass-panel text-[10px] font-mono-tech text-slate-300 hover:text-white shrink-0"
+                  className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md glass-panel text-[10px] font-mono-tech text-zinc-300 hover:text-white shrink-0"
                   title="Resetar Câmera"
                 >
                   <RotateCcw size={12} /> Reset
@@ -234,33 +234,28 @@ export default function StudioConfigurator3D({
               </div>
             </div>
 
-            {/* Painel de Teste Hidrodinâmico de Aceleração (Throttle Sea-Trial) */}
+            {/* Simulador de Aceleração com Tacômetro Curvo Redline */}
             <div className="glass-panel rounded-2xl p-5 border border-white/10">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#FF2E00]/15 border border-[#FF2E00]/40 flex items-center justify-center text-[#FF2E00]">
+                  <div className="w-10 h-10 rounded-xl bg-[#E10600]/15 border border-[#E10600]/50 flex items-center justify-center text-[#E10600]">
                     <Gauge size={20} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-mono-tech font-bold uppercase tracking-widest text-[#00E5FF]">
-                      SIMULADOR DE ACELERAÇÃO NA ÁGUA (SEA-TRIAL 3D)
+                    <p className="text-[10px] font-mono-tech font-bold uppercase tracking-widest text-[#E10600]">
+                      MANETE DE ACELERAÇÃO RADICAL (SEA-TRIAL 3D)
                     </p>
-                    <p className="text-xs text-slate-300">
-                      Arraste o manete para testar planeio, rotação da hélice inox e spray hidrodinâmico
+                    <p className="text-xs text-zinc-400">
+                      Acima de 72% ativa o modo Redline com abertura de FOV e vibração de alta rotação
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-5 shrink-0">
-                  <div>
-                    <span className="text-[10px] font-mono-tech uppercase text-slate-400 block">ROTAÇÃO</span>
-                    <span className="text-base font-mono-tech font-bold text-white">{simulatedRpm} RPM</span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-mono-tech uppercase text-slate-400 block">VELOCIDADE</span>
-                    <span className="text-xl font-display font-bold text-[#FF2E00]">{simulatedKnots} NÓS</span>
-                  </div>
-                </div>
+                <SpeedTachometerHUD
+                  knots={simulatedKnots}
+                  maxKnots={model.hullProfile.maxKnotsNumeric}
+                  rpm={simulatedRpm}
+                />
               </div>
 
               <input
@@ -275,18 +270,17 @@ export default function StudioConfigurator3D({
                 aria-label="Manete de Aceleração 3D"
                 className="w-full furius-slider"
               />
-              <div className="flex justify-between text-[10px] font-mono-tech text-slate-500 mt-2 uppercase">
+              <div className="flex justify-between text-[10px] font-mono-tech text-zinc-500 mt-2 uppercase">
                 <span>0% Marcha Lenta</span>
-                <span>50% Cruzeiro & Planeio Stepped-V</span>
-                <span>100% Full Racing ({model.specs.topSpeed})</span>
+                <span>50% Cruzeiro Stepped-V</span>
+                <span className="text-[#E10600] font-bold">100% Redline Racing ({model.specs.topSpeed})</span>
               </div>
             </div>
           </div>
 
-          {/* COLUNA DIREITA: CONTROLES DE PERSONALIZAÇÃO & COMPRA IMERSIVA */}
-          <div className="xl:col-span-5 bg-[#0B0E14] border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-7 space-y-6 shadow-2xl">
-            {/* Abas de Etapas */}
-            <div className="grid grid-cols-4 gap-1.5 p-1.5 rounded-xl bg-[#05060A] border border-white/5">
+          {/* PAINEL DE ENGENHARIA & COMPRA */}
+          <div className="xl:col-span-5 bg-[#0A0A0C] border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-7 space-y-6 shadow-2xl">
+            <div className="grid grid-cols-4 gap-1.5 p-1.5 rounded-xl bg-[#030304] border border-white/10">
               {[
                 { id: 'hull',  label: '01 Casco' },
                 { id: 'paint', label: '02 Pintura' },
@@ -304,8 +298,8 @@ export default function StudioConfigurator3D({
                   }}
                   className={`py-2.5 px-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-wider transition-all ${
                     activeStepTab === tab.id
-                      ? 'bg-[#FF2E00] text-white shadow-md'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-[#E10600] text-white shadow-md'
+                      : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -313,14 +307,13 @@ export default function StudioConfigurator3D({
               ))}
             </div>
 
-            {/* CONTEÚDO DA ABA 01: ESCOLHA DO CASCO */}
             {activeStepTab === 'hull' && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono-tech uppercase tracking-widest text-slate-400">
+                  <span className="text-xs font-mono-tech uppercase tracking-widest text-zinc-400">
                     Selecione a Plataforma Naval
                   </span>
-                  <span className="text-[11px] font-mono-tech text-[#00E5FF]">{model.specs.length} • {model.specs.hullMaterial}</span>
+                  <span className="text-[11px] font-mono-tech text-white">{model.specs.length}</span>
                 </div>
                 <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
                   {BOAT_MODELS.map((m) => {
@@ -335,8 +328,8 @@ export default function StudioConfigurator3D({
                         }}
                         className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${
                           isSel
-                            ? 'bg-[#121722] border-[#FF2E00] shadow-lg shadow-[#FF2E00]/10'
-                            : 'bg-[#05060A]/70 border-white/10 hover:border-white/25'
+                            ? 'bg-zinc-900 border-[#E10600] shadow-lg shadow-[#E10600]/15'
+                            : 'bg-[#050507] border-white/10 hover:border-white/30'
                         }`}
                       >
                         <div>
@@ -345,18 +338,18 @@ export default function StudioConfigurator3D({
                               {m.name}
                             </span>
                             {m.id === 'makinus-630' && (
-                              <span className="px-2 py-0.5 text-[9px] font-mono-tech font-bold uppercase bg-[#00E5FF]/15 text-[#00E5FF] rounded">
-                                Destaque
+                              <span className="px-2 py-0.5 text-[9px] font-mono-tech font-bold uppercase bg-[#E10600] text-white rounded">
+                                Ícone
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-400 mt-0.5">{m.specSummary}</p>
+                          <p className="text-xs text-zinc-400 mt-0.5">{m.specSummary}</p>
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="text-sm font-mono-tech font-bold text-[#FF2E00] block">
+                          <span className="text-sm font-mono-tech font-bold text-white block">
                             {formatBRL(m.basePrice)}
                           </span>
-                          <span className="text-[10px] font-mono-tech text-emerald-400">
+                          <span className="text-[10px] font-mono-tech text-[#E10600] font-bold">
                             {m.specs.topSpeed}
                           </span>
                         </div>
@@ -367,11 +360,10 @@ export default function StudioConfigurator3D({
               </div>
             )}
 
-            {/* CONTEÚDO DA ABA 02: PINTURA AUTOMOTIVA / ELETROSTÁTICA PBR */}
             {activeStepTab === 'paint' && (
               <div className="space-y-3">
-                <span className="text-xs font-mono-tech uppercase tracking-widest text-slate-400 block">
-                  Acabamento Eletrostático & Verniz Náutico PU
+                <span className="text-xs font-mono-tech uppercase tracking-widest text-zinc-400 block">
+                  Acabamento Eletrostático Monocromático & Racing
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {HULL_COLORS.map((c) => {
@@ -386,23 +378,23 @@ export default function StudioConfigurator3D({
                         }}
                         className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between ${
                           isSel
-                            ? 'bg-[#121722] border-[#FF2E00]'
-                            : 'bg-[#05060A]/70 border-white/10 hover:border-white/25'
+                            ? 'bg-zinc-900 border-[#E10600]'
+                            : 'bg-[#050507] border-white/10 hover:border-white/30'
                         }`}
                       >
                         <div className="flex items-center gap-3">
                           <span
-                            className="w-7 h-7 rounded-full border-2 border-white/30 shadow-inner shrink-0"
+                            className="w-7 h-7 rounded-full border-2 border-white/35 shadow-inner shrink-0"
                             style={{ backgroundColor: c.hex }}
                           />
                           <div>
                             <p className="text-xs font-display font-bold uppercase text-white">{c.name}</p>
-                            <p className="text-[10px] font-mono-tech text-slate-400">
-                              {c.price === 0 ? 'Incluso de Série' : `+ ${formatBRL(c.price)}`}
+                            <p className="text-[10px] font-mono-tech text-zinc-400">
+                              {c.price === 0 ? 'Série' : `+ ${formatBRL(c.price)}`}
                             </p>
                           </div>
                         </div>
-                        {isSel && <Check size={16} className="text-[#FF2E00]" />}
+                        {isSel && <Check size={16} className="text-[#E10600]" />}
                       </button>
                     );
                   })}
@@ -410,11 +402,10 @@ export default function StudioConfigurator3D({
               </div>
             )}
 
-            {/* CONTEÚDO DA ABA 03: MOTORIZAÇÃO OFICIAL MERCURY */}
             {activeStepTab === 'motor' && (
               <div className="space-y-3">
-                <span className="text-xs font-mono-tech uppercase tracking-widest text-slate-400 block">
-                  Propulsão Oficial Mercury Marine (Montagem de Fábrica)
+                <span className="text-xs font-mono-tech uppercase tracking-widest text-zinc-400 block">
+                  Propulsão Oficial Mercury Marine
                 </span>
                 <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
                   {MOTOR_OPTIONS.map((opt) => {
@@ -430,20 +421,20 @@ export default function StudioConfigurator3D({
                         }}
                         className={`w-full p-4 rounded-xl border text-left transition-all ${
                           isSel
-                            ? 'bg-[#121722] border-[#FF2E00]'
-                            : 'bg-[#05060A]/70 border-white/10 hover:border-white/25'
+                            ? 'bg-zinc-900 border-[#E10600]'
+                            : 'bg-[#050507] border-white/10 hover:border-white/30'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs sm:text-sm font-display font-bold uppercase text-white">
                             {opt.name}
                           </span>
-                          <span className="text-xs font-mono-tech font-bold text-[#FF2E00] shrink-0">
+                          <span className="text-xs font-mono-tech font-bold text-[#E10600] shrink-0">
                             {opt.price === 0 ? 'S/ Motor' : `+ ${formatBRL(opt.price)}`}
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-400 mt-1">{opt.desc}</p>
-                        <div className="flex gap-3 mt-2 text-[10px] font-mono-tech text-[#00E5FF]">
+                        <p className="text-[11px] text-zinc-400 mt-1">{opt.desc}</p>
+                        <div className="flex gap-3 mt-2 text-[10px] font-mono-tech text-zinc-300">
                           <span>{opt.cylinders}</span>
                           <span>•</span>
                           <span>Peso: {opt.weight}</span>
@@ -455,10 +446,9 @@ export default function StudioConfigurator3D({
               </div>
             )}
 
-            {/* CONTEÚDO DA ABA 04: OPCIONAIS & ELETRÔNICA 3D */}
             {activeStepTab === 'packs' && (
               <div className="space-y-3">
-                <span className="text-xs font-mono-tech uppercase tracking-widest text-slate-400 block">
+                <span className="text-xs font-mono-tech uppercase tracking-widest text-zinc-400 block">
                   Equipamentos (Visíveis em Tempo Real no Barco 3D)
                 </span>
                 <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
@@ -471,14 +461,14 @@ export default function StudioConfigurator3D({
                         onClick={() => toggleAccessory(acc.id)}
                         className={`w-full p-3.5 rounded-xl border text-left transition-all flex items-start justify-between gap-3 ${
                           active
-                            ? 'bg-[#121722] border-[#00E5FF]/60'
-                            : 'bg-[#05060A]/70 border-white/10 hover:border-white/25'
+                            ? 'bg-zinc-900 border-white/45'
+                            : 'bg-[#050507] border-white/10 hover:border-white/25'
                         }`}
                       >
                         <div className="flex items-start gap-3">
                           <div
                             className={`mt-0.5 w-5 h-5 rounded flex items-center justify-center shrink-0 transition-colors ${
-                              active ? 'bg-[#FF2E00] text-white' : 'bg-white/10'
+                              active ? 'bg-[#E10600] text-white' : 'bg-white/10'
                             }`}
                           >
                             {active && <Check size={13} />}
@@ -488,14 +478,14 @@ export default function StudioConfigurator3D({
                               <span className="text-xs font-display font-bold uppercase text-white">
                                 {acc.name}
                               </span>
-                              <span className="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-white/5 text-[#00E5FF]">
+                              <span className="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-white/10 text-zinc-200">
                                 {acc.tag}
                               </span>
                             </div>
-                            <p className="text-[11px] text-slate-400 mt-0.5">{acc.desc}</p>
+                            <p className="text-[11px] text-zinc-400 mt-0.5">{acc.desc}</p>
                           </div>
                         </div>
-                        <span className="text-xs font-mono-tech font-bold text-slate-200 shrink-0">
+                        <span className="text-xs font-mono-tech font-bold text-white shrink-0">
                           +{formatBRL(acc.price)}
                         </span>
                       </button>
@@ -505,12 +495,11 @@ export default function StudioConfigurator3D({
               </div>
             )}
 
-            {/* RESUMO FINANCEIRO & SIMULADOR DE PARCELAMENTO NÁUTICO */}
             <div className="pt-5 border-t border-white/10 space-y-4">
-              <div className="p-4 rounded-xl bg-[#05060A] border border-white/5 space-y-3">
+              <div className="p-4 rounded-xl bg-[#030304] border border-white/10 space-y-3">
                 <div className="flex items-end justify-between gap-2">
                   <div>
-                    <span className="text-[10px] font-mono-tech uppercase tracking-widest text-slate-400 block">
+                    <span className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500 block">
                       INVESTIMENTO TOTAL CONFIGURADO
                     </span>
                     <span className="text-2xl sm:text-3xl font-display font-bold text-white">
@@ -518,20 +507,19 @@ export default function StudioConfigurator3D({
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] font-mono-tech text-emerald-400 block">
+                    <span className="text-[10px] font-mono-tech text-[#E10600] font-bold block">
                       À VISTA PIX (-5% FÁBRICA)
                     </span>
-                    <span className="text-sm font-mono-tech font-bold text-emerald-400">
+                    <span className="text-sm font-mono-tech font-bold text-white">
                       {formatBRL(Math.round(totalPrice * 0.95))}
                     </span>
                   </div>
                 </div>
 
-                {/* Simulador rápido de financiamento */}
-                <div className="pt-2.5 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="text-slate-400">
+                <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-zinc-400">
                     Entrada 30% ({formatBRL(downPayment)}) +{' '}
-                    <strong className="text-[#00E5FF]">
+                    <strong className="text-white">
                       {installments}x de {formatBRL(monthlyInstallment)}
                     </strong>
                   </span>
@@ -542,7 +530,7 @@ export default function StudioConfigurator3D({
                         type="button"
                         onClick={() => setInstallments(m)}
                         className={`px-2 py-0.5 rounded text-[10px] font-mono-tech font-bold ${
-                          installments === m ? 'bg-[#00E5FF] text-[#05060A]' : 'bg-white/5 text-slate-400'
+                          installments === m ? 'bg-[#E10600] text-white' : 'bg-white/5 text-zinc-400'
                         }`}
                       >
                         {m}x
@@ -552,18 +540,18 @@ export default function StudioConfigurator3D({
                 </div>
               </div>
 
-              <button
-                type="button"
+              <MagneticButton
                 onClick={handleAddOrder}
-                className="w-full py-4 px-6 bg-[#FF2E00] hover:bg-white text-white hover:text-[#05060A] font-display font-bold text-sm tracking-[0.18em] uppercase transition-all duration-200 clip-chamfer flex items-center justify-center gap-3 shadow-xl shadow-[#FF2E00]/25 cursor-pointer"
+                variant="primary"
+                className="w-full py-4 px-6 text-sm"
               >
                 <span>Adicionar Barco 3D ao Pedido</span>
                 <ArrowUpRight size={18} />
-              </button>
+              </MagneticButton>
 
-              <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400">
-                <ShieldCheck size={14} className="text-emerald-400" />
-                <span>Garantia Estrutural de 5 Anos de Fábrica • Entrega Segurada em Todo o Brasil</span>
+              <div className="flex items-center justify-center gap-2 text-[11px] text-zinc-400">
+                <ShieldCheck size={14} className="text-[#E10600]" />
+                <span>Garantia Estrutural de 5 Anos de Fábrica • Entrega Segurada Brasil</span>
               </div>
             </div>
           </div>

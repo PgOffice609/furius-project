@@ -4,9 +4,6 @@ import BoatScene3D from './BoatScene3D';
 import { BOAT_MODELS, formatBRL, HULL_COLORS, MOTOR_OPTIONS } from '../data/furiusData';
 import { soundFX } from '../utils/soundEngine';
 
-// ============================================================================
-// MODAL DE INSPEÇÃO 3D + FICHA TÉCNICA COMPLETA
-// ============================================================================
 export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
   const [activeTab, setActiveTab] = useState('dimensoes');
   const [modalEnv, setModalEnv] = useState('ocean');
@@ -38,10 +35,9 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
   ];
 
   return (
-    <div className="fixed inset-0 z-[95] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      <div className="bg-[#0B0E14] border border-white/15 rounded-2xl sm:rounded-3xl w-full max-w-5xl overflow-hidden shadow-2xl my-auto">
-        {/* Topo 3D Interativo ao Vivo! */}
-        <div className="relative h-64 sm:h-80 bg-[#05060A] bg-cad-grid border-b border-white/10">
+    <div className="fixed inset-0 z-[95] bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="bg-[#0A0A0C] border border-white/15 rounded-2xl sm:rounded-3xl w-full max-w-5xl overflow-hidden shadow-2xl my-auto">
+        <div className="relative h-64 sm:h-80 bg-[#030304] bg-cad-grid border-b border-white/10">
           <BoatScene3D
             model={boat}
             hullColor={defaultColor}
@@ -51,6 +47,7 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
             envMode={modalEnv}
             throttle={38}
             showHotspots={false}
+            enableFullscreenToggle={false}
           />
 
           <div className="absolute top-4 left-4 flex items-center gap-2 z-20">
@@ -58,9 +55,7 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
               type="button"
               onClick={() => setModalEnv('ocean')}
               className={`px-3 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase inline-flex items-center gap-1.5 ${
-                modalEnv === 'ocean'
-                  ? 'bg-[#00E5FF] text-[#05060A]'
-                  : 'glass-panel text-slate-300'
+                modalEnv === 'ocean' ? 'bg-white text-[#030304]' : 'glass-panel text-zinc-300'
               }`}
             >
               <Waves size={12} /> Visão 3D Mar
@@ -69,9 +64,7 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
               type="button"
               onClick={() => setModalEnv('xray')}
               className={`px-3 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase inline-flex items-center gap-1.5 ${
-                modalEnv === 'xray'
-                  ? 'bg-[#FF2E00] text-white'
-                  : 'glass-panel text-slate-300'
+                modalEnv === 'xray' ? 'bg-[#E10600] text-white' : 'glass-panel text-zinc-300'
               }`}
             >
               <Layers size={12} /> Raio-X Solda TIG
@@ -81,27 +74,26 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 z-20 w-10 h-10 rounded-xl glass-panel text-white hover:bg-[#FF2E00] flex items-center justify-center transition-colors"
+            className="absolute top-4 right-4 z-20 w-10 h-10 rounded-xl glass-panel text-white hover:bg-[#E10600] flex items-center justify-center transition-colors"
           >
             <X size={18} />
           </button>
 
           <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between pointer-events-none z-20">
             <div>
-              <span className="text-[10px] font-mono-tech font-bold tracking-[0.25em] text-[#FF2E00] uppercase">
+              <span className="text-[10px] font-mono-tech font-bold tracking-[0.25em] text-[#E10600] uppercase">
                 INSPEÇÃO 3D INTERATIVA • {boat.category}
               </span>
               <h2 className="text-2xl sm:text-4xl font-display font-bold uppercase text-white">
                 {boat.name}
               </h2>
             </div>
-            <span className="hidden sm:inline-block text-[10px] font-mono-tech text-[#00E5FF] glass-panel px-3 py-1 rounded">
+            <span className="hidden sm:inline-block text-[10px] font-mono-tech text-zinc-300 glass-panel px-3 py-1 rounded">
               ARRASTE PARA GIRAR 360°
             </span>
           </div>
         </div>
 
-        {/* Abas */}
         <div className="px-5 sm:px-8 border-b border-white/10 flex gap-6 overflow-x-auto text-xs font-display font-bold tracking-widest uppercase">
           {[
             { id: 'dimensoes', label: 'Engenharia & Casco' },
@@ -117,8 +109,8 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
               }}
               className={`py-4 border-b-2 whitespace-nowrap transition-colors ${
                 activeTab === tab.id
-                  ? 'border-[#FF2E00] text-white'
-                  : 'border-transparent text-slate-400 hover:text-white'
+                  ? 'border-[#E10600] text-white'
+                  : 'border-transparent text-zinc-500 hover:text-white'
               }`}
             >
               {tab.label}
@@ -126,13 +118,12 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
           ))}
         </div>
 
-        {/* Conteúdo */}
         <div className="p-5 sm:p-8 min-h-[240px]">
           {activeTab === 'dimensoes' && (
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5">
               {specEntries.map(([label, value]) => (
-                <div key={label} className="bg-[#05060A] border border-white/5 rounded-xl p-4">
-                  <p className="text-[10px] font-mono-tech uppercase tracking-widest text-slate-400">
+                <div key={label} className="bg-[#030304] border border-white/10 rounded-xl p-4">
+                  <p className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500">
                     {label}
                   </p>
                   <p className="text-sm font-display font-bold text-white mt-1">{value}</p>
@@ -146,12 +137,12 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
               {telemetryBars.map((bar) => (
                 <div key={bar.label} className="space-y-1.5">
                   <div className="flex justify-between text-xs font-mono-tech uppercase">
-                    <span className="text-slate-200">{bar.label}</span>
-                    <span className="text-[#00E5FF] font-bold">{bar.value} / 100</span>
+                    <span className="text-zinc-200">{bar.label}</span>
+                    <span className="text-[#E10600] font-bold">{bar.value} / 100</span>
                   </div>
-                  <div className="w-full h-2.5 rounded-full bg-[#05060A] overflow-hidden border border-white/5">
+                  <div className="w-full h-2.5 rounded-full bg-[#030304] overflow-hidden border border-white/10">
                     <div
-                      className="h-full bg-gradient-to-r from-[#00E5FF] to-[#FF2E00] transition-all duration-700"
+                      className="h-full bg-gradient-to-r from-zinc-400 via-white to-[#E10600] transition-all duration-700"
                       style={{ width: `${bar.value}%` }}
                     />
                   </div>
@@ -165,9 +156,9 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
               {boat.standardEquipment.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-3 text-sm text-slate-300 bg-[#05060A]/60 p-3.5 rounded-xl border border-white/5"
+                  className="flex items-start gap-3 text-sm text-zinc-300 bg-[#030304] p-3.5 rounded-xl border border-white/10"
                 >
-                  <Check size={16} className="text-[#FF2E00] shrink-0 mt-0.5" />
+                  <Check size={16} className="text-[#E10600] shrink-0 mt-0.5" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -175,10 +166,9 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
           )}
         </div>
 
-        {/* Rodapé */}
-        <div className="px-5 sm:px-8 py-5 bg-[#05060A] border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="px-5 sm:px-8 py-5 bg-[#030304] border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="text-[10px] font-mono-tech uppercase tracking-widest text-slate-400 block">
+            <span className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500 block">
               Casco Base de Fábrica
             </span>
             <span className="text-2xl font-display font-bold text-white">
@@ -203,7 +193,7 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
                 onConfigure(boat.id);
                 onClose();
               }}
-              className="px-6 py-3.5 bg-[#FF2E00] hover:bg-white text-white hover:text-[#05060A] text-xs font-display font-bold uppercase tracking-widest clip-chamfer-sm inline-flex items-center gap-2 transition-colors"
+              className="px-6 py-3.5 bg-[#E10600] hover:bg-white text-white hover:text-[#030304] text-xs font-display font-bold uppercase tracking-widest clip-chamfer-sm inline-flex items-center gap-2 transition-colors"
             >
               <Sliders size={15} /> Personalizar no Estúdio 3D
             </button>
@@ -214,9 +204,6 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
   );
 }
 
-// ============================================================================
-// MODAL COMPARADOR TÉCNICO LADO A LADO
-// ============================================================================
 export function CompareModal({ isOpen, onClose, onConfigure }) {
   const [ids, setIds] = useState(['makinus-630', 'furius-x1', 'furius-gt']);
 
@@ -241,13 +228,13 @@ export function CompareModal({ isOpen, onClose, onConfigure }) {
   ];
 
   return (
-    <div className="fixed inset-0 z-[95] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      <div className="bg-[#0B0E14] border border-white/15 rounded-2xl sm:rounded-3xl w-full max-w-5xl overflow-hidden shadow-2xl my-auto">
+    <div className="fixed inset-0 z-[95] bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="bg-[#0A0A0C] border border-white/15 rounded-2xl sm:rounded-3xl w-full max-w-5xl overflow-hidden shadow-2xl my-auto">
         <div className="p-5 sm:p-7 border-b border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Scale size={20} className="text-[#00E5FF]" />
+            <Scale size={20} className="text-[#E10600]" />
             <div>
-              <span className="text-[10px] font-mono-tech uppercase tracking-widest text-[#FF2E00] block">
+              <span className="text-[10px] font-mono-tech uppercase tracking-widest text-[#E10600] block">
                 COMPARATIVO DE ENGENHARIA
               </span>
               <h3 className="text-xl sm:text-2xl font-display font-bold uppercase text-white">
@@ -258,7 +245,7 @@ export function CompareModal({ isOpen, onClose, onConfigure }) {
           <button
             type="button"
             onClick={onClose}
-            className="w-10 h-10 rounded-xl bg-white/5 hover:bg-[#FF2E00] text-white flex items-center justify-center"
+            className="w-10 h-10 rounded-xl bg-white/5 hover:bg-[#E10600] text-white flex items-center justify-center"
           >
             <X size={18} />
           </button>
@@ -268,7 +255,7 @@ export function CompareModal({ isOpen, onClose, onConfigure }) {
           <table className="w-full min-w-[640px] text-left border-collapse">
             <thead>
               <tr className="border-b border-white/10">
-                <th className="py-3 pr-4 text-xs font-mono-tech uppercase text-slate-400 w-44">
+                <th className="py-3 pr-4 text-xs font-mono-tech uppercase text-zinc-500 w-44">
                   Parâmetro
                 </th>
                 {selectedBoats.map((boat, idx) => (
@@ -276,7 +263,7 @@ export function CompareModal({ isOpen, onClose, onConfigure }) {
                     <select
                       value={boat.id}
                       onChange={(e) => handleChangeSlot(idx, e.target.value)}
-                      className="w-full bg-[#05060A] border border-white/15 rounded-lg px-3 py-2 text-xs font-display font-bold uppercase text-white focus:outline-none focus:border-[#00E5FF]"
+                      className="w-full bg-[#030304] border border-white/20 rounded-lg px-3 py-2 text-xs font-display font-bold uppercase text-white focus:outline-none focus:border-[#E10600]"
                     >
                       {BOAT_MODELS.map((m) => (
                         <option key={m.id} value={m.id}>
@@ -290,8 +277,8 @@ export function CompareModal({ isOpen, onClose, onConfigure }) {
             </thead>
             <tbody className="divide-y divide-white/5 text-xs">
               {rows.map(([label, getter]) => (
-                <tr key={label} className="hover:bg-white/[0.02]">
-                  <td className="py-3.5 pr-4 font-mono-tech text-slate-400 uppercase text-[11px]">
+                <tr key={label} className="hover:bg-white/[0.03]">
+                  <td className="py-3.5 pr-4 font-mono-tech text-zinc-400 uppercase text-[11px]">
                     {label}
                   </td>
                   {selectedBoats.map((boat, idx) => (
@@ -311,7 +298,7 @@ export function CompareModal({ isOpen, onClose, onConfigure }) {
                         onConfigure(boat.id);
                         onClose();
                       }}
-                      className="w-full py-2.5 bg-[#FF2E00] hover:bg-white text-white hover:text-[#05060A] rounded-lg text-[11px] font-display font-bold uppercase tracking-wider transition-colors"
+                      className="w-full py-2.5 bg-[#E10600] hover:bg-white text-white hover:text-[#030304] rounded-lg text-[11px] font-display font-bold uppercase tracking-wider transition-colors"
                     >
                       Configurar 3D
                     </button>
