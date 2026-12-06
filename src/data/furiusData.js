@@ -20,7 +20,7 @@ export const BOAT_MODELS = [
       lengthScale: 1.0,
       beamScale: 1.0,
       consoleStyle: 'dual',
-      defaultColor: 'radical',
+      defaultColor: 'furius',
       defaultMotor: 'm200',
       maxKnotsNumeric: 65,
     },
@@ -237,12 +237,13 @@ export const BOAT_MODELS = [
 ];
 
 export const HULL_COLORS = [
-  { id: 'obsidian', name: 'Preto Obsidiana Fosco', hex: '#0D0D10', accent: '#E10600', metalness: 0.62, roughness: 0.36, clearcoat: 0.45, price: 0 },
-  { id: 'radical',  name: 'Vermelho Furius Racing',hex: '#C80800', accent: '#FFFFFF', metalness: 0.58, roughness: 0.16, clearcoat: 1.0,  price: 6800 },
-  { id: 'stealth',  name: 'Cinza Chumbo Stealth',  hex: '#27272E', accent: '#E10600', metalness: 0.78, roughness: 0.25, clearcoat: 0.85, price: 4500 },
-  { id: 'graphite', name: 'Titânio Acetinado',     hex: '#52525B', accent: '#E10600', metalness: 0.88, roughness: 0.2,  clearcoat: 0.95, price: 5400 },
-  { id: 'silver',   name: 'Prata Puro Aeroespacial',hex:'#A1A1AA', accent: '#E10600', metalness: 0.92, roughness: 0.14, clearcoat: 1.0,  price: 5900 },
-  { id: 'arctic',   name: 'Branco Glacial Puro',   hex: '#F4F4F6', accent: '#E10600', metalness: 0.22, roughness: 0.14, clearcoat: 1.0,  price: 3500 },
+  { id: 'furius',   name: 'Roxo Furius Oficial',    hex: '#581082', accent: '#FFFFFF', metalness: 0.64, roughness: 0.16, clearcoat: 1.0,  price: 0 },
+  { id: 'violet',   name: 'Violeta Elétrico Radical',hex:'#7C3AED', accent: '#FFFFFF', metalness: 0.68, roughness: 0.14, clearcoat: 1.0,  price: 6800 },
+  { id: 'obsidian', name: 'Preto Puro Furius',      hex: '#09080D', accent: '#A855F7', metalness: 0.62, roughness: 0.34, clearcoat: 0.55, price: 0 },
+  { id: 'stealth',  name: 'Cinza Chumbo Original',  hex: '#2A2A30', accent: '#A855F7', metalness: 0.78, roughness: 0.24, clearcoat: 0.85, price: 4500 },
+  { id: 'graphite', name: 'Titânio Aço Acetinado',  hex: '#52525B', accent: '#A855F7', metalness: 0.88, roughness: 0.2,  clearcoat: 0.95, price: 5400 },
+  { id: 'silver',   name: 'Prata Oficial Furius',   hex: '#CCCCCC', accent: '#7C3AED', metalness: 0.92, roughness: 0.14, clearcoat: 1.0,  price: 5900 },
+  { id: 'arctic',   name: 'Branco Puro Oficial',    hex: '#F4F4F6', accent: '#4A0C6B', metalness: 0.22, roughness: 0.14, clearcoat: 1.0,  price: 3500 },
 ];
 
 export const MOTOR_OPTIONS = [
@@ -269,7 +270,7 @@ export const MOTOR_OPTIONS = [
     weight: '165 kg',
     price: 74000,
     scale: 0.88,
-    accentHex: '#E10600',
+    accentHex: '#8B5CF6',
     desc: 'Arrancada imediata, baixo peso na popa e eficiência ideal para o Falcus Z-570.',
   },
   {
@@ -282,7 +283,7 @@ export const MOTOR_OPTIONS = [
     weight: '215 kg',
     price: 128000,
     scale: 1.0,
-    accentHex: '#E10600',
+    accentHex: '#8B5CF6',
     desc: 'Torque brutal em média rotação, conjunto oficial consagrado na Makinus 630 e Brabus 600.',
   },
   {
@@ -295,7 +296,7 @@ export const MOTOR_OPTIONS = [
     weight: '239 kg',
     price: 189000,
     scale: 1.12,
-    accentHex: '#E10600',
+    accentHex: '#8B5CF6',
     desc: 'Capô esculpido V8 aspirado com aletas laterais, Jack Plate e rabeta Sport Master.',
   },
   {
@@ -337,9 +338,9 @@ export const ACCESSORIES = [
   },
   {
     id: 'led',
-    name: 'Pack Iluminação Subaquática Crimson-Glow IP68',
+    name: 'Pack Iluminação Subaquática Violet-Glow IP68',
     tag: 'ESTÉTICA 3D',
-    desc: 'Barras de LED subaquáticas vermelho/branco na popa + luzes nos paióis.',
+    desc: 'Barras de LED subaquáticas violeta/branco na popa + luzes nos paióis.',
     price: 4600,
   },
   {

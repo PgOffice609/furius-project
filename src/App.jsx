@@ -51,36 +51,36 @@ function TelemetryBoot({ onDone }) {
     <motion.div
       exit={{ opacity: 0, scale: 1.04 }}
       transition={{ duration: 0.42, ease: 'easeOut' }}
-      className="fixed inset-0 z-[120] bg-[#030304] bg-cad-grid flex flex-col items-center justify-between p-8"
+      className="fixed inset-0 z-[120] bg-[#000000] bg-cad-grid flex flex-col items-center justify-between p-8"
     >
       <div className="w-full max-w-[1600px] flex justify-between items-center text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500">
-        <span>FURIUS NAVAL ENGINEERING • STEALTH EDITION</span>
+        <span>FURIUS BARCOS • 9 ANOS PRODUZINDO SONHOS</span>
         <button
           type="button"
           onClick={onDone}
-          className="text-zinc-300 hover:text-[#E10600] transition-colors"
+          className="text-zinc-300 hover:text-[#A855F7] transition-colors"
         >
           ENTRAR DIRETO [ESC]
         </button>
       </div>
 
       <div className="text-center space-y-5 max-w-md w-full">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E10600]/15 border border-[#E10600]/45 text-[10px] font-mono-tech font-bold text-white uppercase tracking-widest">
-          <span className="w-2 h-2 rounded-full bg-[#E10600] animate-ping" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#A855F7]/15 border border-[#8B5CF6]/45 text-[10px] font-mono-tech font-bold text-white uppercase tracking-widest">
+          <span className="w-2 h-2 rounded-full bg-[#A855F7] animate-ping" />
           <ScrambleText text="IGNIÇÃO HIDRODINÂMICA 3D" scrambleOnHover={false} />
         </div>
         <h1 className="text-5xl sm:text-7xl font-display font-bold tracking-tighter uppercase text-white">
-          FURIUS<span className="text-[#E10600]">.</span>
+          FURIUS<span className="text-[#A855F7]">.</span>
         </h1>
         <div className="w-full h-1.5 bg-white/10 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-zinc-400 via-white to-[#E10600] transition-all duration-75"
+            className="h-full bg-gradient-to-r from-[#4A0C6B] via-[#8B5CF6] to-white transition-all duration-75"
             style={{ width: `${pct}%` }}
           />
         </div>
         <div className="flex justify-between text-[11px] font-mono-tech text-zinc-400">
           <span>STEPPED-V HULL + MERCURY RACING</span>
-          <span className="text-[#E10600] font-bold">{pct}%</span>
+          <span className="text-[#A855F7] font-bold">{pct}%</span>
         </div>
       </div>
 
@@ -114,7 +114,7 @@ function VipAccessModal({ isOpen, onClose, onRegister }) {
       <motion.div
         initial={{ opacity: 0, y: 18, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        className="bg-[#0A0A0C] border border-white/15 rounded-2xl w-full max-w-md p-6 sm:p-8 space-y-6 relative shadow-2xl"
+        className="bg-[#09080E] border border-white/15 rounded-2xl w-full max-w-md p-6 sm:p-8 space-y-6 relative shadow-2xl"
       >
         <button
           type="button"
@@ -124,7 +124,7 @@ function VipAccessModal({ isOpen, onClose, onRegister }) {
           <X size={20} />
         </button>
         <div>
-          <span className="text-[10px] font-mono-tech font-bold tracking-[0.25em] uppercase text-[#E10600]">
+          <span className="text-[10px] font-mono-tech font-bold tracking-[0.25em] uppercase text-[#A855F7]">
             FURIUS OWNERS CLUB
           </span>
           <h2 className="text-2xl sm:text-3xl font-display font-bold uppercase mt-1 text-white">
@@ -142,7 +142,7 @@ function VipAccessModal({ isOpen, onClose, onRegister }) {
             placeholder="SEU NOME COMPLETO"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full bg-[#030304] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#E10600]"
+            className="w-full bg-[#000000] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
           />
           <input
             type="email"
@@ -150,18 +150,18 @@ function VipAccessModal({ isOpen, onClose, onRegister }) {
             placeholder="E-MAIL CORPORATIVO OU PESSOAL"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full bg-[#030304] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#E10600]"
+            className="w-full bg-[#000000] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
           />
           <input
             type="text"
             placeholder="CIDADE / UF (OPCIONAL)"
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            className="w-full bg-[#030304] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#E10600]"
+            className="w-full bg-[#000000] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
           />
           <button
             type="submit"
-            className="w-full py-4 bg-[#E10600] hover:bg-white text-white hover:text-[#030304] font-display font-bold text-xs tracking-[0.2em] uppercase clip-chamfer transition-colors cursor-pointer"
+            className="w-full py-4 bg-furius-brand hover:bg-white text-white hover:text-[#000000] font-display font-bold text-xs tracking-[0.2em] uppercase clip-chamfer transition-colors cursor-pointer"
           >
             Ativar Credencial VIP
           </button>
@@ -279,7 +279,7 @@ export default function App() {
   const cartCount = cart.reduce((a, b) => a + b.qty, 0);
 
   return (
-    <div className="min-h-screen bg-[#030304] text-white relative pb-16 md:pb-0">
+    <div className="min-h-screen bg-[#000000] text-white relative pb-16 md:pb-0">
       <TacticalCursor />
 
       <AnimatePresence>
@@ -289,7 +289,7 @@ export default function App() {
       {/* Barra Superior de Progresso Laser Branca & Vermelha */}
       <div className="fixed top-0 left-0 w-full h-[2px] z-[80] bg-white/10">
         <div
-          className="h-full bg-gradient-to-r from-zinc-400 via-white to-[#E10600] transition-all duration-75"
+          className="h-full bg-gradient-to-r from-[#4A0C6B] via-[#8B5CF6] to-white transition-all duration-75"
           style={{ width: `${scrollPct}%` }}
         />
       </div>
@@ -301,16 +301,16 @@ export default function App() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
-            className="fixed bottom-20 md:bottom-8 left-1/2 -translate-x-1/2 z-[90] glass-panel-crimson px-5 py-3 rounded-xl flex items-center gap-3 shadow-2xl"
+            className="fixed bottom-20 md:bottom-8 left-1/2 -translate-x-1/2 z-[90] glass-panel-violet px-5 py-3 rounded-xl flex items-center gap-3 shadow-2xl"
           >
-            <Check size={16} className="text-[#E10600] shrink-0" />
+            <Check size={16} className="text-[#A855F7] shrink-0" />
             <span className="text-xs font-display font-bold uppercase tracking-wider text-white">
               {toastMsg}
             </span>
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="text-[11px] font-mono-tech font-bold text-[#E10600] underline ml-2"
+              className="text-[11px] font-mono-tech font-bold text-[#A855F7] underline ml-2"
             >
               Ver Pedido
             </button>
@@ -360,7 +360,7 @@ export default function App() {
       {/* ==================================================================== */}
       {/* NAVBAR GLASS STEALTH BLACK                                           */}
       {/* ==================================================================== */}
-      <header className="fixed top-0 left-0 w-full z-50 bg-[#030304]/85 backdrop-blur-xl border-b border-white/10">
+      <header className="fixed top-0 left-0 w-full z-50 bg-[#000000]/85 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12 h-20 flex items-center justify-between gap-4">
           <button
             type="button"
@@ -372,7 +372,7 @@ export default function App() {
             className="flex items-center gap-2.5 text-left group cursor-pointer"
           >
             <span className="text-2xl sm:text-3xl font-display font-bold tracking-tight uppercase text-white">
-              FURIUS<span className="text-[#E10600]">.</span>
+              FURIUS<span className="text-[#A855F7]">.</span>
             </span>
             <span className="hidden xl:inline-block px-2 py-0.5 rounded bg-white/5 border border-white/15 text-[9px] font-mono-tech uppercase tracking-widest text-zinc-300">
               STEALTH 3D
@@ -421,11 +421,11 @@ export default function App() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className={`transition-colors cursor-pointer flex items-center gap-1.5 ${
-                view === 'store' ? 'text-[#E10600]' : 'text-zinc-300 hover:text-[#E10600]'
+                view === 'store' ? 'text-[#A855F7]' : 'text-zinc-300 hover:text-[#A855F7]'
               }`}
             >
               <ScrambleText text="LOJA & MERCURY" />
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E10600]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#A855F7]" />
             </button>
           </nav>
 
@@ -435,7 +435,7 @@ export default function App() {
               onClick={() => setSoundOn(soundFX.toggle())}
               className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${
                 soundOn
-                  ? 'bg-[#E10600]/20 border-[#E10600] text-white'
+                  ? 'bg-[#4A0C6B]/40 border-[#8B5CF6] text-white'
                   : 'bg-white/5 border-white/10 text-zinc-400 hover:text-white'
               }`}
               title={soundOn ? 'Som Telemétrico Ativado' : 'Ativar Som de Telemetria UI'}
@@ -451,7 +451,7 @@ export default function App() {
               }}
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono-tech font-bold uppercase text-zinc-300 hover:text-white transition-colors cursor-pointer"
             >
-              <Scale size={14} className="text-[#E10600]" />
+              <Scale size={14} className="text-[#A855F7]" />
               <span className="hidden xl:inline">Comparar</span>
             </button>
 
@@ -460,7 +460,7 @@ export default function App() {
               onClick={() => setVipModalOpen(true)}
               className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono-tech font-bold uppercase text-zinc-300 hover:text-white transition-colors cursor-pointer"
             >
-              <User size={14} className="text-[#E10600]" />
+              <User size={14} className="text-[#A855F7]" />
               <span>{user ? user.name.split(' ')[0] : 'VIP'}</span>
             </button>
 
@@ -470,7 +470,7 @@ export default function App() {
                 soundFX.playTick();
                 setIsCartOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#E10600] hover:bg-white text-white hover:text-[#030304] text-xs font-display font-bold tracking-wider uppercase clip-chamfer-sm transition-colors cursor-pointer shadow-lg shadow-[#E10600]/30"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-furius-brand hover:bg-white text-white hover:text-[#000000] text-xs font-display font-bold tracking-wider uppercase clip-chamfer-sm transition-colors cursor-pointer shadow-lg shadow-[#7C3AED]/30"
             >
               <ShoppingBag size={15} />
               <span className="hidden sm:inline">Pedido</span>
@@ -496,7 +496,7 @@ export default function App() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="lg:hidden bg-[#0A0A0C] border-b border-white/15 px-6 py-5 flex flex-col gap-4 text-xs font-display font-bold tracking-widest uppercase overflow-hidden"
+              className="lg:hidden bg-[#09080E] border-b border-white/15 px-6 py-5 flex flex-col gap-4 text-xs font-display font-bold tracking-widest uppercase overflow-hidden"
             >
               <button
                 type="button"
@@ -537,7 +537,7 @@ export default function App() {
                   setMobileMenu(false);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="text-left text-[#E10600] py-1"
+                className="text-left text-[#A855F7] py-1"
               >
                 05 • Loja Oficial & Motores Mercury
               </button>
@@ -587,9 +587,9 @@ export default function App() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.5 }}
-                  className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg glass-panel-crimson"
+                  className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg glass-panel-violet"
                 >
-                  <span className="w-2 h-2 rounded-full bg-[#E10600] animate-ping" />
+                  <span className="w-2 h-2 rounded-full bg-[#A855F7] animate-ping" />
                   <span className="text-[10px] sm:text-[11px] font-mono-tech font-bold tracking-[0.22em] uppercase text-white">
                     <ScrambleText text="FORMA 3D CAD B-REP • FURIUS GOIÂNIA OFICIAL" />
                   </span>
@@ -613,8 +613,8 @@ export default function App() {
                   <strong className="text-white font-semibold">Brabus 600</strong> à lendária{' '}
                   <strong className="text-white font-semibold">Makinus 630</strong> e ao{' '}
                   <strong className="text-white font-semibold">GT-R 750</strong>. Abra as tampas 3D projetadas no{' '}
-                  <strong className="text-[#E10600] font-semibold">Forma CAD</strong>, inspecione os furos usinados dos bancos e pilote motores{' '}
-                  <strong className="text-[#E10600] font-semibold">Mercury Racing</strong> em tempo real.
+                  <strong className="text-[#A855F7] font-semibold">Forma CAD</strong>, inspecione os furos usinados dos bancos e pilote motores{' '}
+                  <strong className="text-[#A855F7] font-semibold">Mercury Racing</strong> em tempo real.
                 </motion.p>
 
                 <div className="space-y-2">
@@ -637,8 +637,8 @@ export default function App() {
                           }}
                           className={`px-3.5 py-1.5 rounded-lg text-[11px] font-mono-tech font-bold uppercase border transition-all cursor-pointer ${
                             active
-                              ? 'bg-[#E10600] text-white border-[#E10600] shadow-lg shadow-[#E10600]/30'
-                              : 'bg-[#0A0A0C] text-zinc-300 border-white/15 hover:border-white/40'
+                              ? 'bg-furius-brand text-white border-[#8B5CF6] shadow-lg shadow-[#7C3AED]/30'
+                              : 'bg-[#09080E] text-zinc-300 border-white/15 hover:border-white/40'
                           }`}
                         >
                           {b.name.replace('FURIUS ', '')}
@@ -678,7 +678,7 @@ export default function App() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.75, delay: 0.15 }}
-                className="lg:col-span-7 relative h-[360px] sm:h-[470px] lg:h-[540px] rounded-2xl sm:rounded-3xl border border-white/15 bg-[#0A0A0C] overflow-hidden shadow-[0_25px_100px_rgba(0,0,0,0.95)]"
+                className="lg:col-span-7 relative h-[360px] sm:h-[470px] lg:h-[540px] rounded-2xl sm:rounded-3xl border border-white/15 bg-[#09080E] overflow-hidden shadow-[0_25px_100px_rgba(0,0,0,0.95)]"
               >
                 <div className="absolute top-4 left-5 z-20 flex flex-wrap items-center gap-2">
                   <button
@@ -690,7 +690,7 @@ export default function App() {
                     }}
                     className={`px-3 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase inline-flex items-center gap-1.5 cursor-pointer transition-all ${
                       heroEnvMode === 'ocean'
-                        ? 'bg-white text-[#030304]'
+                        ? 'bg-white text-[#000000]'
                         : 'glass-panel text-zinc-300 hover:text-white'
                     }`}
                   >
@@ -705,7 +705,7 @@ export default function App() {
                     }}
                     className={`px-3 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase inline-flex items-center gap-1.5 cursor-pointer transition-all ${
                       heroEnvMode === 'xray'
-                        ? 'bg-[#E10600] text-white'
+                        ? 'bg-furius-brand text-white'
                         : 'glass-panel text-zinc-300 hover:text-white'
                     }`}
                   >
@@ -714,9 +714,9 @@ export default function App() {
                 </div>
 
                 {heroHotspot && (
-                  <div className="absolute top-16 left-5 right-5 sm:right-auto sm:max-w-xs z-30 glass-panel-crimson p-4 rounded-xl">
+                  <div className="absolute top-16 left-5 right-5 sm:right-auto sm:max-w-xs z-30 glass-panel-violet p-4 rounded-xl">
                     <div className="flex justify-between items-center mb-1">
-                      <span className="text-[10px] font-mono-tech font-bold text-[#E10600]">
+                      <span className="text-[10px] font-mono-tech font-bold text-[#A855F7]">
                         ENGENHARIA #{heroHotspot.code}
                       </span>
                       <button
@@ -757,7 +757,7 @@ export default function App() {
 
                 <div className="absolute bottom-4 left-5 right-5 z-20 flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl glass-panel pointer-events-none">
                   <div>
-                    <span className="text-[10px] font-mono-tech text-[#E10600] font-bold uppercase block">
+                    <span className="text-[10px] font-mono-tech text-[#A855F7] font-bold uppercase block">
                       {heroModel.badge}
                     </span>
                     <span className="text-xs sm:text-sm font-display font-bold uppercase text-white">
@@ -786,13 +786,13 @@ export default function App() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: idx * 0.08 }}
-                    className="group p-4 sm:p-5 rounded-xl bg-[#0A0A0C]/95 border border-white/10 hover:border-[#E10600]/60 transition-all"
+                    className="group p-4 sm:p-5 rounded-xl bg-[#09080E]/95 border border-white/10 hover:border-[#8B5CF6]/60 transition-all"
                   >
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-[10px] font-mono-tech font-bold uppercase tracking-wider text-zinc-500">
                         {label}
                       </span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#E10600] group-hover:scale-150 transition-transform" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#A855F7] group-hover:scale-150 transition-transform" />
                     </div>
                     <p className="text-2xl sm:text-3xl font-display font-bold text-white">
                       <ScrambleText text={val} />
@@ -808,7 +808,7 @@ export default function App() {
           <VelocityScrollRibbon />
 
           {/* 3. FROTA OFICIAL COM CARDS TILT 3D */}
-          <section id="modelos" className="relative py-20 md:py-32 bg-[#030304] overflow-hidden">
+          <section id="modelos" className="relative py-20 md:py-32 bg-[#000000] overflow-hidden">
             <div className="pointer-events-none select-none absolute top-16 left-6 text-[17vw] leading-none font-display font-bold uppercase text-white/[0.02] tracking-tighter">
               FLEET
             </div>
@@ -816,7 +816,7 @@ export default function App() {
             <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
                 <div>
-                  <span className="text-[11px] font-mono-tech font-bold tracking-[0.28em] text-[#E10600] uppercase">
+                  <span className="text-[11px] font-mono-tech font-bold tracking-[0.28em] text-[#A855F7] uppercase">
                     <ScrambleText text="FROTA OFICIAL • CARDS COM FÍSICA 3D & INSPEÇÃO WEBGL" />
                   </span>
                   <SplitKineticHeading
@@ -838,8 +838,8 @@ export default function App() {
                         }}
                         className={`px-3.5 py-2 rounded-lg text-[11px] font-mono-tech font-bold uppercase transition-all cursor-pointer ${
                           fleetFilter === cat
-                            ? 'bg-[#E10600] text-white'
-                            : 'bg-[#0A0A0C] text-zinc-400 border border-white/10 hover:text-white'
+                            ? 'bg-furius-brand text-white'
+                            : 'bg-[#09080E] text-zinc-400 border border-white/10 hover:text-white'
                         }`}
                       >
                         {cat}
@@ -849,7 +849,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setCompareOpen(true)}
-                    className="px-3.5 py-2 rounded-lg text-[11px] font-mono-tech font-bold uppercase bg-white/5 text-white border border-white/20 hover:border-[#E10600] hover:bg-[#E10600] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 rounded-lg text-[11px] font-mono-tech font-bold uppercase bg-white/5 text-white border border-white/20 hover:border-[#8B5CF6] hover:bg-[#7C3AED] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Scale size={13} /> Comparar Lado a Lado
                   </button>
@@ -865,7 +865,7 @@ export default function App() {
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{ duration: 0.5, delay: idx * 0.07 }}
                   >
-                    <TiltCard3D className="rounded-2xl bg-[#0A0A0C] border border-white/10 hover:border-[#E10600]/60 overflow-hidden flex flex-col shadow-2xl">
+                    <TiltCard3D className="rounded-2xl bg-[#09080E] border border-white/10 hover:border-[#8B5CF6]/60 overflow-hidden flex flex-col shadow-2xl">
                       <div
                         onClick={() => setSpecBoat(boat)}
                         className="relative h-64 overflow-hidden cursor-pointer group"
@@ -878,21 +878,21 @@ export default function App() {
                         <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C] via-[#0A0A0C]/25 to-transparent" />
 
                         <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                          <span className="px-2.5 py-1 rounded bg-[#030304]/90 backdrop-blur-md border border-white/15 text-[10px] font-mono-tech font-bold uppercase text-white">
+                          <span className="px-2.5 py-1 rounded bg-[#000000]/90 backdrop-blur-md border border-white/15 text-[10px] font-mono-tech font-bold uppercase text-white">
                             {boat.badge}
                           </span>
-                          <span className="px-2.5 py-1 rounded bg-[#E10600] text-[10px] font-mono-tech font-bold uppercase text-white">
+                          <span className="px-2.5 py-1 rounded bg-furius-brand text-[10px] font-mono-tech font-bold uppercase text-white">
                             {boat.specs.topSpeed}
                           </span>
                         </div>
 
                         <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
                           <span className="text-[10px] font-mono-tech uppercase text-zinc-200">
-                            <span className="text-[#E10600] mr-1">●</span>
+                            <span className="text-[#A855F7] mr-1">●</span>
                             {boat.stockStatus}
                           </span>
                           <span className="px-2.5 py-1 rounded glass-panel text-[10px] font-mono-tech font-bold uppercase text-white inline-flex items-center gap-1">
-                            <Eye size={12} className="text-[#E10600]" /> Inspecionar 3D
+                            <Eye size={12} className="text-[#A855F7]" /> Inspecionar 3D
                           </span>
                         </div>
                       </div>
@@ -903,7 +903,7 @@ export default function App() {
                             <h3 className="text-xl font-display font-bold uppercase text-white">
                               {boat.name}
                             </h3>
-                            <span className="text-base font-mono-tech font-bold text-[#E10600] shrink-0">
+                            <span className="text-base font-mono-tech font-bold text-[#A855F7] shrink-0">
                               {formatBRL(boat.basePrice)}
                             </span>
                           </div>
@@ -922,7 +922,7 @@ export default function App() {
                               </div>
                               <div className="h-1 bg-white/10 rounded-full overflow-hidden">
                                 <div
-                                  className="h-full bg-[#E10600]"
+                                  className="h-full bg-[#A855F7]"
                                   style={{ width: `${boat.telemetry.speed}%` }}
                                 />
                               </div>
@@ -962,7 +962,7 @@ export default function App() {
                                 customDetails: `${boat.specSummary} • Série Oficial`,
                               })
                             }
-                            className="py-3 px-3 bg-[#E10600] hover:bg-white text-white hover:text-[#030304] text-xs font-display font-bold uppercase tracking-wider clip-chamfer-sm transition-colors cursor-pointer"
+                            className="py-3 px-3 bg-furius-brand hover:bg-white text-white hover:text-[#000000] text-xs font-display font-bold uppercase tracking-wider clip-chamfer-sm transition-colors cursor-pointer"
                           >
                             Comprar / Reservar
                           </button>
@@ -990,7 +990,7 @@ export default function App() {
             <div className="max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
                 <div>
-                  <span className="text-[11px] font-mono-tech font-bold tracking-[0.28em] text-[#E10600] uppercase">
+                  <span className="text-[11px] font-mono-tech font-bold tracking-[0.28em] text-[#A855F7] uppercase">
                     <ScrambleText text="REVENDA & INTEGRAÇÃO OFICIAL MERCURY MARINE" />
                   </span>
                   <SplitKineticHeading
@@ -1006,7 +1006,7 @@ export default function App() {
                     setStoreTab('motors');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center gap-2 text-xs font-display font-bold uppercase tracking-widest text-white hover:text-[#E10600] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 text-xs font-display font-bold uppercase tracking-widest text-white hover:text-[#A855F7] transition-colors cursor-pointer"
                 >
                   Ver Catálogo Completo na Loja <ChevronRight size={16} />
                 </button>
@@ -1017,15 +1017,15 @@ export default function App() {
                   <TiltCard3D
                     key={m.id}
                     intensity={10}
-                    className="rounded-2xl bg-[#0A0A0C] border border-white/10 hover:border-[#E10600]/60 overflow-hidden flex flex-col justify-between"
+                    className="rounded-2xl bg-[#09080E] border border-white/10 hover:border-[#8B5CF6]/60 overflow-hidden flex flex-col justify-between"
                   >
-                    <div className="relative h-44 bg-[#030304] overflow-hidden border-b border-white/10">
+                    <div className="relative h-44 bg-[#000000] overflow-hidden border-b border-white/10">
                       <img
                         src="/renders/mercury-racing.jpg"
                         alt={m.name}
                         className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                       />
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#E10600] text-white text-[10px] font-mono-tech font-bold uppercase">
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded bg-furius-brand text-white text-[10px] font-mono-tech font-bold uppercase">
                         {m.hp}
                       </span>
                     </div>
@@ -1064,7 +1064,7 @@ export default function App() {
                               false
                             )
                           }
-                          className="w-full py-3 rounded-xl bg-white/10 hover:bg-[#E10600] text-white text-xs font-display font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                          className="w-full py-3 rounded-xl bg-white/10 hover:bg-[#7C3AED] text-white text-xs font-display font-bold uppercase tracking-wider transition-colors cursor-pointer"
                         >
                           + Adicionar Motor ao Pedido
                         </button>
@@ -1077,11 +1077,11 @@ export default function App() {
           </section>
 
           {/* 7. FOOTER & TEST-DRIVE */}
-          <footer id="contato" className="pt-20 pb-14 bg-[#030304] border-t border-white/10">
+          <footer id="contato" className="pt-20 pb-14 bg-[#000000] border-t border-white/10">
             <div className="max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 pb-16">
                 <div className="space-y-5">
-                  <span className="text-[11px] font-mono-tech font-bold tracking-[0.3em] uppercase text-[#E10600]">
+                  <span className="text-[11px] font-mono-tech font-bold tracking-[0.3em] uppercase text-[#A855F7]">
                     ATENDIMENTO DIRETO DO ESTALEIRO
                   </span>
                   <SplitKineticHeading
@@ -1097,15 +1097,15 @@ export default function App() {
                     <p>AV. PERIMETRAL NORTE, Nº 6410 – GRANJA CRUZEIRO DO SUL, GOIÂNIA - GO</p>
                     <p>COMERCIAL@FURIUS.COM.BR</p>
                     <p className="text-zinc-200">
-                      <span className="text-[#E10600] mr-1.5">●</span>EXPEDIÇÃO SEGURADA PARA TODOS OS ESTADOS
+                      <span className="text-[#A855F7] mr-1.5">●</span>EXPEDIÇÃO SEGURADA PARA TODOS OS ESTADOS
                     </p>
                   </div>
                 </div>
 
-                <div className="bg-[#0A0A0C] border border-white/15 rounded-2xl p-6 sm:p-8">
+                <div className="bg-[#09080E] border border-white/15 rounded-2xl p-6 sm:p-8">
                   {contactSent ? (
                     <div className="py-10 text-center space-y-3">
-                      <div className="w-12 h-12 rounded-xl bg-[#E10600]/20 text-[#E10600] flex items-center justify-center mx-auto">
+                      <div className="w-12 h-12 rounded-xl bg-[#4A0C6B]/40 text-[#A855F7] flex items-center justify-center mx-auto">
                         <Check size={24} />
                       </div>
                       <h3 className="text-xl font-display font-bold uppercase text-white">
@@ -1117,7 +1117,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setContactSent(false)}
-                        className="text-xs font-mono-tech text-[#E10600] underline pt-2"
+                        className="text-xs font-mono-tech text-[#A855F7] underline pt-2"
                       >
                         Enviar nova mensagem
                       </button>
@@ -1138,15 +1138,15 @@ export default function App() {
                         type="text"
                         required
                         placeholder="SEU NOME COMPLETO"
-                        className="w-full bg-[#030304] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#E10600]"
+                        className="w-full bg-[#000000] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
                       />
                       <input
                         type="tel"
                         required
                         placeholder="WHATSAPP COM DDD"
-                        className="w-full bg-[#030304] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#E10600]"
+                        className="w-full bg-[#000000] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
                       />
-                      <select className="w-full bg-[#030304] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-zinc-200 focus:outline-none focus:border-[#E10600]">
+                      <select className="w-full bg-[#000000] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-zinc-200 focus:outline-none focus:border-[#8B5CF6]">
                         <option>INTERESSE PRINCIPAL: MAKINUS 630 PRO</option>
                         {BOAT_MODELS.map((b) => (
                           <option key={b.id} value={b.name}>
@@ -1177,7 +1177,7 @@ export default function App() {
         <main className="pt-28 pb-24 max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12 space-y-12">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-8">
             <div>
-              <span className="text-[11px] font-mono-tech font-bold tracking-[0.28em] uppercase text-[#E10600]">
+              <span className="text-[11px] font-mono-tech font-bold tracking-[0.28em] uppercase text-[#A855F7]">
                 FURIUS DIRECT E-COMMERCE • PRONTA ENTREGA & ENCOMENDA
               </span>
               <SplitKineticHeading
@@ -1204,8 +1204,8 @@ export default function App() {
                   }}
                   className={`px-4 py-2.5 rounded-xl text-xs font-mono-tech font-bold uppercase transition-all cursor-pointer ${
                     storeTab === id
-                      ? 'bg-[#E10600] text-white'
-                      : 'bg-[#0A0A0C] border border-white/15 text-zinc-300 hover:text-white'
+                      ? 'bg-furius-brand text-white'
+                      : 'bg-[#09080E] border border-white/15 text-zinc-300 hover:text-white'
                   }`}
                 >
                   {label}
@@ -1217,20 +1217,20 @@ export default function App() {
           {(storeTab === 'all' || storeTab === 'boats') && (
             <section className="space-y-6">
               <h2 className="text-2xl font-display font-bold uppercase text-white flex items-center gap-2.5">
-                <Compass size={20} className="text-[#E10600]" /> Embarcações Furius & Makinus
+                <Compass size={20} className="text-[#A855F7]" /> Embarcações Furius & Makinus
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                 {BOAT_MODELS.map((boat) => (
                   <TiltCard3D
                     key={boat.id}
-                    className="rounded-2xl bg-[#0A0A0C] border border-white/10 overflow-hidden flex flex-col justify-between"
+                    className="rounded-2xl bg-[#09080E] border border-white/10 overflow-hidden flex flex-col justify-between"
                   >
                     <div className="relative h-60 overflow-hidden">
                       <img src={boat.image} alt={boat.name} className="w-full h-full object-cover" />
                       <button
                         type="button"
                         onClick={() => setSpecBoat(boat)}
-                        className="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg glass-panel text-[10px] font-mono-tech font-bold uppercase text-white hover:border-[#E10600] cursor-pointer"
+                        className="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg glass-panel text-[10px] font-mono-tech font-bold uppercase text-white hover:border-[#8B5CF6] cursor-pointer"
                       >
                         Inspecionar em 3D
                       </button>
@@ -1238,14 +1238,14 @@ export default function App() {
                     <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
                       <div>
                         <span className="text-[10px] font-mono-tech text-zinc-300 uppercase">
-                          <span className="text-[#E10600] mr-1">●</span>
+                          <span className="text-[#A855F7] mr-1">●</span>
                           {boat.stockStatus}
                         </span>
                         <div className="flex justify-between items-start gap-2 mt-1">
                           <h3 className="text-lg font-display font-bold uppercase text-white">
                             {boat.name}
                           </h3>
-                          <span className="text-base font-mono-tech font-bold text-[#E10600]">
+                          <span className="text-base font-mono-tech font-bold text-[#A855F7]">
                             {formatBRL(boat.basePrice)}
                           </span>
                         </div>
@@ -1272,7 +1272,7 @@ export default function App() {
                               customDetails: boat.specSummary,
                             })
                           }
-                          className="py-3 bg-[#E10600] hover:bg-white text-white hover:text-[#030304] text-xs font-display font-bold uppercase clip-chamfer-sm transition-colors cursor-pointer"
+                          className="py-3 bg-furius-brand hover:bg-white text-white hover:text-[#000000] text-xs font-display font-bold uppercase clip-chamfer-sm transition-colors cursor-pointer"
                         >
                           Reservar Agora
                         </button>
@@ -1287,20 +1287,20 @@ export default function App() {
           {(storeTab === 'all' || storeTab === 'motors') && (
             <section className="space-y-6 pt-4">
               <h2 className="text-2xl font-display font-bold uppercase text-white flex items-center gap-2.5">
-                <Zap size={20} className="text-[#E10600]" /> Motores de Popa Mercury Marine
+                <Zap size={20} className="text-[#A855F7]" /> Motores de Popa Mercury Marine
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {MOTOR_OPTIONS.filter((m) => m.id !== 'none').map((m) => (
                   <div
                     key={m.id}
-                    className="rounded-2xl bg-[#0A0A0C] border border-white/10 overflow-hidden flex flex-col justify-between"
+                    className="rounded-2xl bg-[#09080E] border border-white/10 overflow-hidden flex flex-col justify-between"
                   >
-                    <div className="relative h-44 bg-[#030304] border-b border-white/10">
+                    <div className="relative h-44 bg-[#000000] border-b border-white/10">
                       <img src="/renders/mercury-racing.jpg" alt={m.name} className="w-full h-full object-cover" />
                     </div>
                     <div className="p-6 flex-1 flex flex-col justify-between gap-5">
                       <div>
-                        <span className="px-2.5 py-1 rounded bg-[#E10600]/15 text-[#E10600] text-[10px] font-mono-tech font-bold uppercase">
+                        <span className="px-2.5 py-1 rounded bg-[#4A0C6B]/30 text-[#A855F7] text-[10px] font-mono-tech font-bold uppercase">
                           {m.hp} • {m.cylinders}
                         </span>
                         <h3 className="text-lg font-display font-bold uppercase text-white mt-3">
@@ -1324,7 +1324,7 @@ export default function App() {
                               customDetails: `${m.cylinders} • Peso ${m.weight}`,
                             })
                           }
-                          className="w-full py-3 bg-white text-[#030304] hover:bg-[#E10600] hover:text-white text-xs font-display font-bold uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
+                          className="w-full py-3 bg-white text-[#000000] hover:bg-[#7C3AED] hover:text-white text-xs font-display font-bold uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
                         >
                           Comprar Motor
                         </button>
@@ -1339,13 +1339,13 @@ export default function App() {
           {(storeTab === 'all' || storeTab === 'accs') && (
             <section className="space-y-6 pt-4">
               <h2 className="text-2xl font-display font-bold uppercase text-white flex items-center gap-2.5">
-                <Wrench size={20} className="text-[#E10600]" /> Equipamentos, Sonares & Carretas
+                <Wrench size={20} className="text-[#A855F7]" /> Equipamentos, Sonares & Carretas
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {ACCESSORIES.map((acc) => (
                   <div
                     key={acc.id}
-                    className="p-6 rounded-2xl bg-[#0A0A0C] border border-white/10 flex flex-col justify-between gap-5"
+                    className="p-6 rounded-2xl bg-[#09080E] border border-white/10 flex flex-col justify-between gap-5"
                   >
                     <div>
                       <span className="text-[10px] font-mono-tech font-bold uppercase text-zinc-400">
@@ -1357,7 +1357,7 @@ export default function App() {
                       <p className="text-xs text-zinc-400 mt-2 leading-relaxed">{acc.desc}</p>
                     </div>
                     <div className="flex items-center justify-between pt-4 border-t border-white/10">
-                      <span className="text-lg font-mono-tech font-bold text-[#E10600]">
+                      <span className="text-lg font-mono-tech font-bold text-[#A855F7]">
                         {formatBRL(acc.price)}
                       </span>
                       <button
@@ -1375,7 +1375,7 @@ export default function App() {
                             false
                           )
                         }
-                        className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-[#E10600] text-white text-xs font-display font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                        className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-[#7C3AED] text-white text-xs font-display font-bold uppercase tracking-wider transition-colors cursor-pointer"
                       >
                         + Adicionar
                       </button>
@@ -1389,7 +1389,7 @@ export default function App() {
       )}
 
       {/* BARRA MOBILE INFERIOR */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#0A0A0C]/95 backdrop-blur-xl border-t border-white/15 px-3 py-2 grid grid-cols-4 gap-1.5">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#09080E]/95 backdrop-blur-xl border-t border-white/15 px-3 py-2 grid grid-cols-4 gap-1.5">
         <button
           type="button"
           onClick={() => {
@@ -1408,7 +1408,7 @@ export default function App() {
           onClick={() => navigateSection('configurador')}
           className="py-2 rounded-lg flex flex-col items-center gap-0.5 text-[10px] font-mono-tech uppercase text-zinc-300"
         >
-          <Sliders size={16} className="text-[#E10600]" />
+          <Sliders size={16} className="text-[#A855F7]" />
           <span>Estúdio 3D</span>
         </button>
         <button
@@ -1418,7 +1418,7 @@ export default function App() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className={`py-2 rounded-lg flex flex-col items-center gap-0.5 text-[10px] font-mono-tech uppercase ${
-            view === 'store' ? 'text-[#E10600] font-bold' : 'text-zinc-300'
+            view === 'store' ? 'text-[#A855F7] font-bold' : 'text-zinc-300'
           }`}
         >
           <Zap size={16} />
@@ -1427,7 +1427,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setIsCartOpen(true)}
-          className="py-2 rounded-lg bg-[#E10600] text-white flex flex-col items-center gap-0.5 text-[10px] font-mono-tech font-bold uppercase"
+          className="py-2 rounded-lg bg-furius-brand text-white flex flex-col items-center gap-0.5 text-[10px] font-mono-tech font-bold uppercase"
         >
           <ShoppingBag size={16} />
           <span>Pedido ({cartCount})</span>
@@ -1440,7 +1440,7 @@ export default function App() {
         target="_blank"
         rel="noreferrer"
         aria-label="WhatsApp Engenharia Furius"
-        className="hidden md:flex fixed bottom-6 right-6 z-40 w-14 h-14 rounded-2xl bg-[#E10600] hover:bg-white text-white hover:text-[#030304] items-center justify-center shadow-2xl shadow-[#E10600]/40 transition-all hover:scale-105"
+        className="hidden md:flex fixed bottom-6 right-6 z-40 w-14 h-14 rounded-2xl bg-furius-brand hover:bg-white text-white hover:text-[#000000] items-center justify-center shadow-2xl shadow-[#7C3AED]/40 transition-all hover:scale-105"
       >
         <MessageCircle size={24} />
       </a>

@@ -47,24 +47,24 @@ export default function TiltCard3D({ children, className = '', intensity = 12, o
         whileTap={{ scale: 0.985 }}
         className={`relative h-full transition-all duration-300 ${className}`}
       >
-        {/* Cantoneiras Laser Vermelhas que Travam no Hover */}
+        {/* Cantoneiras Laser Violetas que Travam no Hover */}
         <span
-          className={`pointer-events-none absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-[#E10600] z-30 transition-all duration-200 ${
+          className={`pointer-events-none absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-[#A855F7] z-30 transition-all duration-200 ${
             hovered ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
           }`}
         />
         <span
-          className={`pointer-events-none absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-[#E10600] z-30 transition-all duration-200 ${
+          className={`pointer-events-none absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-[#A855F7] z-30 transition-all duration-200 ${
             hovered ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
           }`}
         />
 
-        {/* Brilho Especular 3D em Branco Metálico + Vermelho Carmesim */}
+        {/* Brilho Especular 3D em Branco Metálico + Roxo/Violeta Oficial Furius */}
         <div
           className="pointer-events-none absolute inset-0 z-20 rounded-[inherit] transition-opacity duration-300"
           style={{
             opacity: glare.opacity,
-            background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(255, 255, 255, 0.35), rgba(225, 6, 0, 0.25) 36%, transparent 70%)`,
+            background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(255, 255, 255, 0.32), rgba(139, 92, 246, 0.28) 34%, rgba(74, 12, 107, 0.22) 55%, transparent 72%)`,
           }}
         />
         {children}

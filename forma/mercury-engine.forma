@@ -67,7 +67,7 @@ cowl_main = _cowl_loft
   | group("cowling")
   | mat("mercury_gloss_black", color=(0.03, 0.03, 0.04), metallic=0.72, roughness=0.12)
 
-# Sculpted Crimson Dorsal Racing Slash & Side Racing Badges
+# Sculpted Violet Dorsal Racing Slash & Side Racing Badges
 _dorsal_crest = loft([
   (0.58, [(-0.07, 0.44), (0.07, 0.44), (0.05, 0.48), (-0.05, 0.48)]),
   (0.84, [(-0.08, 0.41), (0.08, 0.41), (0.06, 0.46), (-0.06, 0.46)]),
@@ -81,7 +81,7 @@ cowl_accent = _dorsal_crest
   | add(_side_slash_l)
   | add(_side_slash_r)
   | group("cowling")
-  | mat("motor_accent", color=(0.88, 0.02, 0.0), metallic=0.55, roughness=0.18)
+  | mat("motor_accent", color=(0.55, 0.36, 0.96), metallic=0.58, roughness=0.18)
 
 # Brushed Silver Intake Mesh Backing & Cowl Chrome Trim Strip
 cowl_silver_trim = box(0.18, 0.18, 0.24, at=(0, 0.36, 0.76))

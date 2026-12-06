@@ -174,22 +174,22 @@ function generateBoatForma(cfg) {
   | group("cockpit")
   | mat("seat_upholstery", color=(0.08, 0.08, 0.10), metallic=0.18, roughness=0.58)
 
-seat_red_trim = box(0.22, 0.08, 0.04, at=(${f(helmX)}, ${f(frontSeatY + 0.25)}, 0.69))
+seat_violet_trim = box(0.22, 0.08, 0.04, at=(${f(helmX)}, ${f(frontSeatY + 0.25)}, 0.69))
   | add(box(0.22, 0.08, 0.04, at=(${f(-helmX)}, ${f(frontSeatY + 0.25)}, 0.69)))
   | add(box(0.22, 0.08, 0.04, at=(${f(helmX * 0.92)}, ${f(rearSeatY + 0.25)}, 0.69)))
   | add(box(0.22, 0.08, 0.04, at=(${f(-helmX * 0.92)}, ${f(rearSeatY + 0.25)}, 0.69)))
   | group("cockpit")
-  | mat("hull_accent", color=(0.88, 0.02, 0.0), metallic=0.45, roughness=0.28)`
+  | mat("hull_accent", color=(0.55, 0.36, 0.96), metallic=0.45, roughness=0.28)`
     : `bucket_seats = (_seat_shell | move(${f(helmX)}, ${f(frontSeatY)}, 0))
   | add(_seat_shell | move(${f(-helmX)}, ${f(frontSeatY)}, 0))
   | add(box(${f(hb * 0.26)}, 0.38, 0.08, at=(0, ${f(frontSeatY + 0.04)}, 0.16)) | bevel(all, 0.02))
   | group("cockpit")
   | mat("seat_upholstery", color=(0.08, 0.08, 0.10), metallic=0.18, roughness=0.58)
 
-seat_red_trim = box(0.22, 0.08, 0.04, at=(${f(helmX)}, ${f(frontSeatY + 0.25)}, 0.69))
+seat_violet_trim = box(0.22, 0.08, 0.04, at=(${f(helmX)}, ${f(frontSeatY + 0.25)}, 0.69))
   | add(box(0.22, 0.08, 0.04, at=(${f(-helmX)}, ${f(frontSeatY + 0.25)}, 0.69)))
   | group("cockpit")
-  | mat("hull_accent", color=(0.88, 0.02, 0.0), metallic=0.45, roughness=0.28)`;
+  | mat("hull_accent", color=(0.55, 0.36, 0.96), metallic=0.45, roughness=0.28)`;
 
   // Optional Grab Rails (Brabus 600) & Hydraulic Trim Tabs (V8 Apex / GT-R 750)
   const grabRailsExpr = hasGrabRails
@@ -247,7 +247,7 @@ ${wellCutOps}
 ${sideIntakeCut}
   | smooth(angle=38)
   | group("hull")
-  | mat("hull_paint", color=(0.78, 0.03, 0.0), metallic=0.58, roughness=0.16)
+  | mat("hull_paint", color=(0.34, 0.06, 0.50), metallic=0.64, roughness=0.16)
 
 # Perimeter Extruded Rub-Rail & Racing Side Graphic
 _rub_l = tube([
@@ -378,7 +378,7 @@ ${seatsExpr}
 
 sonar_primary = box(0.25, 0.02, 0.14) | rot(-18, 0, 0) | move(${f(helmX)}, ${f(consoleY + 0.21)}, ${f(dz + 0.20)})
   | group("sonar_main")
-  | mat("sonar_screen", color=(0.95, 0.95, 0.98), emissive=(0.88, 0.05, 0.02))
+  | mat("sonar_screen", color=(0.95, 0.95, 0.98), emissive=(0.55, 0.36, 0.96))
 
 # 5. CONFIGURATOR OPTIONS (CNC Grooved EVA Pads, Dual Sonar, Bow GPS Trolling Motor, Audio, LEDs)
 eva_pads = (box(${f(hb * 0.46)}, ${f(L * 0.13)}, 0.008, at=(0, ${f(bowCenterY)}, ${f(dz + 0.006)})) | cut(cyl(0.108, 0.08, segs=28, at=(0, ${f(yAt(0.70))}, ${f(dz + 0.006)}))))
@@ -393,7 +393,7 @@ eva_pads = (box(${f(hb * 0.46)}, ${f(L * 0.13)}, 0.008, at=(0, ${f(bowCenterY)},
 sonar_extra = (box(0.23, 0.032, 0.14) | rot(-18, 0, -10) | move(${f(helmX + 0.16)}, ${f(consoleY + 0.18)}, ${f(dz + 0.26)}))
   | add(box(0.23, 0.032, 0.14) | rot(-18, 0, 0) | move(${f(consoleMode === 'single' ? helmX - 0.16 : -helmX)}, ${f(consoleY + 0.20)}, ${f(dz + 0.22)}))
   | group("sonar_extra")
-  | mat("sonar_screen", color=(0.90, 0.12, 0.08), emissive=(0.88, 0.04, 0.02))
+  | mat("sonar_screen", color=(0.55, 0.36, 0.96), emissive=(0.48, 0.22, 0.92))
 
 trolling_motor = (
     box(0.15, 1.12, 0.065, at=(0, 0, 0))
@@ -412,12 +412,12 @@ audio_speakers = pipe(0.088, 0.064, 0.022, segs=24, axis=x, at=(${f(-ckWidth * 0
   | add(pipe(0.088, 0.064, 0.022, segs=24, axis=y, at=(${f(-hb * 0.46)}, ${f(ckBackY - 0.01)}, 0.18)))
   | add(pipe(0.088, 0.064, 0.022, segs=24, axis=y, at=(${f( hb * 0.46)}, ${f(ckBackY - 0.01)}, 0.18)))
   | group("audio")
-  | mat("hull_accent", color=(0.88, 0.02, 0.0), emissive=(0.88, 0.02, 0.0))
+  | mat("hull_accent", color=(0.55, 0.36, 0.96), emissive=(0.48, 0.22, 0.92))
 
 led_bars = box(0.30, 0.03, 0.036, at=(${f(-hb * 0.48)}, ${f(yAt(0.0) + 0.01)}, -0.13))
   | add(box(0.30, 0.03, 0.036, at=(${f( hb * 0.48)}, ${f(yAt(0.0) + 0.01)}, -0.13)))
   | group("leds")
-  | mat("led_glow", color=(1.0, 0.12, 0.08), emissive=(0.95, 0.05, 0.02))
+  | mat("led_glow", color=(0.66, 0.33, 0.97), emissive=(0.55, 0.36, 0.96))
 
 # 6. TAPERED INTERNAL TIG-WELDED ALUMINUM SKELETON (CONTAINED STRICTLY INSIDE HULL!)
 tig_skeleton = box(0.028, ${f(L * 0.62)}, 0.12, at=(${f(-hb * 0.32)}, ${f(yAt(0.34))}, ${f(-kd * 0.45)}))
@@ -434,7 +434,7 @@ tig_skeleton = box(0.028, ${f(L * 0.62)}, 0.12, at=(${f(-hb * 0.32)}, ${f(yAt(0.
 
 tig_tank = box(${f(hb * 0.64)}, ${f(L * 0.20)}, 0.15, at=(0, ${f(yAt(0.26))}, ${f(-kd * 0.24)}))
   | group("tig_skeleton")
-  | mat("tank_crimson", color=(0.88, 0.02, 0.0), emissive=(0.55, 0.01, 0.0))
+  | mat("tank_violet", color=(0.48, 0.22, 0.92), emissive=(0.29, 0.05, 0.42))
 `;
 }
 

@@ -65,8 +65,8 @@ function createProceduralEnvMap(renderer) {
 
   const stripGeo = new THREE.PlaneGeometry(28, 2.5);
   const stripWhite = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-  const stripSilver = new THREE.MeshBasicMaterial({ color: 0xd4d4dc, side: THREE.DoubleSide });
-  const stripCrimson = new THREE.MeshBasicMaterial({ color: 0xe10600, side: THREE.DoubleSide });
+  const stripSilver = new THREE.MeshBasicMaterial({ color: 0xcccccc, side: THREE.DoubleSide });
+  const stripViolet = new THREE.MeshBasicMaterial({ color: 0x8b5cf6, side: THREE.DoubleSide });
 
   const overhead = new THREE.Mesh(stripGeo, stripWhite);
   overhead.position.set(0, 14, 0);
@@ -78,7 +78,7 @@ function createProceduralEnvMap(renderer) {
   rimLeft.lookAt(0, 0, 0);
   envScene.add(rimLeft);
 
-  const rimRight = new THREE.Mesh(stripGeo, stripCrimson);
+  const rimRight = new THREE.Mesh(stripGeo, stripViolet);
   rimRight.position.set(13, 5, -3);
   rimRight.lookAt(0, 0, 0);
   envScene.add(rimRight);
@@ -89,7 +89,7 @@ function createProceduralEnvMap(renderer) {
   stripGeo.dispose();
   stripWhite.dispose();
   stripSilver.dispose();
-  stripCrimson.dispose();
+  stripViolet.dispose();
   pmrem.dispose();
 
   return target.texture;
@@ -116,7 +116,7 @@ function createEvaDeckTexture() {
     ctx.stroke();
   }
 
-  ctx.strokeStyle = '#E10600';
+  ctx.strokeStyle = '#8B5CF6';
   ctx.lineWidth = 7;
   ctx.strokeRect(14, 14, 484, 484);
 
@@ -152,16 +152,16 @@ function createSonarScreenTexture() {
     const y = 80 + Math.sin(x * 0.06) * 16 + Math.cos(x * 0.15) * 6;
     ctx.lineTo(x, y);
   }
-  ctx.strokeStyle = '#E10600';
+  ctx.strokeStyle = '#A855F7';
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  ctx.fillStyle = '#E10600';
+  ctx.fillStyle = '#4A0C6B';
   ctx.fillRect(10, 10, 74, 19);
   ctx.fillStyle = '#FFFFFF';
   ctx.font = 'bold 11px monospace';
   ctx.fillText('FORMA CAD', 15, 23);
-  ctx.fillStyle = '#D4D4DC';
+  ctx.fillStyle = '#CCCCCC';
   ctx.fillText('SONAR UHD', 162, 23);
 
   return new THREE.CanvasTexture(canvas);
@@ -214,8 +214,8 @@ function applyBoatSceneState(refs, { model, hullColor, motor, selectedAccs, envM
     refs.motorAnchor.visible = true;
     const s = motor.scale || 1;
     refs.motorAnchor.scale.set(s, s, s);
-    refs.sharedMotorAccentMat.color.set(motor.accentHex || '#E10600');
-    refs.sharedMotorAccentMat.emissive.set(motor.accentHex || '#E10600');
+    refs.sharedMotorAccentMat.color.set(motor.accentHex || '#8B5CF6');
+    refs.sharedMotorAccentMat.emissive.set(motor.accentHex || '#8B5CF6');
   } else {
     refs.motorAnchor.visible = false;
   }
@@ -360,7 +360,7 @@ export default function BoatScene3D({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2('#030304', 0.04);
+    scene.fog = new THREE.FogExp2('#000000', 0.04);
 
     const envMap = createProceduralEnvMap(renderer);
     scene.environment = envMap;
@@ -370,7 +370,7 @@ export default function BoatScene3D({
     const currentLookAt = new THREE.Vector3(0, 0.18, 0);
 
     // Iluminação Studio & Oceano Noturno
-    scene.add(new THREE.AmbientLight('#D4D4DC', 0.68));
+    scene.add(new THREE.AmbientLight('#CCCCCC', 0.68));
 
     const keyLight = new THREE.DirectionalLight('#FFFFFF', 2.65);
     keyLight.position.set(6, 10, 5);
@@ -380,9 +380,9 @@ export default function BoatScene3D({
     silverRim.position.set(-7, 4.5, -4);
     scene.add(silverRim);
 
-    const crimsonRim = new THREE.PointLight('#E10600', 3.0, 16);
-    crimsonRim.position.set(3.5, 1.8, -3.6);
-    scene.add(crimsonRim);
+    const violetRim = new THREE.PointLight('#8B5CF6', 3.4, 16);
+    violetRim.position.set(3.5, 1.8, -3.6);
+    scene.add(violetRim);
 
     // Oceano GLSL Shader
     const oceanGeo = new THREE.PlaneGeometry(65, 65, 128, 128);
@@ -392,7 +392,7 @@ export default function BoatScene3D({
       uniforms: {
         uTime: { value: 0 },
         uThrottle: { value: 0.28 },
-        uGlowColor: { value: new THREE.Color('#E10600') },
+        uGlowColor: { value: new THREE.Color('#8B5CF6') },
         uGlowStrength: { value: 1.0 },
       },
       vertexShader: `
@@ -446,7 +446,7 @@ export default function BoatScene3D({
           float gx = abs(fract(vPos.x * 0.5 - 0.5) - 0.5) / fwidth(vPos.x * 0.5);
           float gz = abs(fract(vPos.z * 0.5 - 0.5) - 0.5) / fwidth(vPos.z * 0.5);
           float grid = 1.0 - min(min(gx, gz), 1.0);
-          col += vec3(0.85, 0.1, 0.08) * grid * 0.065 * fade;
+          col += vec3(0.55, 0.36, 0.96) * grid * 0.075 * fade;
 
           gl_FragColor = vec4(col, fade * 0.96);
         }
@@ -467,13 +467,13 @@ export default function BoatScene3D({
 
     const ringGlow = new THREE.Mesh(
       new THREE.RingGeometry(4.35, 4.42, 96),
-      new THREE.MeshBasicMaterial({ color: '#E10600', side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: '#8B5CF6', side: THREE.DoubleSide })
     );
     ringGlow.rotation.x = -Math.PI / 2;
     ringGlow.position.y = -0.57;
     showroomGroup.add(ringGlow);
 
-    const gridHelper = new THREE.GridHelper(24, 24, '#E10600', '#1C1C22');
+    const gridHelper = new THREE.GridHelper(24, 24, '#7C3AED', '#1C1A26');
     gridHelper.position.y = -0.575;
     showroomGroup.add(gridHelper);
     showroomGroup.visible = false;
@@ -484,8 +484,8 @@ export default function BoatScene3D({
     const sonarTex = createSonarScreenTexture();
 
     const sharedHullMat = new THREE.MeshPhysicalMaterial({
-      color: '#C80800',
-      metalness: 0.58,
+      color: '#581082',
+      metalness: 0.64,
       roughness: 0.16,
       clearcoat: 1.0,
       clearcoatRoughness: 0.09,
@@ -539,9 +539,9 @@ export default function BoatScene3D({
       clearcoatRoughness: 0.04,
     });
     const sharedMotorAccentMat = new THREE.MeshStandardMaterial({
-      color: '#E10600',
-      emissive: '#E10600',
-      emissiveIntensity: 0.35,
+      color: '#8B5CF6',
+      emissive: '#7C3AED',
+      emissiveIntensity: 0.38,
       metalness: 0.55,
       roughness: 0.18,
     });
@@ -553,8 +553,8 @@ export default function BoatScene3D({
     const boatModelHolder = new THREE.Group();
     boatRoot.add(boatModelHolder);
 
-    // Luz Subaquática Real na Popa
-    const sternGlowLight = new THREE.PointLight('#E10600', 2.8, 6.0);
+    // Luz Subaquática Real na Popa (Violet-Glow)
+    const sternGlowLight = new THREE.PointLight('#8B5CF6', 3.0, 6.2);
     sternGlowLight.position.set(0, -0.15, -3.25);
     boatRoot.add(sternGlowLight);
 
@@ -984,20 +984,20 @@ export default function BoatScene3D({
     <div
       ref={wrapperRef}
       data-cursor
-      className={`relative w-full h-full select-none overflow-hidden bg-[#050507] ${className}`}
+      className={`relative w-full h-full select-none overflow-hidden bg-[#000000] ${className}`}
     >
       {/* Cantoneiras Táticas Aeroespaciais */}
       <span className="pointer-events-none absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-white/25 z-20" />
-      <span className="pointer-events-none absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#E10600]/60 z-20" />
+      <span className="pointer-events-none absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#A855F7]/70 z-20" />
       <span className="pointer-events-none absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-white/25 z-20" />
-      <span className="pointer-events-none absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[#E10600]/60 z-20" />
+      <span className="pointer-events-none absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[#A855F7]/70 z-20" />
 
       {isHighSpeed && (
         <div
           className="pointer-events-none absolute inset-0 z-10 animate-redline"
           style={{
             background:
-              'radial-gradient(circle at center, transparent 58%, rgba(225, 6, 0, 0.28) 100%)',
+              'radial-gradient(circle at center, transparent 58%, rgba(124, 58, 237, 0.34) 100%)',
           }}
         />
       )}
@@ -1016,8 +1016,8 @@ export default function BoatScene3D({
             }}
             className={`px-3 py-2 rounded-lg text-[10px] font-mono-tech font-bold uppercase tracking-wider inline-flex items-center gap-1.5 border transition-all cursor-pointer ${
               hatchesOpen
-                ? 'bg-[#E10600] text-white border-[#E10600] shadow-lg shadow-[#E10600]/35'
-                : 'glass-panel text-zinc-200 hover:border-[#E10600]'
+                ? 'bg-furius-brand text-white border-[#A855F7] shadow-lg shadow-[#7C3AED]/35'
+                : 'glass-panel text-zinc-200 hover:border-[#A855F7]'
             }`}
             title="Levantar tampas em 3D para inspecionar os paióis e o viveiro aerado"
           >
@@ -1031,7 +1031,7 @@ export default function BoatScene3D({
             type="button"
             onClick={toggleFullscreen}
             title={isFullscreen ? 'Sair da Tela Cheia' : 'Imersão 3D em Tela Cheia'}
-            className="w-9 h-9 rounded-lg glass-panel hover:border-[#E10600] text-zinc-300 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+            className="w-9 h-9 rounded-lg glass-panel hover:border-[#A855F7] text-zinc-300 hover:text-white flex items-center justify-center transition-all cursor-pointer"
           >
             {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
           </button>
@@ -1057,21 +1057,21 @@ export default function BoatScene3D({
               style={{ opacity: 0 }}
             >
               <span className="relative flex h-6 w-6 items-center justify-center">
-                <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#E10600]" />
+                <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#8B5CF6]" />
                 <span
                   className={`relative inline-flex h-3 w-3 rounded-full border border-white transition-transform ${
-                    isSelected ? 'bg-[#E10600] scale-125' : 'bg-white group-hover:bg-[#E10600]'
+                    isSelected ? 'bg-[#A855F7] scale-125' : 'bg-white group-hover:bg-[#A855F7]'
                   }`}
                 />
               </span>
               <span
                 className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[10px] font-mono-tech font-bold uppercase tracking-wider backdrop-blur-md border transition-all ${
                   isSelected
-                    ? 'bg-[#E10600] text-white border-[#E10600] shadow-lg shadow-[#E10600]/40'
-                    : 'bg-[#0A0A0C]/90 text-zinc-100 border-white/20 group-hover:border-[#E10600]'
+                    ? 'bg-furius-brand text-white border-[#A855F7] shadow-lg shadow-[#7C3AED]/40'
+                    : 'bg-[#09080E]/90 text-zinc-100 border-white/20 group-hover:border-[#A855F7]'
                 }`}
               >
-                <span className={isSelected ? 'text-white' : 'text-[#E10600]'}>{hs.code}</span>
+                <span className={isSelected ? 'text-white' : 'text-[#A855F7]'}>{hs.code}</span>
                 <span>{hs.title}</span>
               </span>
             </button>
@@ -1090,8 +1090,8 @@ export default function BoatScene3D({
               }}
               className={`px-2.5 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase border backdrop-blur-md ${
                 hatchesOpen
-                  ? 'bg-[#E10600] text-white border-[#E10600]'
-                  : 'bg-[#0A0A0C]/90 text-zinc-200 border-white/20'
+                  ? 'bg-furius-brand text-white border-[#A855F7]'
+                  : 'bg-[#09080E]/90 text-zinc-200 border-white/20'
               }`}
             >
               {hatchesOpen ? 'Fechar Tampas' : 'Abrir Tampas'}
@@ -1105,8 +1105,8 @@ export default function BoatScene3D({
             }}
             className={`px-2.5 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase tracking-wider border backdrop-blur-md transition-all ${
               touchInteractive
-                ? 'bg-[#E10600] text-white border-[#E10600]'
-                : 'bg-[#0A0A0C]/90 text-white border-white/25'
+                ? 'bg-furius-brand text-white border-[#A855F7]'
+                : 'bg-[#09080E]/90 text-white border-white/25'
             }`}
           >
             {touchInteractive ? '✓ 360°' : '360° Touch'}

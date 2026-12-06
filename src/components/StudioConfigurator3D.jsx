@@ -32,7 +32,7 @@ export default function StudioConfigurator3D({
   setSelectedModelId,
   onAddConfiguredToCart,
 }) {
-  const [colorId, setColorId] = useState('radical');
+  const [colorId, setColorId] = useState('furius');
   const [motorId, setMotorId] = useState('m200');
   const [selectedAccs, setSelectedAccs] = useState(['eva', 'sonar', 'led']);
   const [cameraPreset, setCameraPreset] = useState('quarter');
@@ -99,7 +99,7 @@ export default function StudioConfigurator3D({
   return (
     <section
       id="configurador"
-      className="relative py-20 md:py-32 bg-[#030304] border-t border-white/10 overflow-hidden"
+      className="relative py-20 md:py-32 bg-[#000000] border-t border-white/10 overflow-hidden"
     >
       {/* Marca d'água monumental de fundo */}
       <div className="pointer-events-none select-none absolute top-10 right-6 text-[18vw] leading-none font-display font-bold uppercase text-white/[0.02] tracking-tighter">
@@ -109,7 +109,7 @@ export default function StudioConfigurator3D({
       <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div>
-            <span className="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold tracking-[0.28em] uppercase text-[#E10600]">
+            <span className="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold tracking-[0.28em] uppercase text-[#A855F7]">
               <Cpu size={14} /> <ScrambleText text="FURIUS 3D STUDIO • FORMA CAD B-REP + WEBGL" />
             </span>
             <SplitKineticHeading
@@ -131,8 +131,8 @@ export default function StudioConfigurator3D({
                 }}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-mono-tech font-bold uppercase tracking-wider border transition-all ${
                   envMode === id
-                    ? 'bg-[#E10600] text-white border-[#E10600] shadow-lg shadow-[#E10600]/30'
-                    : 'bg-[#0A0A0C] text-zinc-300 border-white/10 hover:border-white/35'
+                    ? 'bg-furius-brand text-white border-[#8B5CF6] shadow-lg shadow-[#7C3AED]/30'
+                    : 'bg-[#09080E] text-zinc-300 border-white/10 hover:border-white/35'
                 }`}
               >
                 <Icon size={14} />
@@ -145,7 +145,7 @@ export default function StudioConfigurator3D({
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
           {/* VIEWPORT 3D + SIMULADOR */}
           <div className="xl:col-span-7 xl:sticky xl:top-24 space-y-4">
-            <div className="relative h-[380px] sm:h-[500px] lg:h-[560px] rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 bg-[#0A0A0C] bg-cad-grid bg-radial-glow shadow-[0_20px_80px_rgba(0,0,0,0.9)]">
+            <div className="relative h-[380px] sm:h-[500px] lg:h-[560px] rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 bg-[#09080E] bg-cad-grid bg-radial-glow shadow-[0_20px_80px_rgba(0,0,0,0.9)]">
               <div className="absolute top-4 left-4 z-20 flex flex-wrap items-center gap-2 pointer-events-none">
                 <div className="glass-panel px-3.5 py-2 rounded-lg flex items-center gap-2.5">
                   <span
@@ -155,16 +155,16 @@ export default function StudioConfigurator3D({
                   <span className="text-xs font-display font-bold uppercase tracking-wider text-white">
                     {model.name}
                   </span>
-                  <span className="text-[10px] font-mono-tech text-[#E10600] uppercase">
+                  <span className="text-[10px] font-mono-tech text-[#A855F7] uppercase">
                     • {hullColor.name}
                   </span>
                 </div>
               </div>
 
               {activeHotspot && (
-                <div className="absolute top-16 left-4 right-4 sm:right-auto sm:max-w-xs z-30 glass-panel-crimson p-4 rounded-xl">
+                <div className="absolute top-16 left-4 right-4 sm:right-auto sm:max-w-xs z-30 glass-panel-violet p-4 rounded-xl">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[10px] font-mono-tech font-bold text-[#E10600] uppercase">
+                    <span className="text-[10px] font-mono-tech font-bold text-[#A855F7] uppercase">
                       PONTO TÉCNICO #{activeHotspot.code}
                     </span>
                     <button
@@ -210,7 +210,7 @@ export default function StudioConfigurator3D({
                       }}
                       className={`px-3 py-1.5 rounded-md text-[10px] font-mono-tech font-bold uppercase whitespace-nowrap transition-all ${
                         cameraPreset === cam.id
-                          ? 'bg-[#E10600] text-white shadow-md shadow-[#E10600]/40'
+                          ? 'bg-furius-brand text-white shadow-md shadow-[#7C3AED]/40'
                           : 'glass-panel text-zinc-300 hover:text-white'
                       }`}
                     >
@@ -239,15 +239,15 @@ export default function StudioConfigurator3D({
             <div className="glass-panel rounded-2xl p-5 border border-white/10">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#E10600]/15 border border-[#E10600]/50 flex items-center justify-center text-[#E10600]">
+                  <div className="w-10 h-10 rounded-xl bg-[#4A0C6B]/35 border border-[#8B5CF6]/50 flex items-center justify-center text-[#A855F7]">
                     <Gauge size={20} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-mono-tech font-bold uppercase tracking-widest text-[#E10600]">
+                    <p className="text-[10px] font-mono-tech font-bold uppercase tracking-widest text-[#A855F7]">
                       MANETE DE ACELERAÇÃO RADICAL (SEA-TRIAL 3D)
                     </p>
                     <p className="text-xs text-zinc-400">
-                      Acima de 72% ativa o modo Redline com abertura de FOV e vibração de alta rotação
+                      Acima de 72% ativa o modo Overdrive Violet com abertura de FOV e vibração de alta rotação
                     </p>
                   </div>
                 </div>
@@ -274,14 +274,14 @@ export default function StudioConfigurator3D({
               <div className="flex justify-between text-[10px] font-mono-tech text-zinc-500 mt-2 uppercase">
                 <span>0% Marcha Lenta</span>
                 <span>50% Cruzeiro Stepped-V</span>
-                <span className="text-[#E10600] font-bold">100% Redline Racing ({model.specs.topSpeed})</span>
+                <span className="text-[#A855F7] font-bold">100% Overdrive Racing ({model.specs.topSpeed})</span>
               </div>
             </div>
           </div>
 
           {/* PAINEL DE ENGENHARIA & COMPRA */}
-          <div className="xl:col-span-5 bg-[#0A0A0C] border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-7 space-y-6 shadow-2xl">
-            <div className="grid grid-cols-4 gap-1.5 p-1.5 rounded-xl bg-[#030304] border border-white/10">
+          <div className="xl:col-span-5 bg-[#09080E] border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-7 space-y-6 shadow-2xl">
+            <div className="grid grid-cols-4 gap-1.5 p-1.5 rounded-xl bg-[#000000] border border-white/10">
               {[
                 { id: 'hull',  label: '01 Casco' },
                 { id: 'paint', label: '02 Pintura' },
@@ -299,7 +299,7 @@ export default function StudioConfigurator3D({
                   }}
                   className={`py-2.5 px-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-wider transition-all ${
                     activeStepTab === tab.id
-                      ? 'bg-[#E10600] text-white shadow-md'
+                      ? 'bg-furius-brand text-white shadow-md'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
@@ -329,7 +329,7 @@ export default function StudioConfigurator3D({
                         }}
                         className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${
                           isSel
-                            ? 'bg-zinc-900 border-[#E10600] shadow-lg shadow-[#E10600]/15'
+                            ? 'bg-zinc-900 border-[#8B5CF6] shadow-lg shadow-[#7C3AED]/15'
                             : 'bg-[#050507] border-white/10 hover:border-white/30'
                         }`}
                       >
@@ -339,7 +339,7 @@ export default function StudioConfigurator3D({
                               {m.name}
                             </span>
                             {m.id === 'makinus-630' && (
-                              <span className="px-2 py-0.5 text-[9px] font-mono-tech font-bold uppercase bg-[#E10600] text-white rounded">
+                              <span className="px-2 py-0.5 text-[9px] font-mono-tech font-bold uppercase bg-furius-brand text-white rounded">
                                 Ícone
                               </span>
                             )}
@@ -350,7 +350,7 @@ export default function StudioConfigurator3D({
                           <span className="text-sm font-mono-tech font-bold text-white block">
                             {formatBRL(m.basePrice)}
                           </span>
-                          <span className="text-[10px] font-mono-tech text-[#E10600] font-bold">
+                          <span className="text-[10px] font-mono-tech text-[#A855F7] font-bold">
                             {m.specs.topSpeed}
                           </span>
                         </div>
@@ -379,7 +379,7 @@ export default function StudioConfigurator3D({
                         }}
                         className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between ${
                           isSel
-                            ? 'bg-zinc-900 border-[#E10600]'
+                            ? 'bg-zinc-900 border-[#8B5CF6]'
                             : 'bg-[#050507] border-white/10 hover:border-white/30'
                         }`}
                       >
@@ -395,7 +395,7 @@ export default function StudioConfigurator3D({
                             </p>
                           </div>
                         </div>
-                        {isSel && <Check size={16} className="text-[#E10600]" />}
+                        {isSel && <Check size={16} className="text-[#A855F7]" />}
                       </button>
                     );
                   })}
@@ -422,7 +422,7 @@ export default function StudioConfigurator3D({
                         }}
                         className={`w-full p-4 rounded-xl border text-left transition-all ${
                           isSel
-                            ? 'bg-zinc-900 border-[#E10600]'
+                            ? 'bg-zinc-900 border-[#8B5CF6]'
                             : 'bg-[#050507] border-white/10 hover:border-white/30'
                         }`}
                       >
@@ -430,7 +430,7 @@ export default function StudioConfigurator3D({
                           <span className="text-xs sm:text-sm font-display font-bold uppercase text-white">
                             {opt.name}
                           </span>
-                          <span className="text-xs font-mono-tech font-bold text-[#E10600] shrink-0">
+                          <span className="text-xs font-mono-tech font-bold text-[#A855F7] shrink-0">
                             {opt.price === 0 ? 'S/ Motor' : `+ ${formatBRL(opt.price)}`}
                           </span>
                         </div>
@@ -469,7 +469,7 @@ export default function StudioConfigurator3D({
                         <div className="flex items-start gap-3">
                           <div
                             className={`mt-0.5 w-5 h-5 rounded flex items-center justify-center shrink-0 transition-colors ${
-                              active ? 'bg-[#E10600] text-white' : 'bg-white/10'
+                              active ? 'bg-furius-brand text-white' : 'bg-white/10'
                             }`}
                           >
                             {active && <Check size={13} />}
@@ -497,7 +497,7 @@ export default function StudioConfigurator3D({
             )}
 
             <div className="pt-5 border-t border-white/10 space-y-4">
-              <div className="p-4 rounded-xl bg-[#030304] border border-white/10 space-y-3">
+              <div className="p-4 rounded-xl bg-[#000000] border border-white/10 space-y-3">
                 <div className="flex items-end justify-between gap-2">
                   <div>
                     <span className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500 block">
@@ -508,7 +508,7 @@ export default function StudioConfigurator3D({
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] font-mono-tech text-[#E10600] font-bold block">
+                    <span className="text-[10px] font-mono-tech text-[#A855F7] font-bold block">
                       À VISTA PIX (-5% FÁBRICA)
                     </span>
                     <span className="text-sm font-mono-tech font-bold text-white">
@@ -531,7 +531,7 @@ export default function StudioConfigurator3D({
                         type="button"
                         onClick={() => setInstallments(m)}
                         className={`px-2 py-0.5 rounded text-[10px] font-mono-tech font-bold ${
-                          installments === m ? 'bg-[#E10600] text-white' : 'bg-white/5 text-zinc-400'
+                          installments === m ? 'bg-furius-brand text-white' : 'bg-white/5 text-zinc-400'
                         }`}
                       >
                         {m}x
@@ -551,7 +551,7 @@ export default function StudioConfigurator3D({
               </MagneticButton>
 
               <div className="flex items-center justify-center gap-2 text-[11px] text-zinc-400">
-                <ShieldCheck size={14} className="text-[#E10600]" />
+                <ShieldCheck size={14} className="text-[#A855F7]" />
                 <span>Garantia Estrutural de 5 Anos de Fábrica • Entrega Segurada Brasil</span>
               </div>
             </div>

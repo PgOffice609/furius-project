@@ -96,7 +96,7 @@ export function SplitKineticHeading({
     >
       {words.map((word, wIdx) => {
         const cleanWord = word.replace(/[.,!?:;]/g, '').toUpperCase();
-        const isRed = highlightSet.has(cleanWord) || highlightSet.has(word.toUpperCase());
+        const isViolet = highlightSet.has(cleanWord) || highlightSet.has(word.toUpperCase());
 
         return (
           <span key={`${word}-${wIdx}`} className="inline-flex overflow-hidden py-0.5">
@@ -118,11 +118,11 @@ export function SplitKineticHeading({
                   }}
                   whileHover={{
                     y: -5,
-                    color: '#E10600',
+                    color: '#A855F7',
                     transition: { duration: 0.12 },
                   }}
                   className={`inline-block will-change-transform select-none ${
-                    isRed ? 'text-[#E10600]' : 'text-white'
+                    isViolet ? 'text-[#A855F7]' : 'text-white'
                   }`}
                 >
                   {char}
@@ -172,30 +172,30 @@ function VelocityTrack({ baseVelocity = -3, children }) {
 
 export function VelocityScrollRibbon() {
   return (
-    <section className="py-6 sm:py-10 bg-[#050507] border-y border-white/10 overflow-hidden select-none space-y-2">
+    <section className="py-6 sm:py-10 bg-[#050409] border-y border-[#808080]/25 overflow-hidden select-none space-y-2">
       <VelocityTrack baseVelocity={-2.8}>
         <div className="flex items-center gap-10 text-3xl sm:text-5xl md:text-6xl font-display font-bold uppercase tracking-tight">
           <span className="text-white">FURIUS BARCOS</span>
-          <span className="text-[#E10600]">///</span>
+          <span className="text-[#8B5CF6]">///</span>
           <span className="text-stroke-zinc">MAKINUS 630 PRO</span>
-          <span className="text-[#E10600]">///</span>
-          <span className="text-white">88 NÓS DE VELOCIDADE</span>
-          <span className="text-[#E10600]">///</span>
-          <span className="text-stroke-red">MERCURY RACING V10</span>
-          <span className="text-[#E10600]">///</span>
+          <span className="text-[#8B5CF6]">///</span>
+          <span className="text-white">FALCUS Z-570 & BRABUS 600</span>
+          <span className="text-[#8B5CF6]">///</span>
+          <span className="text-stroke-violet">MERCURY RACING V10</span>
+          <span className="text-[#8B5CF6]">///</span>
         </div>
       </VelocityTrack>
 
       <VelocityTrack baseVelocity={2.4}>
-        <div className="flex items-center gap-10 text-xs sm:text-sm font-mono-tech font-bold uppercase tracking-[0.35em] text-zinc-400">
-          <span>ALUMÍNIO NAVAL 5052-H34</span>
-          <span className="text-[#E10600]">●</span>
-          <span className="text-white">SOLDA ESTRUTURAL 100% TIG</span>
-          <span className="text-[#E10600]">●</span>
-          <span>CASCO STEPPED-V VENTILADO</span>
-          <span className="text-[#E10600]">●</span>
-          <span className="text-white">SHOWROOM 3D EM TEMPO REAL</span>
-          <span className="text-[#E10600]">●</span>
+        <div className="flex items-center gap-10 text-xs sm:text-sm font-mono-tech font-bold uppercase tracking-[0.35em] text-[#CCCCCC]">
+          <span>9 ANOS PRODUZINDO SONHOS</span>
+          <span className="text-[#A855F7]">●</span>
+          <span className="text-white">ALUMÍNIO NAVAL 5052-H34 • SOLDA TIG</span>
+          <span className="text-[#A855F7]">●</span>
+          <span>MODELAGEM FORMA 3D B-REP</span>
+          <span className="text-[#A855F7]">●</span>
+          <span className="text-white">GOIÂNIA - GO • EXPEDIÇÃO BRASIL</span>
+          <span className="text-[#A855F7]">●</span>
         </div>
       </VelocityTrack>
     </section>
@@ -203,7 +203,7 @@ export function VelocityScrollRibbon() {
 }
 
 // ============================================================================
-// 4. MAGNETIC BUTTON (ATRAÇÃO FÍSICA AO CURSOR + SWEEP VERMELHO/BRANCO)
+// 4. MAGNETIC BUTTON (ROXO OFICIAL FURIUS #4A0C6B + VIOLETA #7C3AED)
 // ============================================================================
 export function MagneticButton({
   children,
@@ -234,10 +234,10 @@ export function MagneticButton({
 
   const styles =
     variant === 'primary'
-      ? 'bg-[#E10600] text-white hover:text-[#050507] shadow-[0_0_35px_rgba(225,6,0,0.35)]'
+      ? 'bg-furius-brand text-white hover:text-[#000000] border border-[#A855F7]/45'
       : variant === 'outline'
-      ? 'bg-[#0A0A0C] text-white border border-white/25 hover:border-[#E10600]'
-      : 'bg-zinc-900 text-zinc-200 border border-white/10 hover:border-white';
+      ? 'bg-[#09080E] text-white border border-[#CCCCCC]/30 hover:border-[#A855F7]'
+      : 'bg-[#2A2A2A] text-[#CCCCCC] border border-white/10 hover:border-white';
 
   return (
     <motion.button
@@ -253,7 +253,7 @@ export function MagneticButton({
       {/* Sweep diagonal de energia no hover */}
       <span
         className={`pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-out ${
-          variant === 'primary' ? 'bg-white' : 'bg-[#E10600]'
+          variant === 'primary' ? 'bg-white' : 'bg-furius-brand'
         }`}
       />
       <span className="relative z-10 inline-flex items-center justify-center gap-2.5">
@@ -264,7 +264,7 @@ export function MagneticButton({
 }
 
 // ============================================================================
-// 5. TACTICAL RETICLE CURSOR (MIRA AEROESPACIAL PRETO/BRANCO/VERMELHO)
+// 5. TACTICAL RETICLE CURSOR (MIRA AEROESPACIAL PRETO/BRANCO/VIOLETA FURIUS)
 // ============================================================================
 export function TacticalCursor() {
   const [hovered, setHovered] = useState(false);
@@ -306,10 +306,10 @@ export function TacticalCursor() {
 
   return (
     <>
-      {/* Ponto central laser vermelho/branco */}
+      {/* Ponto central laser violeta */}
       <motion.div
         style={{ x: cx, y: cy }}
-        className="hidden md:block fixed top-0 left-0 -ml-1 -mt-1 w-2 h-2 rounded-full bg-[#E10600] pointer-events-none z-[9999]"
+        className="hidden md:block fixed top-0 left-0 -ml-1 -mt-1 w-2 h-2 rounded-full bg-[#A855F7] pointer-events-none z-[9999]"
       />
       {/* Mira externa com lock tático */}
       <motion.div
@@ -321,7 +321,7 @@ export function TacticalCursor() {
         transition={{ duration: 0.16 }}
         className={`hidden md:flex fixed top-0 left-0 -ml-4 -mt-4 w-8 h-8 items-center justify-center pointer-events-none z-[9998] border transition-colors ${
           hovered
-            ? 'border-[#E10600] bg-[#E10600]/10 rounded-sm'
+            ? 'border-[#A855F7] bg-[#4A0C6B]/30 rounded-sm'
             : 'border-white/45 rounded-full'
         }`}
       />
@@ -330,12 +330,12 @@ export function TacticalCursor() {
 }
 
 // ============================================================================
-// 6. TACÔMETRO DIGITAL CURVO REDLINE (PARA O SIMULADOR 3D)
+// 6. TACÔMETRO DIGITAL CURVO OVERDRIVE VIOLETA (PARA O SIMULADOR 3D)
 // ============================================================================
 export function SpeedTachometerHUD({ knots = 0, maxKnots = 88, rpm = 0 }) {
   const ratio = Math.min(1, Math.max(0, knots / Math.max(1, maxKnots)));
   const dashOffset = 220 - ratio * 220;
-  const isRedline = ratio > 0.72;
+  const isOverdrive = ratio > 0.72;
 
   return (
     <div className="flex items-center gap-4">
@@ -351,7 +351,7 @@ export function SpeedTachometerHUD({ knots = 0, maxKnots = 88, rpm = 0 }) {
           <path
             d="M 10 54 A 40 40 0 0 1 90 54"
             fill="none"
-            stroke={isRedline ? '#E10600' : '#FFFFFF'}
+            stroke={isOverdrive ? '#A855F7' : '#FFFFFF'}
             strokeWidth="7"
             strokeDasharray="220"
             strokeDashoffset={dashOffset}
@@ -362,26 +362,26 @@ export function SpeedTachometerHUD({ knots = 0, maxKnots = 88, rpm = 0 }) {
         <div className="absolute bottom-0 text-center">
           <span
             className={`text-lg font-display font-bold leading-none ${
-              isRedline ? 'text-[#E10600]' : 'text-white'
+              isOverdrive ? 'text-[#A855F7]' : 'text-white'
             }`}
           >
             {knots}
           </span>
-          <span className="text-[8px] font-mono-tech text-zinc-400 block">NÓS</span>
+          <span className="text-[8px] font-mono-tech text-[#CCCCCC] block">NÓS</span>
         </div>
       </div>
 
       <div className="text-right">
-        <span className="text-[9px] font-mono-tech uppercase tracking-widest text-zinc-500 block">
+        <span className="text-[9px] font-mono-tech uppercase tracking-widest text-[#808080] block">
           TELEMETRIA MERCURY
         </span>
         <span className="text-base font-mono-tech font-bold text-white block">{rpm} RPM</span>
         <span
           className={`text-[9px] font-mono-tech font-bold uppercase ${
-            isRedline ? 'text-[#E10600] animate-pulse' : 'text-zinc-400'
+            isOverdrive ? 'text-[#A855F7] animate-pulse' : 'text-[#CCCCCC]'
           }`}
         >
-          {isRedline ? '● REDLINE RACING' : '● ESTÁVEL'}
+          {isOverdrive ? '● OVERDRIVE VIOLET' : '● ESTÁVEL'}
         </span>
       </div>
     </div>

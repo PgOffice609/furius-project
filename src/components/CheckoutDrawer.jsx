@@ -81,11 +81,11 @@ export default function CheckoutDrawer({
 
   return (
     <div className="fixed inset-0 z-[95] bg-black/85 backdrop-blur-md flex justify-end">
-      <div className="w-full max-w-xl bg-[#030304] h-full border-l border-white/15 flex flex-col justify-between shadow-2xl">
+      <div className="w-full max-w-xl bg-[#000000] h-full border-l border-white/15 flex flex-col justify-between shadow-2xl">
         {/* Cabeçalho */}
-        <div className="p-5 sm:p-6 border-b border-white/10 bg-[#0A0A0C] flex items-center justify-between">
+        <div className="p-5 sm:p-6 border-b border-white/10 bg-[#09080E] flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-mono-tech font-bold tracking-[0.25em] uppercase text-[#E10600]">
+            <span className="text-[10px] font-mono-tech font-bold tracking-[0.25em] uppercase text-[#A855F7]">
               FURIUS DIRECT COMMERCE
             </span>
             <h3 className="text-xl font-display font-bold uppercase tracking-tight text-white">
@@ -97,7 +97,7 @@ export default function CheckoutDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="w-10 h-10 rounded-lg bg-white/5 hover:bg-[#E10600] text-zinc-300 hover:text-white flex items-center justify-center transition-colors"
+            className="w-10 h-10 rounded-lg bg-white/5 hover:bg-[#7C3AED] text-zinc-300 hover:text-white flex items-center justify-center transition-colors"
             aria-label="Fechar Checkout"
           >
             <X size={20} />
@@ -118,7 +118,7 @@ export default function CheckoutDrawer({
                 onClick={() => setStep(num)}
                 className={`text-left py-1.5 px-2.5 rounded text-[10px] font-mono-tech font-bold uppercase transition-all ${
                   step === num
-                    ? 'bg-[#E10600] text-white'
+                    ? 'bg-furius-brand text-white'
                     : step > num
                     ? 'text-white bg-white/10'
                     : 'text-zinc-500'
@@ -151,7 +151,7 @@ export default function CheckoutDrawer({
               {cart.map((item) => (
                 <div
                   key={item.id}
-                  className="p-4 rounded-xl bg-[#0A0A0C] border border-white/10 flex gap-4 items-start"
+                  className="p-4 rounded-xl bg-[#09080E] border border-white/10 flex gap-4 items-start"
                 >
                   <img
                     src={item.image}
@@ -171,7 +171,7 @@ export default function CheckoutDrawer({
                       </p>
                     )}
                     <div className="mt-3 flex items-center justify-between gap-2">
-                      <span className="text-sm font-mono-tech font-bold text-[#E10600]">
+                      <span className="text-sm font-mono-tech font-bold text-[#A855F7]">
                         {formatBRL(item.price * item.qty)}
                       </span>
                       <div className="flex items-center gap-2">
@@ -198,7 +198,7 @@ export default function CheckoutDrawer({
                   <button
                     type="button"
                     onClick={() => removeItem(item.id)}
-                    className="text-zinc-500 hover:text-[#E10600] p-1"
+                    className="text-zinc-500 hover:text-[#A855F7] p-1"
                     aria-label="Remover item"
                   >
                     <Trash2 size={16} />
@@ -206,7 +206,7 @@ export default function CheckoutDrawer({
                 </div>
               ))}
 
-              <div className="p-4 rounded-xl bg-[#0A0A0C] border border-white/10 space-y-3">
+              <div className="p-4 rounded-xl bg-[#09080E] border border-white/10 space-y-3">
                 <label className="flex items-center justify-between cursor-pointer">
                   <div>
                     <span className="text-xs font-display font-bold uppercase text-white block">
@@ -220,7 +220,7 @@ export default function CheckoutDrawer({
                     type="checkbox"
                     checked={hasTradeIn}
                     onChange={(e) => setHasTradeIn(e.target.checked)}
-                    className="w-4 h-4 accent-[#E10600]"
+                    className="w-4 h-4 accent-[#8B5CF6]"
                   />
                 </label>
                 {hasTradeIn && (
@@ -229,7 +229,7 @@ export default function CheckoutDrawer({
                     placeholder="Modelo, ano e motorização atual (ex: Lancha 6m + Mercury 115 2022)"
                     value={tradeInModel}
                     onChange={(e) => setTradeInModel(e.target.value)}
-                    className="w-full bg-[#030304] border border-white/15 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#E10600]"
+                    className="w-full bg-[#000000] border border-white/15 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
                   />
                 )}
               </div>
@@ -269,26 +269,26 @@ export default function CheckoutDrawer({
                     }}
                     className={`w-full p-4 rounded-xl border text-left transition-all flex items-start gap-3.5 ${
                       paymentMethod === id
-                        ? 'bg-zinc-900 border-[#E10600]'
-                        : 'bg-[#0A0A0C] border-white/10 hover:border-white/25'
+                        ? 'bg-zinc-900 border-[#8B5CF6]'
+                        : 'bg-[#09080E] border-white/10 hover:border-white/25'
                     }`}
                   >
                     <Icon
                       size={18}
-                      className={paymentMethod === id ? 'text-[#E10600] mt-0.5' : 'text-zinc-400 mt-0.5'}
+                      className={paymentMethod === id ? 'text-[#A855F7] mt-0.5' : 'text-zinc-400 mt-0.5'}
                     />
                     <div className="flex-1">
                       <p className="text-xs font-display font-bold uppercase text-white">{title}</p>
                       <p className="text-[11px] text-zinc-400 mt-0.5">{desc}</p>
                     </div>
-                    {paymentMethod === id && <Check size={16} className="text-[#E10600]" />}
+                    {paymentMethod === id && <Check size={16} className="text-[#A855F7]" />}
                   </button>
                 ))}
               </div>
 
               <div className="space-y-2.5">
                 <span className="text-xs font-mono-tech uppercase tracking-widest text-zinc-400 flex items-center gap-2">
-                  <Truck size={14} className="text-[#E10600]" /> Entrega Técnica & Frete Segurado
+                  <Truck size={14} className="text-[#A855F7]" /> Entrega Técnica & Frete Segurado
                 </span>
                 {SHIPPING_REGIONS.map((reg) => (
                   <button
@@ -301,7 +301,7 @@ export default function CheckoutDrawer({
                     className={`w-full p-3.5 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${
                       shippingId === reg.id
                         ? 'bg-zinc-900 border-white/50'
-                        : 'bg-[#0A0A0C] border-white/10 hover:border-white/25'
+                        : 'bg-[#09080E] border-white/10 hover:border-white/25'
                     }`}
                   >
                     <div>
@@ -319,13 +319,13 @@ export default function CheckoutDrawer({
             </div>
           ) : step === 3 ? (
             <form id="furius-checkout-form" onSubmit={handleConfirmOrder} className="space-y-4">
-              <div className="p-4 rounded-xl bg-[#0A0A0C] border border-white/10 space-y-2 text-xs">
+              <div className="p-4 rounded-xl bg-[#09080E] border border-white/10 space-y-2 text-xs">
                 <div className="flex justify-between text-zinc-400">
                   <span>Subtotal dos Itens</span>
                   <span className="font-mono-tech text-white">{formatBRL(subtotal)}</span>
                 </div>
                 {discount > 0 && (
-                  <div className="flex justify-between text-[#E10600] font-bold">
+                  <div className="flex justify-between text-[#A855F7] font-bold">
                     <span>Desconto PIX Fábrica (5%)</span>
                     <span className="font-mono-tech">- {formatBRL(discount)}</span>
                   </div>
@@ -338,7 +338,7 @@ export default function CheckoutDrawer({
                 </div>
                 <div className="pt-2 border-t border-white/10 flex justify-between text-base font-display font-bold text-white">
                   <span>TOTAL DA ORDEM</span>
-                  <span className="text-[#E10600]">{formatBRL(grandTotal)}</span>
+                  <span className="text-[#A855F7]">{formatBRL(grandTotal)}</span>
                 </div>
               </div>
 
@@ -349,7 +349,7 @@ export default function CheckoutDrawer({
                   placeholder="NOME COMPLETO OU RAZÃO SOCIAL"
                   value={effectiveName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full bg-[#0A0A0C] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#E10600]"
+                  className="w-full bg-[#09080E] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
                 />
                 <input
                   type="tel"
@@ -357,7 +357,7 @@ export default function CheckoutDrawer({
                   placeholder="WHATSAPP COM DDD (EX: 11 99999-9999)"
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
-                  className="w-full bg-[#0A0A0C] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#E10600]"
+                  className="w-full bg-[#09080E] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
@@ -366,7 +366,7 @@ export default function CheckoutDrawer({
                     placeholder="E-MAIL PARA CONTRATO"
                     value={effectiveEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
-                    className="w-full bg-[#0A0A0C] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#E10600]"
+                    className="w-full bg-[#09080E] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
                   />
                   <input
                     type="text"
@@ -374,13 +374,13 @@ export default function CheckoutDrawer({
                     placeholder="CIDADE / UF"
                     value={effectiveCity}
                     onChange={(e) => setCityUf(e.target.value)}
-                    className="w-full bg-[#0A0A0C] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#E10600]"
+                    className="w-full bg-[#09080E] border border-white/15 rounded-xl px-4 py-3.5 text-xs font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
                   />
                 </div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-white/5 border border-white/15 flex items-start gap-3 text-xs text-zinc-300">
-                <ShieldCheck size={18} className="text-[#E10600] shrink-0 mt-0.5" />
+                <ShieldCheck size={18} className="text-[#A855F7] shrink-0 mt-0.5" />
                 <span>
                   Sua reserva gera um protocolo oficial numerado de fábrica sem cobrança automática no cartão nesta etapa.
                 </span>
@@ -388,7 +388,7 @@ export default function CheckoutDrawer({
             </form>
           ) : (
             <div className="py-6 space-y-6 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-[#E10600]/20 border border-[#E10600] text-[#E10600] flex items-center justify-center mx-auto">
+              <div className="w-16 h-16 rounded-2xl bg-[#4A0C6B]/35 border border-[#8B5CF6] text-[#A855F7] flex items-center justify-center mx-auto">
                 <CheckCircle2 size={34} />
               </div>
 
@@ -399,7 +399,7 @@ export default function CheckoutDrawer({
                 <h4 className="text-3xl font-display font-bold text-white mt-1">{protocolCode}</h4>
                 <p className="text-xs text-zinc-300 mt-2 max-w-md mx-auto leading-relaxed">
                   Parabéns, <strong>{effectiveName}</strong>! Sua configuração Furius foi registrada com total final de{' '}
-                  <strong className="text-[#E10600]">{formatBRL(grandTotal)}</strong>. Envie agora sua ordem direto para a diretoria comercial no WhatsApp ou salve sua proposta.
+                  <strong className="text-[#A855F7]">{formatBRL(grandTotal)}</strong>. Envie agora sua ordem direto para a diretoria comercial no WhatsApp ou salve sua proposta.
                 </p>
               </div>
 
@@ -408,7 +408,7 @@ export default function CheckoutDrawer({
                   href={buildWhatsAppUrl(protocolCode)}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full py-4 px-6 bg-[#E10600] hover:bg-white text-white hover:text-[#030304] font-display font-bold text-xs tracking-[0.18em] uppercase rounded-xl flex items-center justify-center gap-2.5 transition-colors"
+                  className="w-full py-4 px-6 bg-furius-brand hover:bg-white text-white hover:text-[#000000] font-display font-bold text-xs tracking-[0.18em] uppercase rounded-xl flex items-center justify-center gap-2.5 transition-colors"
                 >
                   <MessageCircle size={18} />
                   Enviar Ordem Configurada via WhatsApp
@@ -441,7 +441,7 @@ export default function CheckoutDrawer({
 
         {/* Rodapé */}
         {cart.length > 0 && step < 4 && (
-          <div className="p-5 sm:p-6 border-t border-white/10 bg-[#0A0A0C] space-y-4">
+          <div className="p-5 sm:p-6 border-t border-white/10 bg-[#09080E] space-y-4">
             <div className="flex items-end justify-between">
               <div>
                 <span className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-400 block">
@@ -452,7 +452,7 @@ export default function CheckoutDrawer({
                 </span>
               </div>
               {paymentMethod === 'pix' && (
-                <span className="text-[11px] font-mono-tech text-[#E10600] font-bold">
+                <span className="text-[11px] font-mono-tech text-[#A855F7] font-bold">
                   5% OFF PIX Aplicado
                 </span>
               )}
@@ -465,7 +465,7 @@ export default function CheckoutDrawer({
                   soundFX.playTick();
                   setStep((s) => s + 1);
                 }}
-                className="w-full py-4 bg-[#E10600] hover:bg-white text-white hover:text-[#030304] font-display font-bold text-xs tracking-[0.2em] uppercase clip-chamfer flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-4 bg-furius-brand hover:bg-white text-white hover:text-[#000000] font-display font-bold text-xs tracking-[0.2em] uppercase clip-chamfer flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <span>{step === 1 ? 'Escolher Pagamento & Frete' : 'Revisar & Gerar Ordem'}</span>
                 <ArrowRight size={16} />
@@ -474,7 +474,7 @@ export default function CheckoutDrawer({
               <button
                 type="submit"
                 form="furius-checkout-form"
-                className="w-full py-4 bg-[#E10600] hover:bg-white text-white hover:text-[#030304] font-display font-bold text-xs tracking-[0.2em] uppercase clip-chamfer flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-4 bg-furius-brand hover:bg-white text-white hover:text-[#000000] font-display font-bold text-xs tracking-[0.2em] uppercase clip-chamfer flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <span>Confirmar Reserva de Fábrica</span>
                 <Check size={16} />

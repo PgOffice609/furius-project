@@ -31,7 +31,7 @@ export default function ScrollStory3D({ onJumpToStudio }) {
 
   const current = STORY_CHAPTERS[activeIdx] || STORY_CHAPTERS[0];
   const showcaseModel = BOAT_MODELS[0];
-  const showcaseColor = HULL_COLORS[1]; // Vermelho Furius Racing
+  const showcaseColor = HULL_COLORS[0]; // Roxo Furius Oficial (#4A0C6B / Violeta)
   const showcaseMotor = MOTOR_OPTIONS[3]; // Mercury V8 300R
 
   const icons = [Zap, Layers, Cpu, Compass];
@@ -41,15 +41,15 @@ export default function ScrollStory3D({ onJumpToStudio }) {
     <section
       id="engenharia-3d"
       ref={sectionRef}
-      className="relative bg-[#030304] border-t border-white/10"
+      className="relative bg-[#000000] border-t border-white/10"
     >
       <div className="max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12 py-16 lg:py-0">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Coluna Esquerda: Capítulos Narrativos */}
           <div className="lg:col-span-5 lg:py-28 space-y-12 lg:space-y-[36vh]">
             <div className="space-y-4">
-              <span className="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold uppercase tracking-[0.25em] text-[#E10600]">
-                <span className="w-2 h-2 rounded-full bg-[#E10600] animate-ping" />
+              <span className="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold uppercase tracking-[0.25em] text-[#A855F7]">
+                <span className="w-2 h-2 rounded-full bg-[#8B5CF6] animate-ping" />
                 <ScrambleText text="IMERSÃO GUIADA POR SCROLL 3D" />
               </span>
               <SplitKineticHeading
@@ -63,7 +63,7 @@ export default function ScrollStory3D({ onJumpToStudio }) {
             </div>
 
             {/* Pílulas rápidas Mobile */}
-            <div className="flex lg:hidden flex-wrap gap-2 sticky top-20 z-30 py-2 bg-[#030304]/90 backdrop-blur-md">
+            <div className="flex lg:hidden flex-wrap gap-2 sticky top-20 z-30 py-2 bg-[#000000]/90 backdrop-blur-md">
               {STORY_CHAPTERS.map((ch, idx) => (
                 <button
                   key={ch.index}
@@ -74,8 +74,8 @@ export default function ScrollStory3D({ onJumpToStudio }) {
                   }}
                   className={`px-3 py-1.5 text-[11px] font-mono-tech font-bold uppercase rounded border transition-all ${
                     activeIdx === idx
-                      ? 'bg-[#E10600] text-white border-[#E10600]'
-                      : 'bg-[#0A0A0C] text-zinc-400 border-white/10'
+                      ? 'bg-[#8B5CF6] text-white border-[#8B5CF6]'
+                      : 'bg-[#09080E] text-zinc-400 border-white/10'
                   }`}
                 >
                   0{idx + 1}
@@ -84,7 +84,7 @@ export default function ScrollStory3D({ onJumpToStudio }) {
             </div>
 
             {/* Palco 3D Mobile */}
-            <div className="lg:hidden relative h-[320px] sm:h-[400px] rounded-2xl overflow-hidden border border-[#E10600]/35 bg-[#0A0A0C] bg-cad-grid shadow-2xl">
+            <div className="lg:hidden relative h-[320px] sm:h-[400px] rounded-2xl overflow-hidden border border-[#8B5CF6]/35 bg-[#09080E] bg-cad-grid shadow-2xl">
               <BoatScene3D
                 model={showcaseModel}
                 hullColor={showcaseColor}
@@ -98,7 +98,7 @@ export default function ScrollStory3D({ onJumpToStudio }) {
               />
               <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-2 rounded-lg glass-panel text-[10px] font-mono-tech uppercase">
                 <span className="text-white font-bold">{current.metric}</span>
-                <span className="text-[#E10600] font-bold">MODO: {current.envMode.toUpperCase()}</span>
+                <span className="text-[#A855F7] font-bold">MODO: {current.envMode.toUpperCase()}</span>
               </div>
             </div>
 
@@ -118,8 +118,8 @@ export default function ScrollStory3D({ onJumpToStudio }) {
                   viewport={{ once: false, amount: 0.4 }}
                   className={`relative overflow-hidden cursor-pointer p-6 sm:p-8 rounded-2xl border transition-all duration-300 ${
                     isCurrent
-                      ? 'glass-panel-crimson border-[#E10600]/60 shadow-2xl'
-                      : 'bg-[#0A0A0C]/70 border-white/5 hover:border-white/20'
+                      ? 'glass-panel-violet border-[#8B5CF6]/60 shadow-2xl'
+                      : 'bg-[#09080E]/70 border-white/5 hover:border-white/20'
                   }`}
                 >
                   {/* Marca d'água gigante cinética de fundo */}
@@ -128,13 +128,13 @@ export default function ScrollStory3D({ onJumpToStudio }) {
                   </span>
 
                   <div className="relative z-10 flex items-center justify-between gap-4 mb-4">
-                    <span className="text-[11px] font-mono-tech font-bold tracking-[0.22em] text-[#E10600] uppercase">
+                    <span className="text-[11px] font-mono-tech font-bold tracking-[0.22em] text-[#A855F7] uppercase">
                       {chap.index}
                     </span>
                     <div
                       className={`w-9 h-9 rounded-lg flex items-center justify-center border ${
                         isCurrent
-                          ? 'bg-[#E10600] text-white border-[#E10600]'
+                          ? 'bg-[#8B5CF6] text-white border-[#8B5CF6]'
                           : 'bg-white/5 text-zinc-300 border-white/10'
                       }`}
                     >
@@ -152,7 +152,7 @@ export default function ScrollStory3D({ onJumpToStudio }) {
                   </p>
                   <div className="relative z-10 mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
                     <span className="text-[11px] font-mono-tech font-bold uppercase tracking-wider text-white">
-                      <span className="text-[#E10600] mr-1.5">■</span>
+                      <span className="text-[#A855F7] mr-1.5">■</span>
                       {chap.metric}
                     </span>
                     <button
@@ -162,7 +162,7 @@ export default function ScrollStory3D({ onJumpToStudio }) {
                         soundFX.playConfirm();
                         onJumpToStudio('makinus-630');
                       }}
-                      className="text-[11px] font-display font-bold uppercase tracking-widest text-[#E10600] hover:text-white transition-colors"
+                      className="text-[11px] font-display font-bold uppercase tracking-widest text-[#A855F7] hover:text-white transition-colors"
                     >
                       Testar no Estúdio 3D →
                     </button>
@@ -174,10 +174,10 @@ export default function ScrollStory3D({ onJumpToStudio }) {
 
           {/* Coluna Direita Sticky Desktop */}
           <div className="hidden lg:flex lg:col-span-7 sticky top-24 h-[calc(100vh-7.5rem)] py-4 flex-col">
-            <div className="relative flex-1 rounded-3xl overflow-hidden border border-white/15 bg-[#0A0A0C] bg-cad-grid bg-radial-glow shadow-[0_25px_90px_rgba(0,0,0,0.9)]">
+            <div className="relative flex-1 rounded-3xl overflow-hidden border border-white/15 bg-[#09080E] bg-cad-grid bg-radial-glow shadow-[0_25px_90px_rgba(0,0,0,0.9)]">
               <div className="absolute top-5 left-5 right-16 z-20 flex items-center justify-between pointer-events-none">
                 <div className="glass-panel px-4 py-2 rounded-lg flex items-center gap-3">
-                  <ActiveIcon size={16} className="text-[#E10600]" />
+                  <ActiveIcon size={16} className="text-[#A855F7]" />
                   <div>
                     <p className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-400">
                       CÂMERA COREOGRAFADA 3D
@@ -198,7 +198,7 @@ export default function ScrollStory3D({ onJumpToStudio }) {
                         setActiveIdx(i);
                       }}
                       className={`h-2 rounded-full transition-all ${
-                        activeIdx === i ? 'w-10 bg-[#E10600]' : 'w-2.5 bg-white/20 hover:bg-white/50'
+                        activeIdx === i ? 'w-10 bg-[#8B5CF6]' : 'w-2.5 bg-white/20 hover:bg-white/50'
                       }`}
                       aria-label={`Capítulo ${i + 1}`}
                     />
@@ -236,7 +236,7 @@ export default function ScrollStory3D({ onJumpToStudio }) {
                   </div>
                   <div>
                     <span className="text-[10px] font-mono-tech uppercase text-zinc-500 block">ACELERAÇÃO</span>
-                    <span className="text-xs font-mono-tech font-bold text-[#E10600]">
+                    <span className="text-xs font-mono-tech font-bold text-[#A855F7]">
                       {current.throttle}% POTÊNCIA
                     </span>
                   </div>

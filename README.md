@@ -10,7 +10,7 @@ Plataforma digital imersiva e e-commerce direto de fábrica da **Barcos Fúrius 
   - **Furos e Bases Usinadas dos Bancos (`group("seat_bases")`):** Flanges inox de 6 parafusos com furo central de `3/4"` perfurando o convés na proa, cockpit e popa, além de bancos concha esportivos com furos passantes de ventilação/cinto.
   - **Conjunto Mercury Racing Refinado (`mercury-engine.glb` + `mercury-prop.glb`):** Jack Plate billet vazado, pistões duplos de trim hidráulico, mangueira corrugada de rigging, capô V8/V10 com aletas laterais, alívios de escape, rabeta torpedo *Sport Master* com captação baixa de água e hélice de 4 pás em inox girando a 60 FPS.
 - **Modo Raio-X Solda TIG:** Transparência técnica revelando longarinas contínuas, cavernamento transversal e tanque central de alumínio com quebra-ondas.
-- **Paleta Radical Monocromática & Crimson:** Preto Obsidiana (`#030304`), Tons de Cinza/Prata, Branco Puro (`#FFFFFF`) e Vermelho Furius (`#E10600`), acompanhada de tipografia cinética (`SplitKineticHeading`, `ScrambleText`, `VelocityScrollRibbon`, `TacticalCursor`).
+- **Paleta Oficial Furius & Violeta:** Preto Puro Original (`#000000`), Roxo Imperial Furius (`#4A0C6B` extraído de `furius.com.br`), Cinza Chumbo/Prata (`#2A2A2A` / `#CCCCCC`), Branco Puro (`#FFFFFF`) e Destaque Violeta Elétrico (`#7C3AED` / `#8B5CF6` / `#A855F7`), acompanhados de tipografia cinética (`SplitKineticHeading`, `ScrambleText`, `VelocityScrollRibbon`, `TacticalCursor`).
 
 ## Comandos Principais
 
