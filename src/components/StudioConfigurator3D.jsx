@@ -13,6 +13,7 @@ import { soundFX } from '../utils/soundEngine';
 
 const CAM_BUTTONS = [
   { id: 'quarter', label: '3/4 Naval' },
+  { id: 'deck',    label: 'Tampas & Bancos' },
   { id: 'profile', label: 'Perfil Casco' },
   { id: 'bow',     label: 'Proa & GPS' },
   { id: 'cockpit', label: 'Cockpit 16"' },
@@ -109,7 +110,7 @@ export default function StudioConfigurator3D({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div>
             <span className="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold tracking-[0.28em] uppercase text-[#E10600]">
-              <Cpu size={14} /> <ScrambleText text="FURIUS 3D STUDIO • WEBGL CONFIGURATOR" />
+              <Cpu size={14} /> <ScrambleText text="FURIUS 3D STUDIO • FORMA CAD B-REP + WEBGL" />
             </span>
             <SplitKineticHeading
               text="CONSTRUA & PILOTE SEU FURIUS EM 3D"

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Layers, Scale, ShoppingBag, Sliders, Waves, X } from 'lucide-react';
+import { Check, Compass, FileCode2, Layers, Scale, ShoppingBag, Sliders, Waves, X } from 'lucide-react';
 import BoatScene3D from './BoatScene3D';
 import { BOAT_MODELS, formatBRL, HULL_COLORS, MOTOR_OPTIONS } from '../data/furiusData';
 import { soundFX } from '../utils/soundEngine';
@@ -7,6 +7,7 @@ import { soundFX } from '../utils/soundEngine';
 export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
   const [activeTab, setActiveTab] = useState('dimensoes');
   const [modalEnv, setModalEnv] = useState('ocean');
+  const [modalCam, setModalCam] = useState('quarter');
 
   if (!boat) return null;
 
@@ -43,22 +44,42 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
             hullColor={defaultColor}
             motor={defaultMotor}
             selectedAccs={['eva', 'sonar', 'led']}
-            cameraPreset={modalEnv === 'xray' ? 'xray' : 'quarter'}
+            cameraPreset={modalEnv === 'xray' ? 'xray' : modalCam}
             envMode={modalEnv}
             throttle={38}
             showHotspots={false}
             enableFullscreenToggle={false}
+            controlsClassName="top-4 right-16"
           />
 
-          <div className="absolute top-4 left-4 flex items-center gap-2 z-20">
+          <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2 z-20">
             <button
               type="button"
-              onClick={() => setModalEnv('ocean')}
+              onClick={() => {
+                setModalEnv('ocean');
+                setModalCam('quarter');
+              }}
               className={`px-3 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase inline-flex items-center gap-1.5 ${
-                modalEnv === 'ocean' ? 'bg-white text-[#030304]' : 'glass-panel text-zinc-300'
+                modalEnv === 'ocean' && modalCam === 'quarter'
+                  ? 'bg-white text-[#030304]'
+                  : 'glass-panel text-zinc-300'
               }`}
             >
               <Waves size={12} /> Visão 3D Mar
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setModalEnv('ocean');
+                setModalCam('deck');
+              }}
+              className={`px-3 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase inline-flex items-center gap-1.5 ${
+                modalEnv === 'ocean' && modalCam === 'deck'
+                  ? 'bg-[#E10600] text-white'
+                  : 'glass-panel text-zinc-300'
+              }`}
+            >
+              <Compass size={12} /> Convés & Bancos
             </button>
             <button
               type="button"
@@ -97,6 +118,7 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
         <div className="px-5 sm:px-8 border-b border-white/10 flex gap-6 overflow-x-auto text-xs font-display font-bold tracking-widest uppercase">
           {[
             { id: 'dimensoes', label: 'Engenharia & Casco' },
+            { id: 'blueprint', label: 'Blueprint Forma CAD' },
             { id: 'telemetria', label: 'Telemetria CFD' },
             { id: 'serie', label: 'Itens de Série' },
           ].map((tab) => (
@@ -129,6 +151,30 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
                   <p className="text-sm font-display font-bold text-white mt-1">{value}</p>
                 </div>
               ))}
+            </div>
+          )}
+
+          {activeTab === 'blueprint' && (
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#030304] border border-white/10 rounded-xl px-4 py-3">
+                <div className="flex items-center gap-2.5">
+                  <FileCode2 size={16} className="text-[#E10600] shrink-0" />
+                  <span className="text-[11px] font-mono-tech font-bold uppercase tracking-wider text-white">
+                    PROJEÇÃO ORTOGRÁFICA FORMA-3D B-REP • MALHA 100% ESTANQUE
+                  </span>
+                </div>
+                <span className="text-[10px] font-mono-tech uppercase text-zinc-400">
+                  TAMPAS + FUROS 3/4&quot; + STEPPED-V
+                </span>
+              </div>
+
+              <div className="rounded-xl border border-white/15 bg-[#050507] p-3 overflow-hidden">
+                <img
+                  src={boat.blueprintPath}
+                  alt={`Blueprint CAD Forma 3D — ${boat.name}`}
+                  className="w-full max-h-[340px] object-contain invert grayscale contrast-125 mix-blend-screen"
+                />
+              </div>
             </div>
           )}
 
@@ -205,7 +251,7 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
 }
 
 export function CompareModal({ isOpen, onClose, onConfigure }) {
-  const [ids, setIds] = useState(['makinus-630', 'furius-x1', 'furius-gt']);
+  const [ids, setIds] = useState(['makinus-630', 'falcus-z570', 'brabus-600']);
 
   if (!isOpen) return null;
 

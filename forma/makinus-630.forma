@@ -1,0 +1,274 @@
+# ============================================================================
+# FURIUS MAKINUS 630 (6.30m Lancha Multi-Missão Oficial) — GENERATED FORMA-PIPE CAD SPECIFICATION (makinus-630.forma)
+# Watertight Polyhedral B-Rep Assembly (Tampas, Furos dos Bancos, Stepped-V)
+# ============================================================================
+
+def ring6(cx, cy, cz, r) = [(cx + r * cos(2 * pi * i / 6), cy + r * sin(2 * pi * i / 6), cz) for i in range(6)]
+def make_lid(w, l, cx, cy, cz, lx, ly) = box(w, l, 0.026, at=(cx, cy, cz)) | bevel(vertical, 0.018) | bevel(top_rim, 0.005) | cut(cyl(0.036, 0.04, segs=24, at=(lx, ly, cz + 0.010)))
+
+# 1. MULTI-STATION LOFTED STEPPED-V NAVAL ALUMINUM HULL (FLUSH DECK TOP Z=0.330)
+_hull_outer = loft([
+  (-2.900, [(-1.030, 0.330), (-0.997, 0.08), (-0.874, -0.187), (-0.426, -0.295), (0.0, -0.360), (0.426, -0.295), (0.874, -0.187), (0.997, 0.08), (1.030, 0.330)]),
+  (-1.366, [(-1.086, 0.330), (-1.042, 0.08), (-0.918, -0.194), (-0.448, -0.302), (0.0, -0.367), (0.448, -0.302), (0.918, -0.194), (1.042, 0.08), (1.086, 0.330)]),
+  (-0.068, [(-1.120, 0.330), (-1.064, 0.09), (-0.930, -0.166), (-0.448, -0.270), (0.0, -0.331), (0.448, -0.270), (0.930, -0.166), (1.064, 0.09), (1.120, 0.330)]),
+  (1.112, [(-1.053, 0.330), (-0.986, 0.10), (-0.829, -0.137), (-0.392, -0.234), (0.0, -0.295), (0.392, -0.234), (0.829, -0.137), (0.986, 0.10), (1.053, 0.330)]),
+  (2.056, [(-0.762, 0.330), (-0.672, 0.14), (-0.504, -0.065), (-0.224, -0.137), (0.0, -0.180), (0.224, -0.137), (0.504, -0.065), (0.672, 0.14), (0.762, 0.330)]),
+  (2.705, [(-0.336, 0.350), (-0.269, 0.20), (-0.157, 0.05), (-0.067, -0.02), (0.0, -0.05), (0.067, -0.02), (0.157, 0.05), (0.269, 0.20), (0.336, 0.350)]),
+  (3.000, [(-0.06, 0.370), (-0.05, 0.28), (-0.03, 0.22), (-0.015, 0.19), (0.0, 0.18), (0.015, 0.19), (0.03, 0.22), (0.05, 0.28), (0.06, 0.370)])
+]) | rot(90, 0, 0)
+
+_cockpit_cut = box(1.747, 1.770, 0.52, at=(0, 0.599, 0.290))
+_splashwell_cut = box(1.064, 0.420, 0.28, at=(0, 2.635, 0.310)) | bevel(vertical, 0.06)
+_pedal_tray = box(0.28, 0.38, 0.12, at=(0, -1.466, 0.340)) | bevel(vertical, 0.025)
+_pedestal_bore = cyl(0.030, 0.32, segs=24)
+
+_well_0 = box(0.444, 0.378, 0.22, at=(0.000, -2.056, 0.240))
+_well_1 = box(0.332, 1.316, 0.22, at=(-0.605, -0.994, 0.240))
+_well_2 = box(0.332, 1.316, 0.22, at=(0.605, -0.994, 0.240))
+_well_3 = box(0.600, 0.903, 0.22, at=(0.000, -0.817, 0.240))
+_well_4 = box(0.556, 0.478, 0.22, at=(-0.314, 1.926, 0.240))
+_well_5 = box(0.556, 0.478, 0.22, at=(0.314, 1.926, 0.240))
+_well_6 = box(0.735, 0.338, 0.22, at=(0.000, 2.340, 0.240))
+
+hull_body = _hull_outer
+  | cut(_cockpit_cut)
+  | cut(_splashwell_cut)
+  | cut(_pedal_tray)
+  | cut(_well_0)
+  | cut(_well_1)
+  | cut(_well_2)
+  | cut(_well_3)
+  | cut(_well_4)
+  | cut(_well_5)
+  | cut(_well_6)
+  | cut(_pedestal_bore, at=[(0.000, -1.230, 0.292), (0.000, 1.779, 0.292), (0.000, 0.659, 0.012)])
+
+  | smooth(angle=38)
+  | group("hull")
+  | mat("hull_paint", color=(0.78, 0.03, 0.0), metallic=0.58, roughness=0.16)
+
+# Perimeter Extruded Rub-Rail & Racing Side Graphic
+_rub_l = tube([
+  (-1.030, 2.900, 0.330),
+  (-1.098, 1.366, 0.330),
+  (-1.131, 0.068, 0.330),
+  (-1.064, -1.112, 0.330),
+  (-0.773, -2.056, 0.330),
+  (-0.347, -2.705, 0.350),
+  (0.0, -3.000, 0.370)
+], r=0.024)
+_rub_r = _rub_l | mirror(x)
+
+hull_rubrail = _rub_l
+  | add(_rub_r)
+  | add(box(2.061, 0.045, 0.045, at=(0, 2.900, 0.330)))
+  | group("hull")
+  | mat("matte_rubrail", color=(0.06, 0.06, 0.08), metallic=0.25, roughness=0.65)
+
+_slash_l = box(0.022, 3.658, 0.050, at=(-1.075, 0.658, 0.190)) | rot(0, 0, -2.0)
+_slash_r = _slash_l | mirror(x)
+hull_accent = _slash_l
+  | add(_slash_r)
+  | group("hull")
+  | mat("hull_accent", color=(0.96, 0.96, 0.98), metallic=0.45, roughness=0.20)
+
+
+
+# Recessed Cockpit Floor, Compartment Floors & Aerated Livewell Divider/Spray Bar
+deck_interior = box(1.727, 1.750, 0.04, at=(0, 0.599, 0.03))
+  | cut(_pedestal_bore, at=(0, 0.659, 0.03))
+  | add(box(1.176, 0.44, 0.03, at=(0, 1.926, 0.150)))
+  | add(cyl(0.012, 1.064, axis=x, at=(0, 1.766, 0.270)))
+  | group("deck")
+  | mat("deck_metal", color=(0.10, 0.10, 0.13), metallic=0.65, roughness=0.42)
+
+# 2. BEVELED DECK HATCHES (TAMPAS) + STAINLESS PERKO SLAM-LATCHES & PIANO HINGES
+_lid_0 = make_lid(0.426, 0.360, 0.000, -2.056, 0.322, 0.000, -1.946)
+_lid_1 = make_lid(0.314, 1.298, -0.605, -0.994, 0.322, -0.545, -0.994)
+_lid_2 = make_lid(0.314, 1.298, 0.605, -0.994, 0.322, 0.545, -0.994)
+_lid_3 = make_lid(0.582, 0.885, 0.000, -0.817, 0.322, 0.000, -0.522) | cut(cyl(0.098, 0.12, segs=28, at=(0, -1.230, 0.330)))
+_lid_4 = make_lid(0.538, 0.460, -0.314, 1.926, 0.322, -0.314, 1.776)
+_lid_5 = make_lid(0.538, 0.460, 0.314, 1.926, 0.322, 0.314, 1.776)
+_lid_6 = make_lid(0.717, 0.320, 0.000, 2.340, 0.322, 0.000, 2.250)
+
+deck_hatches = _lid_0
+  | add(_lid_1)
+  | add(_lid_2)
+  | add(_lid_3)
+  | add(_lid_4)
+  | add(_lid_5)
+  | add(_lid_6)
+  | group("hatches")
+  | mat("hatch_aluminum", color=(0.14, 0.14, 0.17), metallic=0.72, roughness=0.34)
+
+_latch_proto = pipe(0.034, 0.025, 0.012, segs=24)
+  | add(box(0.044, 0.011, 0.010, at=(0, 0, 0.002)))
+  | mat("chrome_steel", color=(0.92, 0.93, 0.95), metallic=0.96, roughness=0.08)
+
+_hinge_proto = cyl(0.007, 0.18, segs=12, axis=x)
+  | mat("chrome_steel", color=(0.86, 0.87, 0.90), metallic=0.95, roughness=0.12)
+
+hatch_latches = inst(_latch_proto, at=[
+  (0.000, -1.946, 0.334),
+  (-0.545, -0.994, 0.334),
+  (0.545, -0.994, 0.334),
+  (0.000, -0.522, 0.334),
+  (-0.314, 1.776, 0.334),
+  (0.314, 1.776, 0.334),
+  (0.000, 2.250, 0.334)
+], group="hatches")
+
+hatch_hinges = inst(_hinge_proto, at=[
+  (0.000, -2.229, 0.335),
+  (-0.605, -1.617, 0.335),
+  (0.605, -1.617, 0.335),
+  (0.000, -1.242, 0.335),
+  (-0.314, 1.706, 0.335),
+  (0.314, 1.706, 0.335),
+  (0.000, 2.186, 0.335)
+], group="hatches")
+
+# 3. MACHINED 6-BOLT STAINLESS PEDESTAL SEAT SOCKETS (FUROS DOS BANCOS 3/4")
+_socket_plate = cyl(0.098, 0.015, segs=32)
+  | bevel(top_rim, 0.004)
+  | cut(cyl(0.031, 0.08, segs=24))
+  | cut(cyl(0.0085, 0.06, segs=12), at=ring6(0, 0, 0, 0.072))
+  | mat("chrome_steel", color=(0.92, 0.93, 0.96), metallic=0.96, roughness=0.09)
+
+_socket_sleeve = pipe(0.031, 0.023, 0.10, segs=24, at=(0, 0, -0.046))
+  | mat("anodized_black", color=(0.03, 0.03, 0.04), metallic=0.45, roughness=0.45)
+
+seat_pedestal_flanges = inst(_socket_plate, at=[(0.000, -1.230, 0.332), (0.000, 1.779, 0.332), (0.000, 0.659, 0.052)], group="seat_bases")
+seat_pedestal_sleeves = inst(_socket_sleeve, at=[(0.000, -1.230, 0.332), (0.000, 1.779, 0.332), (0.000, 0.659, 0.052)], group="seat_bases")
+
+# 4. CONSOLES, WINDSHIELDS, WHEEL, CLEATS & RACE CUTOUT BUCKET SEATS
+_console_pod = loft([
+  (0.05, [(-0.31, -0.26), (0.31, -0.26), (0.33, 0.26), (-0.33, 0.26)]),
+  (0.470, [(-0.30, -0.24), (0.30, -0.24), (0.29, 0.20), (-0.29, 0.20)]),
+  (0.570, [(-0.24, -0.20), (0.24, -0.20), (0.20, 0.06), (-0.20, 0.06)])
+]) | bevel(vertical, 0.02)
+
+consoles = (_console_pod | move(0.482, 0.014, 0))
+  | add(_console_pod | move(-0.482, 0.014, 0))
+  | add(box(0.291, 0.40, 0.18, at=(0, -0.026, 0.13)) | bevel(top_rim, 0.015))
+  | group("cockpit")
+  | mat("carbon_console", color=(0.07, 0.07, 0.09), metallic=0.55, roughness=0.26)
+
+_shield = loft([
+  (0.540, [(-0.28, -0.18), (0.28, -0.18), (0.27, -0.14), (-0.27, -0.14)]),
+  (0.760, [(-0.23,  0.05), (0.23,  0.05), (0.22,  0.09), (-0.22,  0.09)])
+])
+
+windshields = (_shield | move(0.482, 0.014, 0))
+  | add(_shield | move(-0.482, 0.014, 0))
+  | group("cockpit")
+  | mat("smoked_glass", color=(0.06, 0.06, 0.08, 0.68), metallic=0.22, roughness=0.05, alpha=0.68)
+
+_wheel = (torus(0.122, 0.015) | rot(68, 0, 0) | move(0.482, 0.284, 0.460))
+  | add(cyl(0.030, 0.08, segs=20, axis=y) | rot(-22, 0, 0) | move(0.482, 0.244, 0.450))
+  | add(box(0.21, 0.014, 0.016) | rot(-22, 0, 0) | move(0.482, 0.284, 0.460))
+  | add(box(0.016, 0.014, 0.11) | rot(-22, 0, 0) | move(0.482, 0.264, 0.410))
+
+_cleat = box(0.032, 0.17, 0.018, at=(0, 0, 0.022))
+  | bevel(all, 0.004)
+  | add(cyl(0.012, 0.03, segs=12, at=(0, -0.042, 0.008)))
+  | add(cyl(0.012, 0.03, segs=12, at=(0,  0.042, 0.008)))
+
+cockpit_hardware = _wheel
+  | add(box(0.04, 0.16, 0.08, at=(0.862, 0.354, 0.340)))
+  | add(cyl(0.012, 0.16) | rot(-24, 0, 0) | move(0.862, 0.324, 0.420))
+  | add(_cleat | move(-0.986, 2.428, 0.330))
+  | add(_cleat | move(0.986, 2.428, 0.330))
+  | add(_cleat | move(-0.829, -1.584, 0.330))
+  | add(_cleat | move(0.829, -1.584, 0.330))
+  | group("cockpit")
+  | mat("chrome_steel", color=(0.94, 0.95, 0.97), metallic=0.96, roughness=0.08)
+
+
+
+# Anatomical Race Bucket Seats with Dual Pass-Through Cutout Holes (Furos nos Bancos)
+_seat_shell = box(0.46, 0.44, 0.10, at=(0, 0, 0.18)) | bevel(all, 0.022)
+  | add(box(0.085, 0.42, 0.18, at=(-0.20, 0.01, 0.24)) | bevel(all, 0.018))
+  | add(box(0.085, 0.42, 0.18, at=( 0.20, 0.01, 0.24)) | bevel(all, 0.018))
+  | add(
+      loft([
+        (0.20, [(-0.22, 0.13), (0.22, 0.13), (0.23, 0.24), (-0.23, 0.24)]),
+        (0.54, [(-0.20, 0.18), (0.20, 0.18), (0.21, 0.28), (-0.21, 0.28)]),
+        (0.73, [(-0.14, 0.21), (0.14, 0.21), (0.15, 0.30), (-0.15, 0.30)])
+      ])
+      | cut(box(0.072, 0.28, 0.085, at=(-0.062, 0.24, 0.59)) | bevel(vertical, 0.012))
+      | cut(box(0.072, 0.28, 0.085, at=( 0.062, 0.24, 0.59)) | bevel(vertical, 0.012))
+      | cut(cyl(0.040, 0.28, axis=y, at=(0, 0.24, 0.43)))
+    )
+  | add(cyl(0.044, 0.14, segs=20, at=(0, 0.04, 0.09)))
+
+bucket_seats = (_seat_shell | move(0.482, 0.574, 0))
+  | add(_seat_shell | move(-0.482, 0.574, 0))
+  | add(box(0.291, 0.38, 0.08, at=(0, 0.614, 0.16)) | bevel(all, 0.02))
+  | group("cockpit")
+  | mat("seat_upholstery", color=(0.08, 0.08, 0.10), metallic=0.18, roughness=0.58)
+
+seat_red_trim = box(0.22, 0.08, 0.04, at=(0.482, 0.824, 0.69))
+  | add(box(0.22, 0.08, 0.04, at=(-0.482, 0.824, 0.69)))
+  | group("cockpit")
+  | mat("hull_accent", color=(0.88, 0.02, 0.0), metallic=0.45, roughness=0.28)
+
+sonar_primary = box(0.25, 0.02, 0.14) | rot(-18, 0, 0) | move(0.482, 0.224, 0.530)
+  | group("sonar_main")
+  | mat("sonar_screen", color=(0.95, 0.95, 0.98), emissive=(0.88, 0.05, 0.02))
+
+# 5. CONFIGURATOR OPTIONS (CNC Grooved EVA Pads, Dual Sonar, Bow GPS Trolling Motor, Audio, LEDs)
+eva_pads = (box(0.515, 0.767, 0.008, at=(0, -0.817, 0.336)) | cut(cyl(0.108, 0.08, segs=28, at=(0, -1.230, 0.336))))
+  | add(box(0.246, 1.180, 0.008, at=(-0.605, -0.994, 0.336)))
+  | add(box(0.246, 1.180, 0.008, at=(0.605, -0.994, 0.336)))
+  | add(box(0.470, 0.40, 0.008, at=(-0.314, 1.926, 0.336)))
+  | add(box(0.470, 0.40, 0.008, at=(0.314, 1.926, 0.336)))
+  | add(box(1.587, 1.610, 0.008, at=(0, 0.599, 0.053)) | cut(cyl(0.108, 0.08, segs=28, at=(0, 0.659, 0.053))))
+  | group("eva")
+  | mat("eva_foam", color=(0.09, 0.09, 0.11), metallic=0.08, roughness=0.78)
+
+sonar_extra = (box(0.23, 0.032, 0.14) | rot(-18, 0, -10) | move(0.642, 0.194, 0.590))
+  | add(box(0.23, 0.032, 0.14) | rot(-18, 0, 0) | move(-0.482, 0.214, 0.550))
+  | group("sonar_extra")
+  | mat("sonar_screen", color=(0.90, 0.12, 0.08), emissive=(0.88, 0.04, 0.02))
+
+trolling_motor = (
+    box(0.15, 1.12, 0.065, at=(0, 0, 0))
+    | add(cyl(0.019, 1.22, axis=y, at=(0.02, -0.04, 0.055)))
+    | add(box(0.19, 0.28, 0.09, at=(0.02, -0.58, 0.07)) | bevel(all, 0.018))
+    | add(cyl(0.048, 0.26, axis=y, at=(0.02, 0.46, 0.065)))
+    | rot(0, 0, -20)
+    | move(-0.381, -1.997, 0.375)
+  )
+  | add(box(0.20, 0.28, 0.035, at=(0, -1.466, 0.300)))
+  | group("trolling")
+  | mat("anodized_black", color=(0.06, 0.06, 0.08), metallic=0.65, roughness=0.28)
+
+audio_speakers = pipe(0.088, 0.064, 0.022, segs=24, axis=x, at=(-0.856, 0.599, 0.18))
+  | add(pipe(0.088, 0.064, 0.022, segs=24, axis=x, at=(0.856, 0.599, 0.18)))
+  | add(pipe(0.088, 0.064, 0.022, segs=24, axis=y, at=(-0.515, 1.474, 0.18)))
+  | add(pipe(0.088, 0.064, 0.022, segs=24, axis=y, at=(0.515, 1.474, 0.18)))
+  | group("audio")
+  | mat("hull_accent", color=(0.88, 0.02, 0.0), emissive=(0.88, 0.02, 0.0))
+
+led_bars = box(0.30, 0.03, 0.036, at=(-0.538, 2.910, -0.13))
+  | add(box(0.30, 0.03, 0.036, at=(0.538, 2.910, -0.13)))
+  | group("leds")
+  | mat("led_glow", color=(1.0, 0.12, 0.08), emissive=(0.95, 0.05, 0.02))
+
+# 6. TAPERED INTERNAL TIG-WELDED ALUMINUM SKELETON (CONTAINED STRICTLY INSIDE HULL!)
+tig_skeleton = box(0.028, 3.658, 0.12, at=(-0.358, 0.894, -0.162))
+  | add(box(0.028, 4.248, 0.13, at=(-0.157, 0.540, -0.198)))
+  | add(box(0.028, 4.248, 0.13, at=(0.157, 0.540, -0.198)))
+  | add(box(0.028, 3.658, 0.12, at=(0.358, 0.894, -0.162)))
+  | add(box(1.322, 0.026, 0.11, at=(0, 2.192, -0.158)))
+  | add(box(1.389, 0.026, 0.11, at=(0, 1.248, -0.158)))
+  | add(box(1.389, 0.026, 0.11, at=(0, 0.304, -0.151)))
+  | add(box(1.187, 0.026, 0.10, at=(0, -0.522, -0.130)))
+  | add(box(0.806, 0.026, 0.09, at=(0, -1.348, -0.101)))
+  | group("tig_skeleton")
+  | mat("tig_aluminum", color=(0.88, 0.89, 0.92), metallic=0.92, roughness=0.18)
+
+tig_tank = box(0.717, 1.180, 0.15, at=(0, 1.366, -0.086))
+  | group("tig_skeleton")
+  | mat("tank_crimson", color=(0.88, 0.02, 0.0), emissive=(0.55, 0.01, 0.0))

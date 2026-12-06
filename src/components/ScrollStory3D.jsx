@@ -93,6 +93,7 @@ export default function ScrollStory3D({ onJumpToStudio }) {
                 cameraPreset={current.cameraPreset}
                 envMode={current.envMode}
                 throttle={current.throttle}
+                forceHatchesOpen={Boolean(current.openHatches)}
                 showHotspots={false}
               />
               <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-2 rounded-lg glass-panel text-[10px] font-mono-tech uppercase">
@@ -213,6 +214,7 @@ export default function ScrollStory3D({ onJumpToStudio }) {
                 cameraPreset={current.cameraPreset}
                 envMode={current.envMode}
                 throttle={current.throttle}
+                forceHatchesOpen={Boolean(current.openHatches)}
                 showHotspots={false}
               />
 

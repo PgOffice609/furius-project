@@ -1,26 +1,22 @@
-# FURIUS BARCOS — Flagship 3D WebGL & E-Commerce
+# FURIUS BARCOS — Flagship Forma 3D CAD + WebGL & E-Commerce
 
-Plataforma digital imersiva e e-commerce direto de fábrica da **Furius Barcos**, integrando engenharia naval em **3D WebGL em tempo real**, **Raio-X estrutural de solda TIG**, simulador hidrodinâmico de aceleração e loja oficial com embarcações (**Makinus 630**, **S5 Stealth**, **X1 Carbon**, **V8 Apex**, **GT-R 750**) e motores **Mercury Marine (Pro XS & Racing)**.
+Plataforma digital imersiva e e-commerce direto de fábrica da **Barcos Fúrius (Goiânia - GO)**, integrando modelagem sólida B-Rep real gerada com **[Forma (`forma-3d`)](https://github.com/wrong-nebula/forma)**, **Raio-X estrutural de solda TIG**, abertura interativa de tampas em 3D, simulador hidrodinâmico de aceleração e loja oficial com a frota autêntica (**Falcus Z-570**, **Brabus 600**, **Makinus 630**, **V8 Apex 710** e **GT-R 750**) e motores **Mercury Marine (Pro XS & Racing)**.
 
 ## Destaques Técnicos
 
-- **Showroom 3D em Tempo Real (`Three.js` + `GLSL Shaders`):** Casco paramétrico *Stepped-V* em liga naval 5052-H34, oceano com ondas e esteira dinâmica em V, partículas de spray, hélice tri-pá animada e iluminação PBR procedural.
-- **Modo Raio-X Solda TIG:** Transparência holográfica revelando longarinas contínuas, cavernamento transversal e tanque estrutural de alumínio com quebra-ondas.
-- **Storytelling Coreografado por Scroll:** 4 capítulos técnicos que pilotam automaticamente a câmera 3D pela embarcação.
-- **Furius 3D Studio (Configurador 360°):** Personalização em tempo real de casco, pintura eletrostática PBR, motorização Mercury, piso EVA CNC, sonar duplo 12", motor elétrico GPS, luzes subaquáticas e carreta rodoviária, além de manete *Sea-Trial* (`0–100%`) e simulador de financiamento náutico.
-- **E-Commerce & Checkout Direto:** Sacola técnica, avaliação de seminovo na troca, cálculo de PIX de fábrica (-5%), financiamento, frete segurado por região e geração de protocolo oficial integrado ao WhatsApp e PDF.
-- **100% Responsivo:** Experiência fluida para Desktop, Tablet e Mobile com barra de ação rápida e controle *Giro 360° Touch*.
+- **Engenharia CAD B-Rep Real com Forma (`forma/` + `forma-3d`):**
+  - 7 modelos 3D 100% estanques (`WT=ok NM=0 B=0`) exportados em `.glb` (`public/models/`) e plantas ortográficas técnicas `.svg` (`public/blueprints/`).
+  - **Tampas Individuais Interativas (`group("hatches")`):** 07 tampas chanfradas com canaletas anti-vibração, puxadores embutidos *slam-latch* Perko e dobradiças em inox, com botão ao vivo **`Abrir Tampas 3D`** para inspecionar os paióis e viveiros aerados.
+  - **Furos e Bases Usinadas dos Bancos (`group("seat_bases")`):** Flanges inox de 6 parafusos com furo central de `3/4"` perfurando o convés na proa, cockpit e popa, além de bancos concha esportivos com furos passantes de ventilação/cinto.
+  - **Conjunto Mercury Racing Refinado (`mercury-engine.glb` + `mercury-prop.glb`):** Jack Plate billet vazado, pistões duplos de trim hidráulico, mangueira corrugada de rigging, capô V8/V10 com aletas laterais, alívios de escape, rabeta torpedo *Sport Master* com captação baixa de água e hélice de 4 pás em inox girando a 60 FPS.
+- **Modo Raio-X Solda TIG:** Transparência técnica revelando longarinas contínuas, cavernamento transversal e tanque central de alumínio com quebra-ondas.
+- **Paleta Radical Monocromática & Crimson:** Preto Obsidiana (`#030304`), Tons de Cinza/Prata, Branco Puro (`#FFFFFF`) e Vermelho Furius (`#E10600`), acompanhada de tipografia cinética (`SplitKineticHeading`, `ScrambleText`, `VelocityScrollRibbon`, `TacticalCursor`).
 
-## Como Executar Localmente
+## Comandos Principais
 
 ```bash
 npm install
-npm run dev
-```
-
-Build de produção otimizado:
-
-```bash
-npm run build
-npm run preview
+npm run build:3d   # Recompila todos os modelos .forma -> .glb e .svg
+npm run dev        # Inicia o servidor local Vite
+npm run build      # Gera o bundle otimizado de produção
 ```

@@ -591,7 +591,7 @@ export default function App() {
                 >
                   <span className="w-2 h-2 rounded-full bg-[#E10600] animate-ping" />
                   <span className="text-[10px] sm:text-[11px] font-mono-tech font-bold tracking-[0.22em] uppercase text-white">
-                    <ScrambleText text="WEBGL 3D REAL-TIME • STEALTH EDITION" />
+                    <ScrambleText text="FORMA 3D CAD B-REP • FURIUS GOIÂNIA OFICIAL" />
                   </span>
                 </motion.div>
 
@@ -609,17 +609,20 @@ export default function App() {
                   transition={{ duration: 0.6, delay: 0.35 }}
                   className="text-sm sm:text-base text-zinc-300 font-light leading-relaxed max-w-xl"
                 >
-                  Da consagrada <strong className="text-white font-semibold">Makinus 630</strong> ao radical{' '}
-                  <strong className="text-white font-semibold">GT-R 750</strong>. Inspecione cada solda TIG em Raio-X 3D, personalize pintura e motores{' '}
-                  <strong className="text-[#E10600] font-semibold">Mercury Racing</strong> ao vivo e reserve direto da fábrica.
+                  Da ágil <strong className="text-white font-semibold">Falcus Z-570</strong> e do consagrado{' '}
+                  <strong className="text-white font-semibold">Brabus 600</strong> à lendária{' '}
+                  <strong className="text-white font-semibold">Makinus 630</strong> e ao{' '}
+                  <strong className="text-white font-semibold">GT-R 750</strong>. Abra as tampas 3D projetadas no{' '}
+                  <strong className="text-[#E10600] font-semibold">Forma CAD</strong>, inspecione os furos usinados dos bancos e pilote motores{' '}
+                  <strong className="text-[#E10600] font-semibold">Mercury Racing</strong> em tempo real.
                 </motion.p>
 
                 <div className="space-y-2">
                   <span className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500 block">
-                    Alternar Embarcação no Palco 3D Ao Vivo:
+                    Alternar Embarcação Forma 3D no Palco Ao Vivo:
                   </span>
                   <div className="flex flex-wrap gap-2">
-                    {['makinus-630', 'furius-x1', 'furius-gt'].map((id) => {
+                    {['makinus-630', 'falcus-z570', 'brabus-600', 'furius-gt'].map((id) => {
                       const b = BOAT_MODELS.find((m) => m.id === id);
                       if (!b) return null;
                       const active = heroModelId === id;
@@ -1091,6 +1094,7 @@ export default function App() {
                   </p>
                   <div className="pt-2 space-y-1.5 text-xs font-mono-tech text-zinc-400">
                     <p className="text-white font-bold">WWW.FURIUS.COM.BR</p>
+                    <p>AV. PERIMETRAL NORTE, Nº 6410 – GRANJA CRUZEIRO DO SUL, GOIÂNIA - GO</p>
                     <p>COMERCIAL@FURIUS.COM.BR</p>
                     <p className="text-zinc-200">
                       <span className="text-[#E10600] mr-1.5">●</span>EXPEDIÇÃO SEGURADA PARA TODOS OS ESTADOS

@@ -1,11 +1,35 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Maximize2, Minimize2 } from 'lucide-react';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { FolderOpen, Maximize2, Minimize2 } from 'lucide-react';
 import { HOTSPOTS_3D } from '../data/furiusData';
 import { soundFX } from '../utils/soundEngine';
 
 // ============================================================================
-// GERADOR DE ENVIRONMENT MAP PROCEDURAL (PRETO OBSIDIANA, PRATA & VERMELHO)
+// CACHE GLOBAL DE MODELOS FORMA 3D (.GLB) PARA TROCA INSTANTÂNEA A 60 FPS
+// ============================================================================
+const gltfLoader = new GLTFLoader();
+const glbPromiseCache = new Map();
+
+function loadFormaGlb(url) {
+  if (!glbPromiseCache.has(url)) {
+    glbPromiseCache.set(
+      url,
+      new Promise((resolve, reject) => {
+        gltfLoader.load(
+          url,
+          (gltf) => resolve(gltf.scene),
+          undefined,
+          (err) => reject(err)
+        );
+      })
+    );
+  }
+  return glbPromiseCache.get(url);
+}
+
+// ============================================================================
+// ENVIRONMENT MAP PROCEDURAL PBR (PRETO OBSIDIANA, PRATA & VERMELHO FURIUS)
 // ============================================================================
 function createProceduralEnvMap(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -30,7 +54,7 @@ function createProceduralEnvMap(renderer) {
       void main() {
         float h = normalize(vWorldPos).y;
         vec3 deep = vec3(0.012, 0.012, 0.015);
-        vec3 horizon = vec3(0.14, 0.14, 0.16);
+        vec3 horizon = vec3(0.15, 0.15, 0.17);
         vec3 zenith = vec3(0.015, 0.015, 0.02);
         vec3 col = h > 0.0 ? mix(horizon, zenith, pow(h, 0.55)) : mix(horizon * 0.45, deep, pow(-h, 0.5));
         gl_FragColor = vec4(col, 1.0);
@@ -39,7 +63,7 @@ function createProceduralEnvMap(renderer) {
   });
   envScene.add(new THREE.Mesh(skyGeo, skyMat));
 
-  const stripGeo = new THREE.PlaneGeometry(28, 2.4);
+  const stripGeo = new THREE.PlaneGeometry(28, 2.5);
   const stripWhite = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   const stripSilver = new THREE.MeshBasicMaterial({ color: 0xd4d4dc, side: THREE.DoubleSide });
   const stripCrimson = new THREE.MeshBasicMaterial({ color: 0xe10600, side: THREE.DoubleSide });
@@ -72,7 +96,7 @@ function createProceduralEnvMap(renderer) {
 }
 
 // ============================================================================
-// TEXTURAS PROCEDURAIS EM CANVAS (PISO EVA CNC PRETO/VERMELHO & SONAR TÁTICO)
+// TEXTURAS PROCEDURAIS PARA OS MATERIAIS DO FORMA GLB (EVA CNC & SONAR UHD)
 // ============================================================================
 function createEvaDeckTexture() {
   const canvas = document.createElement('canvas');
@@ -80,12 +104,12 @@ function createEvaDeckTexture() {
   canvas.height = 512;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#121216';
+  ctx.fillStyle = '#131317';
   ctx.fillRect(0, 0, 512, 512);
 
   ctx.strokeStyle = '#050507';
-  ctx.lineWidth = 4;
-  for (let x = 16; x < 512; x += 24) {
+  ctx.lineWidth = 5;
+  for (let x = 16; x < 512; x += 22) {
     ctx.beginPath();
     ctx.moveTo(x, 12);
     ctx.lineTo(x, 500);
@@ -93,16 +117,13 @@ function createEvaDeckTexture() {
   }
 
   ctx.strokeStyle = '#E10600';
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 7;
   ctx.strokeRect(14, 14, 484, 484);
-
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(26, 26, 460, 460);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
   tex.anisotropy = 4;
   return tex;
 }
@@ -116,7 +137,7 @@ function createSonarScreenTexture() {
   ctx.fillStyle = '#060608';
   ctx.fillRect(0, 0, 256, 128);
 
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
   ctx.lineWidth = 1;
   for (let i = 0; i < 256; i += 24) {
     ctx.beginPath();
@@ -124,17 +145,11 @@ function createSonarScreenTexture() {
     ctx.lineTo(i, 128);
     ctx.stroke();
   }
-  for (let j = 0; j < 128; j += 24) {
-    ctx.beginPath();
-    ctx.moveTo(0, j);
-    ctx.lineTo(256, j);
-    ctx.stroke();
-  }
 
   ctx.beginPath();
   ctx.moveTo(0, 96);
   for (let x = 0; x <= 256; x += 8) {
-    const y = 82 + Math.sin(x * 0.06) * 16 + Math.cos(x * 0.15) * 6;
+    const y = 80 + Math.sin(x * 0.06) * 16 + Math.cos(x * 0.15) * 6;
     ctx.lineTo(x, y);
   }
   ctx.strokeStyle = '#E10600';
@@ -142,113 +157,84 @@ function createSonarScreenTexture() {
   ctx.stroke();
 
   ctx.fillStyle = '#E10600';
-  ctx.fillRect(12, 12, 72, 18);
+  ctx.fillRect(10, 10, 74, 19);
   ctx.fillStyle = '#FFFFFF';
   ctx.font = 'bold 11px monospace';
-  ctx.fillText('88.0 KN', 18, 25);
+  ctx.fillText('FORMA CAD', 15, 23);
   ctx.fillStyle = '#D4D4DC';
-  ctx.fillText('SONAR PRO', 162, 24);
+  ctx.fillText('SONAR UHD', 162, 23);
 
   return new THREE.CanvasTexture(canvas);
 }
 
-// ============================================================================
-// GEOMETRIA CAD LOFTED DO CASCO STEPPED-V (ALUMÍNIO NAVAL 5052-H34)
-// ============================================================================
-function createSteppedHullGeometry() {
-  const stations = 48;
-  const halfLength = 2.75;
-  const positions = [];
-  const uvs = [];
-  const indices = [];
-  const ptsPerRing = 13;
-
-  for (let i = 0; i <= stations; i++) {
-    const t = i / stations;
-    const z = -halfLength + t * (halfLength * 2);
-
-    let halfBeam;
-    if (t < 0.62) {
-      halfBeam = 0.96 + Math.sin((t / 0.62) * Math.PI * 0.5) * 0.1;
-    } else {
-      const u = (t - 0.62) / 0.38;
-      halfBeam = 1.06 * Math.pow(Math.max(0.015, 1 - Math.pow(u, 1.55)), 0.82);
-    }
-
-    let stepLift = 0;
-    if (t > 0.28) stepLift += 0.032;
-    if (t > 0.54) stepLift += 0.032;
-
-    const bowRise = t > 0.68 ? Math.pow((t - 0.68) / 0.32, 1.85) * 0.52 : 0;
-    const keelY = -0.36 + stepLift + bowRise;
-    const gunwaleY = 0.28 + Math.pow(t, 1.7) * 0.16;
-    const chineY = keelY + 0.15 + (1 - t) * 0.04;
-    const chineW = halfBeam * 0.84;
-    const strakeW = halfBeam * 0.44;
-    const strakeY = (keelY + chineY) * 0.5 - 0.015;
-    const coamingW = Math.max(0.01, halfBeam * 0.86);
-
-    const ring = [
-      [-coamingW, gunwaleY - 0.02, z],
-      [-halfBeam, gunwaleY, z],
-      [-halfBeam * 0.96, chineY + 0.16, z],
-      [-chineW, chineY, z],
-      [-strakeW, strakeY, z],
-      [-0.04 * (1 - t * 0.8), keelY + 0.01, z],
-      [0, keelY, z],
-      [0.04 * (1 - t * 0.8), keelY + 0.01, z],
-      [strakeW, strakeY, z],
-      [chineW, chineY, z],
-      [halfBeam * 0.96, chineY + 0.16, z],
-      [halfBeam, gunwaleY, z],
-      [coamingW, gunwaleY - 0.02, z],
-    ];
-
-    for (let j = 0; j < ptsPerRing; j++) {
-      positions.push(ring[j][0], ring[j][1], ring[j][2]);
-      uvs.push(j / (ptsPerRing - 1), t);
-    }
-  }
-
-  for (let i = 0; i < stations; i++) {
-    for (let j = 0; j < ptsPerRing - 1; j++) {
-      const a = i * ptsPerRing + j;
-      const b = (i + 1) * ptsPerRing + j;
-      const c = (i + 1) * ptsPerRing + (j + 1);
-      const d = i * ptsPerRing + (j + 1);
-      indices.push(a, b, d);
-      indices.push(b, c, d);
-    }
-  }
-
-  const transomCenterIdx = positions.length / 3;
-  positions.push(0, 0.05, -halfLength);
-  uvs.push(0.5, 0);
-  for (let j = 0; j < ptsPerRing - 1; j++) {
-    indices.push(transomCenterIdx, j + 1, j);
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  return geo;
-}
-
 const CAMERA_PRESETS = {
-  hero:    { pos: [5.05, 2.1,  4.55], target: [0, 0.16, 0.05] },
-  quarter: { pos: [4.85, 2.15, 4.25], target: [0, 0.18, 0] },
-  profile: { pos: [5.85, 1.05, 0.1],  target: [0, 0.12, 0] },
-  bow:     { pos: [2.65, 1.45, 4.65], target: [0, 0.3, 1.35] },
-  cockpit: { pos: [1.65, 1.7,  1.25], target: [0, 0.48, -0.35] },
-  motor:   { pos: [2.55, 1.3,  -4.65],target: [0, 0.45, -2.75] },
-  top:     { pos: [0.05, 6.6,  0.6],  target: [0, 0, 0] },
-  xray:    { pos: [4.65, 2.55, 3.35], target: [0, 0.05, 0] },
+  hero:    { pos: [4.95, 2.15, 4.45], target: [0, 0.18, 0.0] },
+  quarter: { pos: [4.75, 2.20, 4.15], target: [0, 0.18, 0.0] },
+  deck:    { pos: [2.25, 2.95, 2.10], target: [0, 0.30, 0.65] },
+  profile: { pos: [5.85, 1.10, 0.0],  target: [0, 0.14, 0.0] },
+  bow:     { pos: [2.45, 1.55, 4.45], target: [0, 0.32, 1.55] },
+  cockpit: { pos: [1.55, 1.75, 1.05], target: [0, 0.45, -0.35] },
+  motor:   { pos: [2.15, 1.25, -4.75],target: [0, 0.35, -3.05] },
+  top:     { pos: [0.05, 6.60, 0.40], target: [0, 0, 0] },
+  xray:    { pos: [4.55, 2.55, 3.25], target: [0, 0.05, 0] },
 };
 
+function applyBoatSceneState(refs, { model, hullColor, motor, selectedAccs, envMode }) {
+  if (!refs) return;
+
+  const isXray = envMode === 'xray';
+  const isOcean = envMode === 'ocean';
+  const isShowroom = envMode === 'showroom';
+
+  if (hullColor) {
+    refs.sharedHullMat.color.set(isXray ? '#1C1C22' : hullColor.hex);
+    refs.sharedHullMat.metalness = isXray ? 0.25 : hullColor.metalness;
+    refs.sharedHullMat.roughness = isXray ? 0.18 : hullColor.roughness;
+    refs.sharedHullMat.clearcoat = hullColor.clearcoat;
+    refs.sharedHullMat.transparent = isXray;
+    refs.sharedHullMat.opacity = isXray ? 0.22 : 1.0;
+    refs.sharedHullMat.needsUpdate = true;
+
+    refs.sharedAccentMat.color.set(hullColor.accent);
+    refs.sharedAccentMat.emissive.set(hullColor.accent);
+  }
+
+  if (refs.hullWireframe) {
+    refs.hullWireframe.visible = isXray;
+  }
+
+  refs.oceanMesh.visible = isOcean;
+  refs.showroomGroup.visible = isShowroom || isXray;
+
+  const transomZ = model?.hullProfile?.transomZ ?? -2.9;
+  refs.motorAnchor.position.set(0, 0.14, transomZ - 0.08);
+  refs.sternGlowLight.position.set(0, -0.15, transomZ - 0.35);
+
+  if (motor && motor.id !== 'none') {
+    refs.motorAnchor.visible = true;
+    const s = motor.scale || 1;
+    refs.motorAnchor.scale.set(s, s, s);
+    refs.sharedMotorAccentMat.color.set(motor.accentHex || '#E10600');
+    refs.sharedMotorAccentMat.emissive.set(motor.accentHex || '#E10600');
+  } else {
+    refs.motorAnchor.visible = false;
+  }
+
+  const accList = selectedAccs || [];
+  const g = refs.activeGroups || {};
+  if (g.tig_skeleton) g.tig_skeleton.visible = isXray;
+  if (g.eva) g.eva.visible = accList.includes('eva');
+  if (g.sonar_extra) g.sonar_extra.visible = accList.includes('sonar');
+  if (g.trolling) g.trolling.visible = accList.includes('trolling');
+  if (g.audio) g.audio.visible = accList.includes('audio');
+  if (g.leds) g.leds.visible = accList.includes('led');
+
+  refs.sternGlowLight.visible = accList.includes('led');
+  refs.trailerGroup.visible = isShowroom && accList.includes('trailer');
+}
+
 // ============================================================================
-// COMPONENTE PRINCIPAL: BOAT SCENE 3D WEBGL (EDIÇÃO BLACK, SILVER & RED)
+// COMPONENTE PRINCIPAL: BOAT SCENE 3D MOVIDO PELOS MODELOS FORMA (.GLB)
 // ============================================================================
 export default function BoatScene3D({
   model,
@@ -258,11 +244,13 @@ export default function BoatScene3D({
   cameraPreset = 'quarter',
   envMode = 'ocean',
   throttle = 28,
+  forceHatchesOpen,
   showHotspots = true,
   activeHotspotId = null,
   onSelectHotspot,
   allowWheelZoom = false,
   enableFullscreenToggle = true,
+  controlsClassName = 'top-4 right-4',
   className = '',
 }) {
   const wrapperRef = useRef(null);
@@ -271,6 +259,10 @@ export default function BoatScene3D({
   const [touchInteractive, setTouchInteractive] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [localHatchesOpen, setLocalHatchesOpen] = useState(false);
+
+  const hatchesOpen =
+    typeof forceHatchesOpen === 'boolean' ? forceHatchesOpen : localHatchesOpen;
 
   const stateRef = useRef({
     model,
@@ -280,6 +272,7 @@ export default function BoatScene3D({
     cameraPreset,
     envMode,
     throttle,
+    hatchesOpen,
     showHotspots,
   });
 
@@ -292,9 +285,20 @@ export default function BoatScene3D({
       cameraPreset,
       envMode,
       throttle,
+      hatchesOpen,
       showHotspots,
     };
-  }, [model, hullColor, motor, selectedAccs, cameraPreset, envMode, throttle, showHotspots]);
+  }, [
+    model,
+    hullColor,
+    motor,
+    selectedAccs,
+    cameraPreset,
+    envMode,
+    throttle,
+    hatchesOpen,
+    showHotspots,
+  ]);
 
   useEffect(() => {
     const checkMobile = () => setIsMobileViewport(window.innerWidth < 768);
@@ -335,9 +339,11 @@ export default function BoatScene3D({
     orbitRef.current.radiusScale = 1;
   }, [cameraPreset]);
 
+  // Inicialização WebGL + Carregamento do Motor Mercury Forma (.glb)
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
+    let disposed = false;
 
     const width = container.clientWidth || 800;
     const height = container.clientHeight || 500;
@@ -350,36 +356,35 @@ export default function BoatScene3D({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.28;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2('#030304', 0.042);
+    scene.fog = new THREE.FogExp2('#030304', 0.04);
 
     const envMap = createProceduralEnvMap(renderer);
     scene.environment = envMap;
 
     const camera = new THREE.PerspectiveCamera(39, width / height, 0.1, 120);
-    camera.position.set(4.85, 2.15, 4.25);
+    camera.position.set(4.75, 2.2, 4.15);
     const currentLookAt = new THREE.Vector3(0, 0.18, 0);
 
-    // Iluminação Dramática Monocromática & Vermelho Furius
-    const ambient = new THREE.AmbientLight('#D4D4DC', 0.62);
-    scene.add(ambient);
+    // Iluminação Studio & Oceano Noturno
+    scene.add(new THREE.AmbientLight('#D4D4DC', 0.68));
 
-    const keyLight = new THREE.DirectionalLight('#FFFFFF', 2.55);
-    keyLight.position.set(6, 9, 5);
+    const keyLight = new THREE.DirectionalLight('#FFFFFF', 2.65);
+    keyLight.position.set(6, 10, 5);
     scene.add(keyLight);
 
-    const silverRim = new THREE.DirectionalLight('#E4E4E7', 1.5);
-    silverRim.position.set(-7, 4, -4);
+    const silverRim = new THREE.DirectionalLight('#E4E4E7', 1.6);
+    silverRim.position.set(-7, 4.5, -4);
     scene.add(silverRim);
 
-    const crimsonRim = new THREE.PointLight('#E10600', 2.9, 15);
-    crimsonRim.position.set(3.5, 1.6, -3.5);
+    const crimsonRim = new THREE.PointLight('#E10600', 3.0, 16);
+    crimsonRim.position.set(3.5, 1.8, -3.6);
     scene.add(crimsonRim);
 
-    // Superfície Oceânica Custom GLSL Shader (Obsidiana Líquida + Espuma Branca + Brilho Carmesim)
+    // Oceano GLSL Shader
     const oceanGeo = new THREE.PlaneGeometry(65, 65, 128, 128);
     oceanGeo.rotateX(-Math.PI / 2);
     const oceanMat = new THREE.ShaderMaterial({
@@ -402,7 +407,7 @@ export default function BoatScene3D({
           float w1 = sin(p.x * 1.35 + uTime * 1.4) * cos(p.z * 1.1 - uTime * speed) * 0.055;
           float w2 = sin(p.x * 3.1 - uTime * 2.1 + p.z * 2.4) * 0.022;
 
-          float wakeZone = smoothstep(-2.1, -3.2, p.z);
+          float wakeZone = smoothstep(-2.1, -3.4, p.z);
           float spread = max(0.35, (-p.z - 2.0) * 0.42);
           float wakeProfile = exp(-pow(abs(p.x) - spread * 0.55, 2.0) / (0.18 + spread * 0.15));
           float wakeTurb = sin(p.z * 7.0 - uTime * (4.5 + uThrottle * 15.0)) * 0.048 * uThrottle;
@@ -431,16 +436,13 @@ export default function BoatScene3D({
           float crest = smoothstep(0.01, 0.09, vWave);
           vec3 col = mix(deepCol, crestCol, crest * 0.68);
 
-          // Espuma branca pura na esteira da hélice
           float sternDist = smoothstep(-2.2, -14.0, vPos.z);
           float wakeFoam = smoothstep(0.22, 0.68, vWave) * (0.28 + uThrottle * 1.0) * (1.0 - sternDist * 0.65);
           col = mix(col, foamCol, clamp(wakeFoam, 0.0, 0.88));
 
-          // Luz subaquática Crimson-Glow na popa
-          float ledPool = exp(-length(vPos.xz - vec2(0.0, -3.1)) * 0.82) * uGlowStrength;
+          float ledPool = exp(-length(vPos.xz - vec2(0.0, -3.2)) * 0.82) * uGlowStrength;
           col += uGlowColor * ledPool * 0.68;
 
-          // Grade tática sutil em prata/vermelho sobre a água
           float gx = abs(fract(vPos.x * 0.5 - 0.5) - 0.5) / fwidth(vPos.x * 0.5);
           float gz = abs(fract(vPos.z * 0.5 - 0.5) - 0.5) / fwidth(vPos.z * 0.5);
           float grid = 1.0 - min(min(gx, gz), 1.0);
@@ -454,21 +456,17 @@ export default function BoatScene3D({
     oceanMesh.position.y = -0.22;
     scene.add(oceanMesh);
 
-    // Piso Showroom Carbono Preto & Anel Laser Vermelho
+    // Piso Showroom Black
     const showroomGroup = new THREE.Group();
     const floorDisk = new THREE.Mesh(
-      new THREE.CylinderGeometry(7.2, 7.6, 0.08, 64),
-      new THREE.MeshStandardMaterial({
-        color: '#08080A',
-        metalness: 0.78,
-        roughness: 0.2,
-      })
+      new THREE.CylinderGeometry(7.5, 7.9, 0.08, 64),
+      new THREE.MeshStandardMaterial({ color: '#08080A', metalness: 0.78, roughness: 0.2 })
     );
     floorDisk.position.y = -0.62;
     showroomGroup.add(floorDisk);
 
     const ringGlow = new THREE.Mesh(
-      new THREE.RingGeometry(4.15, 4.22, 96),
+      new THREE.RingGeometry(4.35, 4.42, 96),
       new THREE.MeshBasicMaterial({ color: '#E10600', side: THREE.DoubleSide })
     );
     ringGlow.rotation.x = -Math.PI / 2;
@@ -481,370 +479,140 @@ export default function BoatScene3D({
     showroomGroup.visible = false;
     scene.add(showroomGroup);
 
-    // ========================================================================
-    // MONTAGEM DA EMBARCAÇÃO FURIUS 3D
-    // ========================================================================
-    const boatRoot = new THREE.Group();
-    scene.add(boatRoot);
+    // Materiais PBR Compartilhados aplicados aos meshes carregados do Forma (.glb)
+    const evaTex = createEvaDeckTexture();
+    const sonarTex = createSonarScreenTexture();
 
-    const hullScaleGroup = new THREE.Group();
-    boatRoot.add(hullScaleGroup);
-
-    const hullGeo = createSteppedHullGeometry();
-    const hullMat = new THREE.MeshPhysicalMaterial({
-      color: '#0D0D10',
-      metalness: 0.65,
-      roughness: 0.28,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.12,
+    const sharedHullMat = new THREE.MeshPhysicalMaterial({
+      color: '#C80800',
+      metalness: 0.58,
+      roughness: 0.16,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.09,
       side: THREE.DoubleSide,
     });
-    const hullMesh = new THREE.Mesh(hullGeo, hullMat);
-    hullScaleGroup.add(hullMesh);
-
-    // Wireframe Branco/Prata CAD (Modo Raio-X)
-    const hullWire = new THREE.LineSegments(
-      new THREE.WireframeGeometry(hullGeo),
-      new THREE.LineBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.24 })
-    );
-    hullWire.visible = false;
-    hullScaleGroup.add(hullWire);
-
-    const accentMat = new THREE.MeshStandardMaterial({
-      color: '#E10600',
-      emissive: '#E10600',
-      emissiveIntensity: 0.28,
-      metalness: 0.5,
+    const sharedAccentMat = new THREE.MeshStandardMaterial({
+      color: '#FFFFFF',
+      emissive: '#FFFFFF',
+      emissiveIntensity: 0.18,
+      metalness: 0.45,
       roughness: 0.22,
     });
-    [-1, 1].forEach((side) => {
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.045, 4.15), accentMat);
-      stripe.position.set(side * 0.985, 0.22, -0.25);
-      stripe.rotation.y = side * -0.045;
-      hullScaleGroup.add(stripe);
-    });
-
-    // Esqueleto Interno Solda TIG (Prata Titânio + Tanque Vermelho Carmesim)
-    const skeletonGroup = new THREE.Group();
-    const tigMat = new THREE.MeshStandardMaterial({
-      color: '#E4E4E7',
-      emissive: '#52525B',
-      emissiveIntensity: 0.45,
-      metalness: 0.9,
-      roughness: 0.18,
-    });
-    [-0.52, -0.22, 0.22, 0.52].forEach((lx) => {
-      const stringer = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.16, 4.4), tigMat);
-      stringer.position.set(lx, -0.14, -0.15);
-      skeletonGroup.add(stringer);
-    });
-    for (let rz = -2.2; rz <= 1.8; rz += 0.5) {
-      const w = rz > 0.8 ? 1.35 - (rz - 0.8) * 0.55 : 1.62;
-      const rib = new THREE.Mesh(new THREE.BoxGeometry(w, 0.14, 0.03), tigMat);
-      rib.position.set(0, -0.12, rz);
-      skeletonGroup.add(rib);
-    }
-    const tankMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.76, 0.19, 1.35),
-      new THREE.MeshStandardMaterial({
-        color: '#E10600',
-        emissive: '#E10600',
-        emissiveIntensity: 0.42,
-        metalness: 0.7,
-        roughness: 0.25,
-      })
-    );
-    tankMesh.position.set(0, -0.06, -0.85);
-    skeletonGroup.add(tankMesh);
-    skeletonGroup.visible = false;
-    hullScaleGroup.add(skeletonGroup);
-
-    // Convés Estrutural
-    const deckGroup = new THREE.Group();
-    hullScaleGroup.add(deckGroup);
-
-    const deckMetalMat = new THREE.MeshStandardMaterial({
-      color: '#16161B',
-      metalness: 0.65,
-      roughness: 0.4,
-    });
-
-    const bowShape = new THREE.Shape();
-    bowShape.moveTo(-0.88, 0.25);
-    bowShape.lineTo(0.88, 0.25);
-    bowShape.lineTo(0.56, 1.75);
-    bowShape.lineTo(0, 2.52);
-    bowShape.lineTo(-0.56, 1.75);
-    bowShape.closePath();
-
-    const bowDeckGeo = new THREE.ExtrudeGeometry(bowShape, { depth: 0.06, bevelEnabled: false });
-    bowDeckGeo.rotateX(-Math.PI / 2);
-    bowDeckGeo.scale(1, 1, -1);
-    bowDeckGeo.computeVertexNormals();
-    const bowDeck = new THREE.Mesh(bowDeckGeo, deckMetalMat);
-    bowDeck.position.set(0, 0.21, 0);
-    deckGroup.add(bowDeck);
-
-    const cockpitFloor = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.05, 1.48), deckMetalMat);
-    cockpitFloor.position.set(0, 0.02, -0.5);
-    deckGroup.add(cockpitFloor);
-
-    const aftDeck = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.24, 1.32), deckMetalMat);
-    aftDeck.position.set(0, 0.11, -1.9);
-    deckGroup.add(aftDeck);
-
-    const chromeMat = new THREE.MeshStandardMaterial({ color: '#FAFAFA', metalness: 0.96, roughness: 0.08 });
-    [
-      [-0.86, 0.34, -2.35],
-      [0.86, 0.34, -2.35],
-      [-0.72, 0.39, 1.35],
-      [0.72, 0.39, 1.35],
-    ].forEach(([cx, cy, cz]) => {
-      const cleat = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.16), chromeMat);
-      cleat.position.set(cx, cy, cz);
-      deckGroup.add(cleat);
-    });
-
-    // Piso EVA CNC Preto/Vermelho
-    const evaGroup = new THREE.Group();
-    const evaTex = createEvaDeckTexture();
-    const evaMat = new THREE.MeshStandardMaterial({
-      map: evaTex,
-      roughness: 0.72,
-      metalness: 0.1,
-    });
-    const bowEva = new THREE.Mesh(bowDeckGeo.clone(), evaMat);
-    bowEva.scale.set(0.94, 0.25, 0.95);
-    bowEva.position.set(0, 0.265, 0.04);
-    evaGroup.add(bowEva);
-
-    const aftEva = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.018, 1.2), evaMat);
-    aftEva.position.set(0, 0.24, -1.9);
-    evaGroup.add(aftEva);
-
-    const floorEva = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.018, 1.36), evaMat);
-    floorEva.position.set(0, 0.055, -0.5);
-    evaGroup.add(floorEva);
-    deckGroup.add(evaGroup);
-
-    // Consoles & Bancos Concha
-    const consolesGroup = new THREE.Group();
-    deckGroup.add(consolesGroup);
-
-    const carbonConsoleMat = new THREE.MeshPhysicalMaterial({
-      color: '#0C0C0F',
-      metalness: 0.55,
-      roughness: 0.26,
-      clearcoat: 0.85,
-    });
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#0A0A0E',
-      metalness: 0.18,
-      roughness: 0.05,
+    const sharedGlassMat = new THREE.MeshPhysicalMaterial({
+      color: '#09090D',
+      metalness: 0.2,
+      roughness: 0.04,
       transparent: true,
-      opacity: 0.68,
+      opacity: 0.7,
       clearcoat: 1.0,
       side: THREE.DoubleSide,
     });
-    const sonarTex = createSonarScreenTexture();
-    const screenMat = new THREE.MeshStandardMaterial({
+    const sharedChromeMat = new THREE.MeshPhysicalMaterial({
+      color: '#F4F4F7',
+      metalness: 0.96,
+      roughness: 0.08,
+      clearcoat: 0.6,
+    });
+    const sharedHatchMat = new THREE.MeshPhysicalMaterial({
+      color: '#18181D',
+      metalness: 0.68,
+      roughness: 0.3,
+      clearcoat: 0.5,
+    });
+    const sharedEvaMat = new THREE.MeshStandardMaterial({
+      map: evaTex,
+      roughness: 0.76,
+      metalness: 0.08,
+    });
+    const sharedSonarMat = new THREE.MeshStandardMaterial({
       map: sonarTex,
       emissive: '#FFFFFF',
       emissiveMap: sonarTex,
       emissiveIntensity: 0.95,
       roughness: 0.15,
     });
-
-    const helmPod = new THREE.Group();
-    const helmBody = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.44, 0.62), carbonConsoleMat);
-    helmBody.position.set(0.46, 0.34, -0.05);
-    helmPod.add(helmBody);
-
-    const helmShield = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.28, 0.04), glassMat);
-    helmShield.position.set(0.46, 0.64, 0.14);
-    helmShield.rotation.x = -0.58;
-    helmPod.add(helmShield);
-
-    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.016, 12, 24), chromeMat);
-    wheel.position.set(0.46, 0.46, -0.37);
-    wheel.rotation.x = -0.35;
-    helmPod.add(wheel);
-
-    const mainScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.15), screenMat);
-    mainScreen.position.set(0.46, 0.55, -0.355);
-    mainScreen.rotation.x = -0.22;
-    helmPod.add(mainScreen);
-    consolesGroup.add(helmPod);
-
-    const portConsolePod = new THREE.Group();
-    const portBody = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.44, 0.62), carbonConsoleMat);
-    portBody.position.set(-0.46, 0.34, -0.05);
-    portConsolePod.add(portBody);
-
-    const portShield = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.28, 0.04), glassMat);
-    portShield.position.set(-0.46, 0.64, 0.14);
-    portShield.rotation.x = -0.58;
-    portConsolePod.add(portShield);
-    consolesGroup.add(portConsolePod);
-
-    const offshoreBridge = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.25, 0.04), glassMat);
-    offshoreBridge.position.set(0, 0.63, 0.14);
-    offshoreBridge.rotation.x = -0.58;
-    consolesGroup.add(offshoreBridge);
-
-    const seatBaseMat = new THREE.MeshStandardMaterial({ color: '#101014', roughness: 0.55, metalness: 0.2 });
-    [-0.46, 0.46].forEach((sx) => {
-      const seat = new THREE.Group();
-      const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.1, 0.46), seatBaseMat);
-      cushion.position.set(sx, 0.18, -0.78);
-      seat.add(cushion);
-
-      const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.11), seatBaseMat);
-      backrest.position.set(sx, 0.44, -0.98);
-      backrest.rotation.x = -0.14;
-      seat.add(backrest);
-
-      const bolster = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.12), accentMat);
-      bolster.position.set(sx, 0.66, -1.01);
-      seat.add(bolster);
-      consolesGroup.add(seat);
+    const sharedMotorBlackMat = new THREE.MeshPhysicalMaterial({
+      color: '#070709',
+      metalness: 0.72,
+      roughness: 0.11,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+    });
+    const sharedMotorAccentMat = new THREE.MeshStandardMaterial({
+      color: '#E10600',
+      emissive: '#E10600',
+      emissiveIntensity: 0.35,
+      metalness: 0.55,
+      roughness: 0.18,
     });
 
-    // Opcionais 3D
-    const sonarUpgradeGroup = new THREE.Group();
-    const secondScreenPod = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.16, 0.03), carbonConsoleMat);
-    secondScreenPod.position.set(0.7, 0.58, -0.33);
-    secondScreenPod.rotation.x = -0.2;
-    sonarUpgradeGroup.add(secondScreenPod);
-    const pilotExtraScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.14), screenMat);
-    pilotExtraScreen.position.set(0.7, 0.58, -0.35);
-    pilotExtraScreen.rotation.x = -0.2;
-    sonarUpgradeGroup.add(pilotExtraScreen);
-    deckGroup.add(sonarUpgradeGroup);
+    // Boat Root + Container p/ o Modelo Forma (.glb) + Motor Forma (.glb)
+    const boatRoot = new THREE.Group();
+    scene.add(boatRoot);
 
-    const trollingGroup = new THREE.Group();
-    const trollShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.28, 12), carbonConsoleMat);
-    trollShaft.rotation.x = Math.PI / 2;
-    trollShaft.rotation.z = -0.18;
-    trollShaft.position.set(-0.32, 0.36, 1.92);
-    trollingGroup.add(trollShaft);
-    const trollHead = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.28), accentMat);
-    trollHead.position.set(-0.22, 0.39, 2.48);
-    trollingGroup.add(trollHead);
-    deckGroup.add(trollingGroup);
+    const boatModelHolder = new THREE.Group();
+    boatRoot.add(boatModelHolder);
 
-    const audioGroup = new THREE.Group();
-    [-0.78, 0.78].forEach((ax) => {
-      const spkRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.085, 0.012, 10, 24),
-        new THREE.MeshBasicMaterial({ color: '#E10600' })
-      );
-      spkRing.rotation.y = Math.PI / 2;
-      spkRing.position.set(ax, 0.2, -0.58);
-      audioGroup.add(spkRing);
-    });
-    deckGroup.add(audioGroup);
+    // Luz Subaquática Real na Popa
+    const sternGlowLight = new THREE.PointLight('#E10600', 2.8, 6.0);
+    sternGlowLight.position.set(0, -0.15, -3.25);
+    boatRoot.add(sternGlowLight);
 
-    const ledGroup = new THREE.Group();
-    const ledBarMat = new THREE.MeshBasicMaterial({ color: '#FF1E1E' });
-    [-0.52, 0.52].forEach((lx) => {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.035, 0.03), ledBarMat);
-      bar.position.set(lx, -0.16, -2.77);
-      ledGroup.add(bar);
-    });
-    const sternGlowLight = new THREE.PointLight('#E10600', 2.8, 5.8);
-    sternGlowLight.position.set(0, -0.15, -3.15);
-    ledGroup.add(sternGlowLight);
-    hullScaleGroup.add(ledGroup);
-
-    // Carreta Black Edition
+    // Carreta Rodoviária Trucada Black Edition (Showroom)
     const trailerGroup = new THREE.Group();
-    const galvMat = new THREE.MeshStandardMaterial({ color: '#27272E', metalness: 0.85, roughness: 0.26 });
+    const galvMat = new THREE.MeshStandardMaterial({ color: '#24242B', metalness: 0.85, roughness: 0.26 });
     const tireMat = new THREE.MeshStandardMaterial({ color: '#0A0A0D', roughness: 0.88 });
-    [-0.95, 0.95].forEach((tx) => {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 5.4), galvMat);
-      rail.position.set(tx, -0.38, 0.1);
+    [-0.96, 0.96].forEach((tx) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 5.6), galvMat);
+      rail.position.set(tx, -0.39, 0.0);
       trailerGroup.add(rail);
-
-      [-1.15, -1.72].forEach((tz) => {
-        const wheelTire = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.16, 24), tireMat);
-        wheelTire.rotation.z = Math.PI / 2;
-        wheelTire.position.set(tx + (tx > 0 ? 0.12 : -0.12), -0.34, tz);
-        trailerGroup.add(wheelTire);
-
-        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.17, 16), chromeMat);
+      [-1.15, -1.75].forEach((tz) => {
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.16, 24), tireMat);
+        tire.rotation.z = Math.PI / 2;
+        tire.position.set(tx + (tx > 0 ? 0.12 : -0.12), -0.35, tz);
+        trailerGroup.add(tire);
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.17, 16), sharedChromeMat);
         rim.rotation.z = Math.PI / 2;
-        rim.position.copy(wheelTire.position);
+        rim.position.copy(tire.position);
         trailerGroup.add(rim);
       });
     });
     trailerGroup.visible = false;
     boatRoot.add(trailerGroup);
 
-    // Motor Oficial MERCURY Racing
-    const motorGroup = new THREE.Group();
-    motorGroup.position.set(0, 0.15, -2.82);
-    hullScaleGroup.add(motorGroup);
+    // Grupo do Motor Oficial Mercury Forma (.glb) + Hélice 4 Pás (.glb)
+    const motorAnchor = new THREE.Group();
+    motorAnchor.position.set(0, 0.15, -2.98);
+    boatRoot.add(motorAnchor);
 
-    const jackPlate = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.22), chromeMat);
-    jackPlate.position.set(0, 0.08, 0.05);
-    motorGroup.add(jackPlate);
+    const propellerSpinPivot = new THREE.Group();
+    // Eixo exato do torpedo Sport Master em coordenadas glTF (y_gltf = -0.45, z_gltf = -0.44)
+    propellerSpinPivot.position.set(0, -0.45, -0.44);
+    motorAnchor.add(propellerSpinPivot);
 
-    const mercuryBlackMat = new THREE.MeshPhysicalMaterial({
-      color: '#070709',
-      metalness: 0.68,
-      roughness: 0.12,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-    });
-    const motorAccentMat = new THREE.MeshStandardMaterial({
-      color: '#E10600',
-      emissive: '#E10600',
-      emissiveIntensity: 0.4,
-      metalness: 0.5,
-      roughness: 0.2,
-    });
+    Promise.all([
+      loadFormaGlb('/models/mercury-engine.glb'),
+      loadFormaGlb('/models/mercury-prop.glb'),
+    ])
+      .then(([engineScene, propScene]) => {
+        if (disposed) return;
+        const engineClone = engineScene.clone(true);
+        engineClone.traverse((node) => {
+          if (!node.isMesh) return;
+          const mName = node.material?.name || '';
+          if (mName === 'mercury_gloss_black') node.material = sharedMotorBlackMat;
+          else if (mName === 'motor_accent') node.material = sharedMotorAccentMat;
+          else if (mName === 'chrome_steel' || mName === 'brushed_titanium') node.material = sharedChromeMat;
+        });
+        motorAnchor.add(engineClone);
 
-    const cowlMain = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.64, 0.62), mercuryBlackMat);
-    cowlMain.position.set(0, 0.52, -0.18);
-    cowlMain.rotation.x = 0.08;
-    motorGroup.add(cowlMain);
-
-    const cowlTop = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.16, 0.54), mercuryBlackMat);
-    cowlTop.position.set(0, 0.86, -0.16);
-    cowlTop.rotation.x = -0.12;
-    motorGroup.add(cowlTop);
-
-    const dorsalSlash = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.44), motorAccentMat);
-    dorsalSlash.position.set(0, 0.72, -0.2);
-    dorsalSlash.rotation.x = 0.18;
-    motorGroup.add(dorsalSlash);
-
-    const midSec = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.62, 0.32), mercuryBlackMat);
-    midSec.position.set(0, -0.05, -0.18);
-    midSec.rotation.x = 0.08;
-    motorGroup.add(midSec);
-
-    const torpedo = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.065, 0.54, 18), chromeMat);
-    torpedo.rotation.x = Math.PI / 2;
-    torpedo.position.set(0, -0.4, -0.22);
-    motorGroup.add(torpedo);
-
-    const skeg = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.22, 0.22), chromeMat);
-    skeg.position.set(0, -0.52, -0.24);
-    motorGroup.add(skeg);
-
-    const propellerGroup = new THREE.Group();
-    propellerGroup.position.set(0, -0.4, -0.51);
-    for (let b = 0; b < 3; b++) {
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.19, 0.08), chromeMat);
-      const angle = (b * Math.PI * 2) / 3;
-      blade.position.set(Math.cos(angle) * 0.09, Math.sin(angle) * 0.09, 0);
-      blade.rotation.z = angle;
-      blade.rotation.y = 0.52;
-      propellerGroup.add(blade);
-    }
-    motorGroup.add(propellerGroup);
+        const propClone = propScene.clone(true);
+        propClone.traverse((node) => {
+          if (node.isMesh) node.material = sharedChromeMat;
+        });
+        propellerSpinPivot.add(propClone);
+      })
+      .catch(() => {});
 
     // Spray Hidrodinâmico Branco Puro
     const sprayCount = 260;
@@ -875,55 +643,51 @@ export default function BoatScene3D({
     scene.add(sprayPoints);
 
     sceneRefs.current = {
-      hullScaleGroup,
-      hullMat,
-      hullWire,
-      skeletonGroup,
-      accentMat,
-      evaGroup,
-      portConsolePod,
-      offshoreBridge,
-      sonarUpgradeGroup,
-      trollingGroup,
-      audioGroup,
-      ledGroup,
+      boatModelHolder,
+      sharedHullMat,
+      sharedAccentMat,
+      sharedGlassMat,
+      sharedChromeMat,
+      sharedHatchMat,
+      sharedEvaMat,
+      sharedSonarMat,
+      sharedMotorAccentMat,
+      motorAnchor,
+      sternGlowLight,
       trailerGroup,
-      motorGroup,
-      motorAccentMat,
       oceanMesh,
       oceanMat,
       showroomGroup,
+      // Grupos dinâmicos dentro do barco Forma atual
+      activeGroups: {},
+      hullWireframe: null,
     };
 
+    // Controles de Órbita
     const dom = renderer.domElement;
-
     const onPointerDown = (e) => {
       if (e.pointerType === 'touch' && !dom.dataset.touchActive) return;
       orbitRef.current.isDragging = true;
       orbitRef.current.lastX = e.clientX;
       orbitRef.current.lastY = e.clientY;
     };
-
     const onPointerMove = (e) => {
       if (!orbitRef.current.isDragging) return;
       const dx = e.clientX - orbitRef.current.lastX;
       const dy = e.clientY - orbitRef.current.lastY;
       orbitRef.current.lastX = e.clientX;
       orbitRef.current.lastY = e.clientY;
-
       orbitRef.current.thetaOffset -= dx * 0.0065;
       orbitRef.current.phiOffset = Math.max(-0.42, Math.min(0.58, orbitRef.current.phiOffset + dy * 0.005));
     };
-
     const onPointerUp = () => {
       orbitRef.current.isDragging = false;
     };
-
     const onWheel = (e) => {
       if (!allowWheelZoom && !document.fullscreenElement) return;
       e.preventDefault();
       orbitRef.current.radiusScale = Math.max(
-        0.62,
+        0.55,
         Math.min(1.55, orbitRef.current.radiusScale + e.deltaY * 0.0008)
       );
     };
@@ -962,23 +726,21 @@ export default function BoatScene3D({
       const thr = Math.max(0, Math.min(100, st.throttle)) / 100;
       const hasMotor = st.motor?.id !== 'none';
       const activeThrottle = hasMotor ? thr : 0;
+      const prof = st.model?.hullProfile || { lengthScale: 1, beamScale: 1, transomZ: -2.9 };
 
-      const prof = st.model?.hullProfile || { lengthScale: 1, beamScale: 1, consoleStyle: 'dual' };
-      hullScaleGroup.scale.x = THREE.MathUtils.lerp(hullScaleGroup.scale.x, prof.beamScale, 0.08);
-      hullScaleGroup.scale.z = THREE.MathUtils.lerp(hullScaleGroup.scale.z, prof.lengthScale, 0.08);
-
-      // Efeito Speed-Warp Radical: FOV abre suavemente em alta velocidade!
+      // Speed-Warp FOV
       const targetFov = 39 + activeThrottle * 9.5;
       if (Math.abs(camera.fov - targetFov) > 0.05) {
         camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.08);
         camera.updateProjectionMatrix();
       }
 
+      // Física Hidrodinâmica na Água
       if (st.envMode === 'ocean') {
-        const heave = Math.sin(elapsed * (1.8 + activeThrottle * 5.8)) * (0.025 + activeThrottle * 0.016);
-        const roll = Math.cos(elapsed * 1.35) * (0.028 * (1 - activeThrottle * 0.55));
-        const planingPitch = -Math.sin(Math.min(1, activeThrottle * 1.25) * Math.PI * 0.65) * 0.078;
-        boatRoot.position.y = THREE.MathUtils.lerp(boatRoot.position.y, heave + activeThrottle * 0.095, 0.1);
+        const heave = Math.sin(elapsed * (1.8 + activeThrottle * 5.8)) * (0.024 + activeThrottle * 0.015);
+        const roll = Math.cos(elapsed * 1.35) * (0.026 * (1 - activeThrottle * 0.55));
+        const planingPitch = -Math.sin(Math.min(1, activeThrottle * 1.25) * Math.PI * 0.65) * 0.075;
+        boatRoot.position.y = THREE.MathUtils.lerp(boatRoot.position.y, heave + activeThrottle * 0.09, 0.1);
         boatRoot.rotation.z = THREE.MathUtils.lerp(boatRoot.rotation.z, roll, 0.1);
         boatRoot.rotation.x = THREE.MathUtils.lerp(boatRoot.rotation.x, planingPitch, 0.08);
       } else {
@@ -987,7 +749,17 @@ export default function BoatScene3D({
         boatRoot.rotation.x = THREE.MathUtils.lerp(boatRoot.rotation.x, 0, 0.1);
       }
 
-      propellerGroup.rotation.z += dt * (2.5 + activeThrottle * 45.0) * (hasMotor ? 1 : 0);
+      // Animação Interativa de Abertura das Tampas Forma 3D (Inspeção de Paióis & Viveiros!)
+      const hatchesGrp = sceneRefs.current?.activeGroups?.hatches;
+      if (hatchesGrp) {
+        const targetLift = st.hatchesOpen ? 0.24 : 0.0;
+        const targetTilt = st.hatchesOpen ? -0.06 : 0.0;
+        hatchesGrp.position.y = THREE.MathUtils.lerp(hatchesGrp.position.y, targetLift, 0.12);
+        hatchesGrp.rotation.x = THREE.MathUtils.lerp(hatchesGrp.rotation.x, targetTilt, 0.12);
+      }
+
+      // Rotação da Hélice 4 Pás Forma 3D
+      propellerSpinPivot.rotation.z += dt * (2.8 + activeThrottle * 46.0) * (hasMotor ? 1 : 0);
 
       oceanMat.uniforms.uTime.value = elapsed;
       oceanMat.uniforms.uThrottle.value = THREE.MathUtils.lerp(
@@ -1013,9 +785,9 @@ export default function BoatScene3D({
             if (i % 3 === 0) {
               posArr[idx] = (Math.random() - 0.5) * 0.35;
               posArr[idx + 1] = -0.18;
-              posArr[idx + 2] = -2.85 * prof.lengthScale;
+              posArr[idx + 2] = (prof.transomZ || -2.9) - 0.25;
             } else {
-              posArr[idx] = v.side * (0.88 * prof.beamScale);
+              posArr[idx] = v.side * (0.92 * (prof.beamScale || 1));
               posArr[idx + 1] = -0.16;
               posArr[idx + 2] = (Math.random() - 0.3) * 1.5;
             }
@@ -1039,7 +811,6 @@ export default function BoatScene3D({
 
       desiredCamPos.setFromSpherical(offsetSpherical).add(desiredTarget);
 
-      // Micro-vibração de adrenalina acima de 75% de aceleração
       if (st.envMode === 'ocean' && activeThrottle > 0.75) {
         const shake = (activeThrottle - 0.75) * 0.032;
         desiredCamPos.x += Math.sin(elapsed * 48) * shake;
@@ -1059,15 +830,15 @@ export default function BoatScene3D({
           const el = hotspotRefs.current[hs.id];
           if (!el) continue;
           tempVec.set(
-            hs.pos[0] * prof.beamScale,
+            hs.pos[0] * (prof.beamScale || 1),
             hs.pos[1] + boatRoot.position.y,
-            hs.pos[2] * prof.lengthScale
+            hs.pos[2] * (prof.lengthScale || 1)
           );
           tempVec.project(camera);
           const inFront = tempVec.z < 1;
           const rawX = (tempVec.x * 0.5 + 0.5) * cw;
           const rawY = (-tempVec.y * 0.5 + 0.5) * ch;
-          const padX = cw < 640 ? 28 : 138;
+          const padX = cw < 640 ? 28 : 142;
           const sx = Math.max(padX, Math.min(cw - padX, rawX));
           const sy = Math.max(58, Math.min(ch - 68, rawY));
           el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
@@ -1080,6 +851,7 @@ export default function BoatScene3D({
     animate();
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       dom.removeEventListener('pointerdown', onPointerDown);
@@ -1090,7 +862,6 @@ export default function BoatScene3D({
       envMap.dispose();
       evaTex.dispose();
       sonarTex.dispose();
-      hullGeo.dispose();
       oceanGeo.dispose();
       oceanMat.dispose();
       sprayGeo.dispose();
@@ -1099,52 +870,100 @@ export default function BoatScene3D({
     };
   }, [allowWheelZoom]);
 
+  // Carrega e troca dinamicamente o arquivo Forma (.glb) quando o modelo do barco muda!
   useEffect(() => {
     const refs = sceneRefs.current;
     if (!refs) return;
+    let cancelled = false;
 
-    const isXray = envMode === 'xray';
-    const isOcean = envMode === 'ocean';
-    const isShowroom = envMode === 'showroom';
+    const glbUrl = model?.glbPath || '/models/makinus-630.glb';
+    loadFormaGlb(glbUrl)
+      .then((templateScene) => {
+        if (cancelled || !sceneRefs.current) return;
 
-    if (hullColor) {
-      refs.hullMat.color.set(isXray ? '#1C1C22' : hullColor.hex);
-      refs.hullMat.metalness = isXray ? 0.25 : hullColor.metalness;
-      refs.hullMat.roughness = isXray ? 0.18 : hullColor.roughness;
-      refs.hullMat.clearcoat = hullColor.clearcoat;
-      refs.hullMat.transparent = isXray;
-      refs.hullMat.opacity = isXray ? 0.24 : 1.0;
-      refs.hullMat.needsUpdate = true;
+        // Limpa casco anterior
+        while (refs.boatModelHolder.children.length > 0) {
+          refs.boatModelHolder.remove(refs.boatModelHolder.children[0]);
+        }
 
-      refs.accentMat.color.set(hullColor.accent);
-      refs.accentMat.emissive.set(hullColor.accent);
-    }
+        const boatInstance = templateScene.clone(true);
+        const groups = {};
+        let hullMeshForWire = null;
 
-    refs.hullWire.visible = isXray;
-    refs.skeletonGroup.visible = isXray;
-    refs.oceanMesh.visible = isOcean;
-    refs.showroomGroup.visible = isShowroom || isXray;
+        boatInstance.traverse((node) => {
+          if (
+            node.name &&
+            [
+              'hull',
+              'deck',
+              'hatches',
+              'seat_bases',
+              'cockpit',
+              'eva',
+              'sonar_extra',
+              'trolling',
+              'audio',
+              'leds',
+              'tig_skeleton',
+            ].includes(node.name)
+          ) {
+            groups[node.name] = node;
+          }
 
-    const cStyle = model?.hullProfile?.consoleStyle || 'dual';
-    refs.portConsolePod.visible = cStyle === 'dual' || cStyle === 'offshore';
-    refs.offshoreBridge.visible = cStyle === 'offshore';
+          if (!node.isMesh) return;
+          const mName = node.material?.name || '';
+          if (mName === 'hull_paint') {
+            node.material = refs.sharedHullMat;
+            if (node.name === 'hull_body') hullMeshForWire = node;
+          } else if (mName === 'hull_accent') {
+            node.material = refs.sharedAccentMat;
+          } else if (mName === 'smoked_glass') {
+            node.material = refs.sharedGlassMat;
+          } else if (mName === 'chrome_steel') {
+            node.material = refs.sharedChromeMat;
+          } else if (mName === 'hatch_aluminum') {
+            node.material = refs.sharedHatchMat;
+          } else if (mName === 'eva_foam') {
+            node.material = refs.sharedEvaMat;
+          } else if (mName === 'sonar_screen') {
+            node.material = refs.sharedSonarMat;
+          }
+        });
 
-    if (motor && motor.id !== 'none') {
-      refs.motorGroup.visible = true;
-      const s = motor.scale || 1;
-      refs.motorGroup.scale.set(s, s, s);
-      refs.motorAccentMat.color.set(motor.accentHex || '#E10600');
-      refs.motorAccentMat.emissive.set(motor.accentHex || '#E10600');
-    } else {
-      refs.motorGroup.visible = false;
-    }
+        // Wireframe CAD Branco para Modo Raio-X sobre o casco real Forma
+        if (hullMeshForWire?.geometry) {
+          const wire = new THREE.LineSegments(
+            new THREE.WireframeGeometry(hullMeshForWire.geometry),
+            new THREE.LineBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.2 })
+          );
+          wire.position.copy(hullMeshForWire.position);
+          wire.rotation.copy(hullMeshForWire.rotation);
+          wire.scale.copy(hullMeshForWire.scale);
+          wire.visible = stateRef.current.envMode === 'xray';
+          boatInstance.add(wire);
+          refs.hullWireframe = wire;
+        }
 
-    refs.evaGroup.visible = selectedAccs.includes('eva');
-    refs.sonarUpgradeGroup.visible = selectedAccs.includes('sonar');
-    refs.trollingGroup.visible = selectedAccs.includes('trolling');
-    refs.audioGroup.visible = selectedAccs.includes('audio');
-    refs.ledGroup.visible = selectedAccs.includes('led');
-    refs.trailerGroup.visible = isShowroom && selectedAccs.includes('trailer');
+        refs.activeGroups = groups;
+        refs.boatModelHolder.add(boatInstance);
+        applyBoatSceneState(refs, stateRef.current);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [model?.glbPath]);
+
+  // Atualiza materiais e opcionais em tempo real sem recarregar o .glb
+  useEffect(() => {
+    applyBoatSceneState(sceneRefs.current, {
+      model,
+      hullColor,
+      motor,
+      selectedAccs,
+      envMode,
+    });
   }, [model, hullColor, motor, selectedAccs, envMode]);
 
   useEffect(() => {
@@ -1173,7 +992,6 @@ export default function BoatScene3D({
       <span className="pointer-events-none absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-white/25 z-20" />
       <span className="pointer-events-none absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[#E10600]/60 z-20" />
 
-      {/* Vinheta Redline quando em Velocidade Extrema (>72%) */}
       {isHighSpeed && (
         <div
           className="pointer-events-none absolute inset-0 z-10 animate-redline"
@@ -1187,17 +1005,38 @@ export default function BoatScene3D({
       {/* Canvas WebGL */}
       <div ref={mountRef} className="w-full h-full" />
 
-      {/* Botão Fullscreen Cockpit 3D */}
-      {enableFullscreenToggle && (
-        <button
-          type="button"
-          onClick={toggleFullscreen}
-          title={isFullscreen ? 'Sair da Tela Cheia' : 'Imersão 3D em Tela Cheia'}
-          className="hidden sm:flex absolute top-4 right-4 z-30 w-9 h-9 rounded-lg glass-panel hover:border-[#E10600] text-zinc-300 hover:text-white items-center justify-center transition-all"
-        >
-          {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-        </button>
-      )}
+      {/* Ações Superiores Direitas: Abrir Tampas 3D (Forma) + Fullscreen */}
+      <div className={`hidden sm:flex items-center gap-2 absolute z-30 ${controlsClassName}`}>
+        {typeof forceHatchesOpen !== 'boolean' && (
+          <button
+            type="button"
+            onClick={() => {
+              soundFX.playWhoosh();
+              setLocalHatchesOpen((v) => !v);
+            }}
+            className={`px-3 py-2 rounded-lg text-[10px] font-mono-tech font-bold uppercase tracking-wider inline-flex items-center gap-1.5 border transition-all cursor-pointer ${
+              hatchesOpen
+                ? 'bg-[#E10600] text-white border-[#E10600] shadow-lg shadow-[#E10600]/35'
+                : 'glass-panel text-zinc-200 hover:border-[#E10600]'
+            }`}
+            title="Levantar tampas em 3D para inspecionar os paióis e o viveiro aerado"
+          >
+            <FolderOpen size={13} />
+            <span>{hatchesOpen ? 'Fechar Tampas 3D' : 'Abrir Tampas 3D'}</span>
+          </button>
+        )}
+
+        {enableFullscreenToggle && (
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            title={isFullscreen ? 'Sair da Tela Cheia' : 'Imersão 3D em Tela Cheia'}
+            className="w-9 h-9 rounded-lg glass-panel hover:border-[#E10600] text-zinc-300 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+          >
+            {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+          </button>
+        )}
+      </div>
 
       {/* Hotspots 3D Projetados */}
       {showHotspots &&
@@ -1241,20 +1080,38 @@ export default function BoatScene3D({
 
       {/* Toggle Giro 360° Touch Mobile */}
       {isMobileViewport && (
-        <button
-          type="button"
-          onClick={() => {
-            soundFX.playTick();
-            setTouchInteractive((v) => !v);
-          }}
-          className={`absolute bottom-16 right-3 z-30 px-2.5 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase tracking-wider border backdrop-blur-md transition-all ${
-            touchInteractive
-              ? 'bg-[#E10600] text-white border-[#E10600]'
-              : 'bg-[#0A0A0C]/90 text-white border-white/25'
-          }`}
-        >
-          {touchInteractive ? '✓ 360° Ativo' : 'Giro 360° Touch'}
-        </button>
+        <div className="absolute bottom-16 right-3 z-30 flex items-center gap-1.5">
+          {typeof forceHatchesOpen !== 'boolean' && (
+            <button
+              type="button"
+              onClick={() => {
+                soundFX.playWhoosh();
+                setLocalHatchesOpen((v) => !v);
+              }}
+              className={`px-2.5 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase border backdrop-blur-md ${
+                hatchesOpen
+                  ? 'bg-[#E10600] text-white border-[#E10600]'
+                  : 'bg-[#0A0A0C]/90 text-zinc-200 border-white/20'
+              }`}
+            >
+              {hatchesOpen ? 'Fechar Tampas' : 'Abrir Tampas'}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              soundFX.playTick();
+              setTouchInteractive((v) => !v);
+            }}
+            className={`px-2.5 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase tracking-wider border backdrop-blur-md transition-all ${
+              touchInteractive
+                ? 'bg-[#E10600] text-white border-[#E10600]'
+                : 'bg-[#0A0A0C]/90 text-white border-white/25'
+            }`}
+          >
+            {touchInteractive ? '✓ 360°' : '360° Touch'}
+          </button>
+        </div>
       )}
     </div>
   );

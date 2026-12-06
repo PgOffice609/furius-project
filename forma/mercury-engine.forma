@@ -1,0 +1,140 @@
+# ============================================================================
+# FURIUS x MERCURY RACING V8 / V10 PRO XS — DETAILED OUTBOARD ENGINE (FORMA)
+# Coordinates (Forma Z-up):
+#   X: Port (-) / Starboard (+)
+#   Y: Fore (-Y attaches to boat transom) / Aft (+Y points astern)
+#   Z: Down (-Z torpedo/skeg) / Up (+Z sculpted V8 cowling)
+# ============================================================================
+
+# 1. HYDRAULIC JACK PLATE & TRANSOM BRACKET (Anodized Billet + Chrome Rams)
+_jp_plate_base = box(0.36, 0.04, 0.34, at=(0, -0.06, 0.06))
+  | bevel(vertical, 0.01)
+  | cut(cyl(0.032, 0.12, axis=y), at=[(-0.11, -0.06, 0.14), (0.11, -0.06, 0.14), (-0.11, -0.06, -0.02), (0.11, -0.06, -0.02)])
+
+_jp_side_l = box(0.032, 0.18, 0.36, at=(-0.18, 0.01, 0.06))
+  | bevel(all, 0.006)
+  | cut(cyl(0.036, 0.10, axis=x), at=[(-0.18, 0.02, 0.14), (-0.18, 0.02, -0.02)])
+
+_jp_side_r = _jp_side_l | mirror(x)
+
+jack_plate = _jp_plate_base
+  | add(_jp_side_l)
+  | add(_jp_side_r)
+  | add(box(0.34, 0.05, 0.30, at=(0, 0.08, 0.06)))
+  | group("jackplate")
+  | mat("anodized_black", color=(0.10, 0.10, 0.12), metallic=0.82, roughness=0.26)
+
+# Twin Hydraulic Trim Cylinders + Tilt Pivot Tube + Hex Bolts
+_ram_body = cyl(0.026, 0.22, segs=20, at=(0, 0.04, -0.03)) | rot(-22, 0, 0)
+_ram_rod  = cyl(0.013, 0.20, segs=16, at=(0, 0.08, 0.11)) | rot(-22, 0, 0)
+_pivot_tube = cyl(0.028, 0.42, segs=24, axis=x, at=(0, 0.05, 0.22))
+_hex_bolt = cyl(0.012, 0.025, segs=6, axis=x)
+
+trim_hydraulics = _pivot_tube
+  | add(_ram_body, at=[(-0.10, 0, 0), (0.10, 0, 0)])
+  | add(_ram_rod, at=[(-0.10, 0, 0), (0.10, 0, 0)])
+  | add(_hex_bolt, at=[(-0.20, -0.03, 0.16), (-0.20, -0.03, 0.06), (-0.20, -0.03, -0.04), (0.20, -0.03, 0.16), (0.20, -0.03, 0.06), (0.20, -0.03, -0.04)])
+  | group("jackplate")
+  | mat("chrome_steel", color=(0.92, 0.93, 0.95), metallic=0.96, roughness=0.08)
+
+# Corrugated Rigging Hose curving from transom into cowling front
+rigging_tube = arc_tube(center=(0.08, -0.02, 0.34), rx=0.14, rz=0.11, start=-15, end=125, r=0.026)
+  | rot(0, 0, 90)
+  | group("jackplate")
+  | mat("matte_rubber", color=(0.07, 0.07, 0.08), metallic=0.15, roughness=0.68)
+
+# 2. SCULPTED ANGULAR V8 / V10 COWLING (Multi-station Loft + Intake Louvers)
+_cowl_loft = loft([
+  (0.20, [(-0.16, -0.14), (0.16, -0.14), (0.19, 0.10), (0.13, 0.34), (-0.13, 0.34), (-0.19, 0.10)]),
+  (0.36, [(-0.21, -0.18), (0.21, -0.18), (0.25, 0.12), (0.18, 0.42), (-0.18, 0.42), (-0.25, 0.12)]),
+  (0.60, [(-0.23, -0.16), (0.23, -0.16), (0.26, 0.14), (0.19, 0.46), (-0.19, 0.46), (-0.26, 0.14)]),
+  (0.84, [(-0.20, -0.10), (0.20, -0.10), (0.23, 0.15), (0.16, 0.43), (-0.16, 0.43), (-0.23, 0.15)]),
+  (0.98, [(-0.13, -0.02), (0.13, -0.02), (0.16, 0.16), (0.10, 0.34), (-0.10, 0.34), (-0.16, 0.16)])
+])
+
+# Carve Top-Rear Air Intake Louvers, Side Gill Vents & Cowl Split-Line Seam
+_rear_slot = box(0.22, 0.14, 0.016) | rot(18, 0, 0)
+_side_gill = box(0.12, 0.15, 0.018) | rot(14, 0, 18)
+_side_gill_r = _side_gill | mirror(x)
+_waist_seam = box(0.60, 0.72, 0.010, at=(0, 0.15, 0.35))
+
+cowl_main = _cowl_loft
+  | cut(_rear_slot, at=[(0, 0.40, 0.88), (0, 0.42, 0.83), (0, 0.43, 0.78), (0, 0.44, 0.73), (0, 0.44, 0.68)])
+  | cut(_side_gill, at=[(-0.24, 0.24, 0.76), (-0.25, 0.24, 0.70), (-0.25, 0.24, 0.64), (-0.24, 0.24, 0.58)])
+  | cut(_side_gill_r, at=[(0.24, 0.24, 0.76), (0.25, 0.24, 0.70), (0.25, 0.24, 0.64), (0.24, 0.24, 0.58)])
+  | cut(_waist_seam)
+  | smooth(angle=32)
+  | group("cowling")
+  | mat("mercury_gloss_black", color=(0.03, 0.03, 0.04), metallic=0.72, roughness=0.12)
+
+# Sculpted Crimson Dorsal Racing Slash & Side Racing Badges
+_dorsal_crest = loft([
+  (0.58, [(-0.07, 0.44), (0.07, 0.44), (0.05, 0.48), (-0.05, 0.48)]),
+  (0.84, [(-0.08, 0.41), (0.08, 0.41), (0.06, 0.46), (-0.06, 0.46)]),
+  (0.99, [(-0.06, 0.10), (0.06, 0.10), (0.05, 0.35), (-0.05, 0.35)])
+])
+
+_side_slash_l = box(0.018, 0.34, 0.045, at=(-0.245, 0.14, 0.50)) | rot(16, 0, -6)
+_side_slash_r = _side_slash_l | mirror(x)
+
+cowl_accent = _dorsal_crest
+  | add(_side_slash_l)
+  | add(_side_slash_r)
+  | group("cowling")
+  | mat("motor_accent", color=(0.88, 0.02, 0.0), metallic=0.55, roughness=0.18)
+
+# Brushed Silver Intake Mesh Backing & Cowl Chrome Trim Strip
+cowl_silver_trim = box(0.18, 0.18, 0.24, at=(0, 0.36, 0.76))
+  | add(box(0.014, 0.38, 0.018, at=(-0.248, 0.12, 0.45)) | rot(16, 0, -6))
+  | add(box(0.014, 0.38, 0.018, at=(0.248, 0.12, 0.45)) | rot(16, 0, 6))
+  | group("cowling")
+  | mat("chrome_steel", color=(0.86, 0.87, 0.90), metallic=0.94, roughness=0.14)
+
+# 3. STREAMLINED EXHAUST MIDSECTION & ANTI-VENTILATION PLATE
+_mid_loft = loft([
+  (-0.34, [(-0.07, -0.02), (0.07, -0.02), (0.05, 0.28), (-0.05, 0.28)]),
+  (-0.05, [(-0.10, -0.06), (0.10, -0.06), (0.08, 0.31), (-0.08, 0.31)]),
+  ( 0.22, [(-0.15, -0.11), (0.15, -0.11), (0.12, 0.33), (-0.12, 0.33)])
+])
+
+# Carve Dual Upper Idle-Exhaust Relief Ports in Rear of Midsection
+_exhaust_port = cyl(0.018, 0.14, segs=16, axis=y)
+_cav_plate = extrude2d([(-0.15, -0.06), (0.15, -0.06), (0.11, 0.38), (-0.11, 0.38)], -0.35, -0.325)
+  | bevel(vertical, 0.02)
+_splash_plate = extrude2d([(-0.11, -0.04), (0.11, -0.04), (0.08, 0.28), (-0.08, 0.28)], -0.22, -0.20)
+
+midsection = _mid_loft
+  | add(_cav_plate)
+  | add(_splash_plate)
+  | cut(_exhaust_port, at=[(-0.032, 0.31, 0.11), (0.032, 0.31, 0.11)])
+  | smooth(angle=35)
+  | group("lower_unit")
+  | mat("mercury_gloss_black", color=(0.04, 0.04, 0.05), metallic=0.70, roughness=0.16)
+
+# 4. SPORT MASTER STAINLESS TORPEDO GEARCASE & SWEPT SKEG
+_torpedo_bullet = cone(0.082, 0.014, 0.24, z0=0.0)
+  | add(sphere(0.015, at=(0, 0, 0.238)))
+  | add(cyl(0.082, 0.34, segs=32, z0=-0.32))
+  | rot(90, 0, 0)
+  | move(0, 0.08, -0.45)
+
+_gear_strut = loft([
+  (-0.43, [(-0.042, -0.04), (0.042, -0.04), (0.028, 0.30), (-0.028, 0.30)]),
+  (-0.31, [(-0.062, -0.03), (0.062, -0.03), (0.042, 0.33), (-0.042, 0.33)])
+])
+
+_skeg = loft([
+  (-0.68, [(-0.008, 0.10), (0.008, 0.10), (0.005, 0.30), (-0.005, 0.30)]),
+  (-0.47, [(-0.016, -0.02), (0.016, -0.02), (0.010, 0.32), (-0.010, 0.32)])
+])
+
+_water_pickup = cyl(0.007, 0.08, segs=12, axis=y)
+
+sport_master_gearcase = _torpedo_bullet
+  | add(_gear_strut)
+  | add(_skeg)
+  | cut(_water_pickup, at=[(-0.020, -0.13, -0.46), (0.020, -0.13, -0.46)])
+  | cut(cyl(0.056, 0.14, segs=24, axis=y, at=(0, 0.38, -0.45)))
+  | smooth(angle=38)
+  | group("lower_unit")
+  | mat("brushed_titanium", color=(0.76, 0.78, 0.82), metallic=0.94, roughness=0.14)
