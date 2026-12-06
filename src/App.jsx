@@ -69,9 +69,11 @@ function TelemetryBoot({ onDone }) {
           <span className="w-2 h-2 rounded-full bg-[#A855F7] animate-ping" />
           <ScrambleText text="IGNIÇÃO HIDRODINÂMICA 3D" scrambleOnHover={false} />
         </div>
-        <h1 className="text-5xl sm:text-7xl font-display font-bold tracking-tighter uppercase text-white">
-          FURIUS<span className="text-[#A855F7]">.</span>
-        </h1>
+        <img
+          src="/furius-logo.svg"
+          alt="Furius Barcos"
+          className="h-12 sm:h-16 w-auto mx-auto object-contain drop-shadow-[0_0_26px_rgba(139,92,246,0.48)]"
+        />
         <div className="w-full h-1.5 bg-white/10 overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-[#4A0C6B] via-[#8B5CF6] to-white transition-all duration-75"
@@ -124,6 +126,11 @@ function VipAccessModal({ isOpen, onClose, onRegister }) {
           <X size={20} />
         </button>
         <div>
+          <img
+            src="/furius-logo.svg"
+            alt="Furius Barcos"
+            className="h-5 w-auto object-contain mb-3"
+          />
           <span className="text-[10px] font-mono-tech font-bold tracking-[0.25em] uppercase text-[#A855F7]">
             FURIUS OWNERS CLUB
           </span>
@@ -369,13 +376,15 @@ export default function App() {
               setView('home');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center gap-2.5 text-left group cursor-pointer"
+            className="flex items-center gap-3 text-left group cursor-pointer shrink-0"
           >
-            <span className="text-2xl sm:text-3xl font-display font-bold tracking-tight uppercase text-white">
-              FURIUS<span className="text-[#A855F7]">.</span>
-            </span>
-            <span className="hidden xl:inline-block px-2 py-0.5 rounded bg-white/5 border border-white/15 text-[9px] font-mono-tech uppercase tracking-widest text-zinc-300">
-              STEALTH 3D
+            <img
+              src="/furius-logo.svg"
+              alt="Furius Barcos"
+              className="h-6 sm:h-8 w-auto object-contain drop-shadow-[0_0_16px_rgba(168,85,247,0.35)] transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+            <span className="hidden 2xl:inline-block px-2 py-0.5 rounded bg-white/5 border border-[#8B5CF6]/35 text-[9px] font-mono-tech uppercase tracking-widest text-zinc-300">
+              FORMA 3D
             </span>
           </button>
 
@@ -1081,7 +1090,12 @@ export default function App() {
             <div className="max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 pb-16">
                 <div className="space-y-5">
-                  <span className="text-[11px] font-mono-tech font-bold tracking-[0.3em] uppercase text-[#A855F7]">
+                  <img
+                    src="/furius-logo.svg"
+                    alt="Furius Barcos"
+                    className="h-7 sm:h-8 w-auto object-contain opacity-95"
+                  />
+                  <span className="text-[11px] font-mono-tech font-bold tracking-[0.3em] uppercase text-[#A855F7] block">
                     ATENDIMENTO DIRETO DO ESTALEIRO
                   </span>
                   <SplitKineticHeading
@@ -1164,8 +1178,11 @@ export default function App() {
               </div>
 
               <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] font-mono-tech uppercase text-zinc-500">
-                <span>© 2026 FURIUS BARCOS • ENGENHARIA NAVAL BRASILEIRA.</span>
-                <span>STEALTH 3D WEBGL EDITION</span>
+                <div className="flex items-center gap-3">
+                  <img src="/furius-logo.svg" alt="Furius" className="h-4 w-auto opacity-80" />
+                  <span>© 2026 FURIUS BARCOS • ENGENHARIA NAVAL BRASILEIRA.</span>
+                </div>
+                <span>FORMA 3D CAD & WEBGL EDITION</span>
               </div>
             </div>
           </footer>

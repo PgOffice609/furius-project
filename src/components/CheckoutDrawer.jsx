@@ -85,9 +85,12 @@ export default function CheckoutDrawer({
         {/* Cabeçalho */}
         <div className="p-5 sm:p-6 border-b border-white/10 bg-[#09080E] flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-mono-tech font-bold tracking-[0.25em] uppercase text-[#A855F7]">
-              FURIUS DIRECT COMMERCE
-            </span>
+            <div className="flex items-center gap-2.5 mb-1">
+              <img src="/furius-logo.svg" alt="Furius Barcos" className="h-4 w-auto object-contain" />
+              <span className="text-[10px] font-mono-tech font-bold tracking-[0.22em] uppercase text-[#A855F7]">
+                • DIRECT COMMERCE
+              </span>
+            </div>
             <h3 className="text-xl font-display font-bold uppercase tracking-tight text-white">
               {step === 4
                 ? 'ORDEM REGISTRADA'
