@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { FolderOpen, Maximize2, Minimize2 } from 'lucide-react';
-import { HOTSPOTS_3D } from '../data/furiusData';
+import { DEFAULT_EVA_CONFIG, EVA_COLOR_COMBOS, HOTSPOTS_3D } from '../data/furiusData';
+import { paintEvaDualToneCanvases } from '../utils/evaTextureEngine';
 import { soundFX } from '../utils/soundEngine';
 
 // ============================================================================
@@ -96,36 +97,63 @@ function createProceduralEnvMap(renderer) {
 }
 
 // ============================================================================
-// TEXTURAS PROCEDURAIS PARA OS MATERIAIS DO FORMA GLB (EVA CNC & SONAR UHD)
+// TEXTURAS PBR E PROJEÇÃO UV 90° DO PISO NÁUTICO EVA 8MM CNC
 // ============================================================================
-function createEvaDeckTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d');
+function createEvaMaterialTextures() {
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = 1024;
+  colorCanvas.height = 1024;
 
-  ctx.fillStyle = '#131317';
-  ctx.fillRect(0, 0, 512, 512);
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = 1024;
+  bumpCanvas.height = 1024;
 
-  ctx.strokeStyle = '#050507';
-  ctx.lineWidth = 5;
-  for (let x = 16; x < 512; x += 22) {
-    ctx.beginPath();
-    ctx.moveTo(x, 12);
-    ctx.lineTo(x, 500);
-    ctx.stroke();
+  paintEvaDualToneCanvases(colorCanvas, bumpCanvas, '#C6843E', '#0D0D10', 'planks');
+
+  const colorTex = new THREE.CanvasTexture(colorCanvas);
+  colorTex.colorSpace = THREE.SRGBColorSpace;
+  colorTex.wrapS = THREE.RepeatWrapping;
+  colorTex.wrapT = THREE.RepeatWrapping;
+  colorTex.anisotropy = 8;
+
+  const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+  bumpTex.wrapS = THREE.RepeatWrapping;
+  bumpTex.wrapT = THREE.RepeatWrapping;
+  bumpTex.anisotropy = 4;
+
+  return { colorCanvas, bumpCanvas, colorTex, bumpTex };
+}
+
+function buildEvaGeometryWithWorldUVs(srcGeo) {
+  const geo = srcGeo.index ? srcGeo.toNonIndexed() : srcGeo.clone();
+  geo.computeVertexNormals();
+  const pos = geo.attributes.position;
+  const norm = geo.attributes.normal;
+  const count = pos.count;
+  const uvs = new Float32Array(count * 2);
+  const scale = 1.65;
+
+  for (let i = 0; i < count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const nx = Math.abs(norm.getX(i));
+    const ny = Math.abs(norm.getY(i));
+    const nz = Math.abs(norm.getZ(i));
+
+    if (ny >= nx && ny >= nz) {
+      uvs[i * 2] = x * scale;
+      uvs[i * 2 + 1] = z * scale;
+    } else if (nx >= nz) {
+      uvs[i * 2] = y * scale;
+      uvs[i * 2 + 1] = z * scale;
+    } else {
+      uvs[i * 2] = x * scale;
+      uvs[i * 2 + 1] = y * scale;
+    }
   }
-
-  ctx.strokeStyle = '#8B5CF6';
-  ctx.lineWidth = 7;
-  ctx.strokeRect(14, 14, 484, 484);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 2);
-  tex.anisotropy = 4;
-  return tex;
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  return geo;
 }
 
 function createSonarScreenTexture() {
@@ -168,18 +196,19 @@ function createSonarScreenTexture() {
 }
 
 const CAMERA_PRESETS = {
-  hero:    { pos: [4.95, 2.15, 4.45], target: [0, 0.18, 0.0] },
-  quarter: { pos: [4.75, 2.20, 4.15], target: [0, 0.18, 0.0] },
-  deck:    { pos: [2.25, 2.95, 2.10], target: [0, 0.30, 0.65] },
-  profile: { pos: [5.85, 1.10, 0.0],  target: [0, 0.14, 0.0] },
-  bow:     { pos: [2.45, 1.55, 4.45], target: [0, 0.32, 1.55] },
-  cockpit: { pos: [1.55, 1.75, 1.05], target: [0, 0.45, -0.35] },
-  motor:   { pos: [2.15, 1.25, -4.75],target: [0, 0.35, -3.05] },
-  top:     { pos: [0.05, 6.60, 0.40], target: [0, 0, 0] },
-  xray:    { pos: [4.55, 2.55, 3.25], target: [0, 0.05, 0] },
+  hero:     { pos: [4.95, 2.15, 4.45], target: [0, 0.18, 0.0] },
+  quarter:  { pos: [4.75, 2.20, 4.15], target: [0, 0.18, 0.0] },
+  deck:     { pos: [2.25, 2.95, 2.10], target: [0, 0.30, 0.65] },
+  interior: { pos: [2.05, 2.45, 1.35], target: [0, 0.18, -0.15] },
+  profile:  { pos: [5.85, 1.10, 0.0],  target: [0, 0.14, 0.0] },
+  bow:      { pos: [2.45, 1.55, 4.45], target: [0, 0.32, 1.55] },
+  cockpit:  { pos: [1.55, 1.75, 1.05], target: [0, 0.45, -0.35] },
+  motor:    { pos: [2.15, 1.25, -4.75],target: [0, 0.35, -3.05] },
+  top:      { pos: [0.05, 6.60, 0.40], target: [0, 0, 0] },
+  xray:     { pos: [4.55, 2.55, 3.25], target: [0, 0.05, 0] },
 };
 
-function applyBoatSceneState(refs, { model, hullColor, motor, selectedAccs, envMode }) {
+function applyBoatSceneState(refs, { model, hullColor, motor, evaConfig, selectedAccs, envMode }) {
   if (!refs) return;
 
   const isXray = envMode === 'xray';
@@ -197,6 +226,28 @@ function applyBoatSceneState(refs, { model, hullColor, motor, selectedAccs, envM
 
     refs.sharedAccentMat.color.set(hullColor.accent);
     refs.sharedAccentMat.emissive.set(hullColor.accent);
+  }
+
+  // Atualiza textura bicolor e layout CNC do EVA quando selecionado
+  const effEva = evaConfig || DEFAULT_EVA_CONFIG;
+  const combo =
+    EVA_COLOR_COMBOS.find((c) => c.id === effEva.colorId) || EVA_COLOR_COMBOS[0];
+  const baseHex = effEva.customBaseHex || combo.baseHex;
+  const lineHex = effEva.customLineHex || combo.lineHex;
+  const patternId = effEva.patternId || 'planks';
+  const evaKey = `${baseHex}|${lineHex}|${patternId}`;
+
+  if (refs.evaColorCanvas && refs.lastEvaPaintKey !== evaKey) {
+    paintEvaDualToneCanvases(
+      refs.evaColorCanvas,
+      refs.evaBumpCanvas,
+      baseHex,
+      lineHex,
+      patternId
+    );
+    refs.evaTex.needsUpdate = true;
+    refs.evaBumpTex.needsUpdate = true;
+    refs.lastEvaPaintKey = evaKey;
   }
 
   if (refs.hullWireframe) {
@@ -223,7 +274,24 @@ function applyBoatSceneState(refs, { model, hullColor, motor, selectedAccs, envM
   const accList = selectedAccs || [];
   const g = refs.activeGroups || {};
   if (g.tig_skeleton) g.tig_skeleton.visible = isXray;
-  if (g.eva) g.eva.visible = accList.includes('eva');
+
+  // Visibilidade modular de cada zona do Piso Náutico EVA 8mm (Proa, Cockpit, Popa e Envelopado 90°)
+  const evaMode = effEva.mode || 'none';
+  const evaZones = effEva.zones || [];
+  const showBow = !isXray && (evaMode === 'wrapped' || (evaMode === 'surfaces' && evaZones.includes('bow')));
+  const showCockpit =
+    !isXray && (evaMode === 'wrapped' || (evaMode === 'surfaces' && evaZones.includes('cockpit')));
+  const showStern =
+    !isXray && (evaMode === 'wrapped' || (evaMode === 'surfaces' && evaZones.includes('stern')));
+  const showWrapped = !isXray && evaMode === 'wrapped';
+
+  if (g.eva_bow) g.eva_bow.visible = showBow;
+  if (g.eva_bow_hatches) g.eva_bow_hatches.visible = showBow;
+  if (g.eva_cockpit) g.eva_cockpit.visible = showCockpit;
+  if (g.eva_stern) g.eva_stern.visible = showStern;
+  if (g.eva_stern_hatches) g.eva_stern_hatches.visible = showStern;
+  if (g.eva_wrapped) g.eva_wrapped.visible = showWrapped;
+
   if (g.sonar_extra) g.sonar_extra.visible = accList.includes('sonar');
   if (g.trolling) g.trolling.visible = accList.includes('trolling');
   if (g.audio) g.audio.visible = accList.includes('audio');
@@ -240,7 +308,8 @@ export default function BoatScene3D({
   model,
   hullColor,
   motor,
-  selectedAccs = ['eva', 'sonar', 'led'],
+  evaConfig = DEFAULT_EVA_CONFIG,
+  selectedAccs = ['sonar', 'led'],
   cameraPreset = 'quarter',
   envMode = 'ocean',
   throttle = 28,
@@ -268,6 +337,7 @@ export default function BoatScene3D({
     model,
     hullColor,
     motor,
+    evaConfig,
     selectedAccs,
     cameraPreset,
     envMode,
@@ -281,6 +351,7 @@ export default function BoatScene3D({
       model,
       hullColor,
       motor,
+      evaConfig,
       selectedAccs,
       cameraPreset,
       envMode,
@@ -292,6 +363,7 @@ export default function BoatScene3D({
     model,
     hullColor,
     motor,
+    evaConfig,
     selectedAccs,
     cameraPreset,
     envMode,
@@ -480,7 +552,12 @@ export default function BoatScene3D({
     scene.add(showroomGroup);
 
     // Materiais PBR Compartilhados aplicados aos meshes carregados do Forma (.glb)
-    const evaTex = createEvaDeckTexture();
+    const {
+      colorCanvas: evaColorCanvas,
+      bumpCanvas: evaBumpCanvas,
+      colorTex: evaTex,
+      bumpTex: evaBumpTex,
+    } = createEvaMaterialTextures();
     const sonarTex = createSonarScreenTexture();
 
     const sharedHullMat = new THREE.MeshPhysicalMaterial({
@@ -521,8 +598,11 @@ export default function BoatScene3D({
     });
     const sharedEvaMat = new THREE.MeshStandardMaterial({
       map: evaTex,
-      roughness: 0.76,
-      metalness: 0.08,
+      bumpMap: evaBumpTex,
+      bumpScale: 0.022,
+      roughness: 0.82,
+      metalness: 0.04,
+      side: THREE.DoubleSide,
     });
     const sharedSonarMat = new THREE.MeshStandardMaterial({
       map: sonarTex,
@@ -650,6 +730,11 @@ export default function BoatScene3D({
       sharedChromeMat,
       sharedHatchMat,
       sharedEvaMat,
+      evaColorCanvas,
+      evaBumpCanvas,
+      evaTex,
+      evaBumpTex,
+      lastEvaPaintKey: '',
       sharedSonarMat,
       sharedMotorAccentMat,
       motorAnchor,
@@ -749,13 +834,25 @@ export default function BoatScene3D({
         boatRoot.rotation.x = THREE.MathUtils.lerp(boatRoot.rotation.x, 0, 0.1);
       }
 
-      // Animação Interativa de Abertura das Tampas Forma 3D (Inspeção de Paióis & Viveiros!)
-      const hatchesGrp = sceneRefs.current?.activeGroups?.hatches;
+      // Animação Interativa de Abertura das Tampas Forma 3D + Placas de EVA coladas nas tampas!
+      const actGroups = sceneRefs.current?.activeGroups;
+      const hatchesGrp = actGroups?.hatches;
       if (hatchesGrp) {
         const targetLift = st.hatchesOpen ? 0.24 : 0.0;
         const targetTilt = st.hatchesOpen ? -0.06 : 0.0;
-        hatchesGrp.position.y = THREE.MathUtils.lerp(hatchesGrp.position.y, targetLift, 0.12);
-        hatchesGrp.rotation.x = THREE.MathUtils.lerp(hatchesGrp.rotation.x, targetTilt, 0.12);
+        const nextY = THREE.MathUtils.lerp(hatchesGrp.position.y, targetLift, 0.12);
+        const nextRx = THREE.MathUtils.lerp(hatchesGrp.rotation.x, targetTilt, 0.12);
+        hatchesGrp.position.y = nextY;
+        hatchesGrp.rotation.x = nextRx;
+
+        if (actGroups.eva_bow_hatches) {
+          actGroups.eva_bow_hatches.position.y = nextY;
+          actGroups.eva_bow_hatches.rotation.x = nextRx;
+        }
+        if (actGroups.eva_stern_hatches) {
+          actGroups.eva_stern_hatches.position.y = nextY;
+          actGroups.eva_stern_hatches.rotation.x = nextRx;
+        }
       }
 
       // Rotação da Hélice 4 Pás Forma 3D
@@ -861,6 +958,7 @@ export default function BoatScene3D({
       if (container.contains(dom)) container.removeChild(dom);
       envMap.dispose();
       evaTex.dispose();
+      evaBumpTex.dispose();
       sonarTex.dispose();
       oceanGeo.dispose();
       oceanMat.dispose();
@@ -899,7 +997,12 @@ export default function BoatScene3D({
               'hatches',
               'seat_bases',
               'cockpit',
-              'eva',
+              'eva_bow',
+              'eva_bow_hatches',
+              'eva_cockpit',
+              'eva_stern',
+              'eva_stern_hatches',
+              'eva_wrapped',
               'sonar_extra',
               'trolling',
               'audio',
@@ -924,6 +1027,7 @@ export default function BoatScene3D({
           } else if (mName === 'hatch_aluminum') {
             node.material = refs.sharedHatchMat;
           } else if (mName === 'eva_foam') {
+            node.geometry = buildEvaGeometryWithWorldUVs(node.geometry);
             node.material = refs.sharedEvaMat;
           } else if (mName === 'sonar_screen') {
             node.material = refs.sharedSonarMat;
@@ -955,16 +1059,17 @@ export default function BoatScene3D({
     };
   }, [model?.glbPath]);
 
-  // Atualiza materiais e opcionais em tempo real sem recarregar o .glb
+  // Atualiza materiais, piso EVA bicolor e opcionais em tempo real sem recarregar o .glb
   useEffect(() => {
     applyBoatSceneState(sceneRefs.current, {
       model,
       hullColor,
       motor,
+      evaConfig,
       selectedAccs,
       envMode,
     });
-  }, [model, hullColor, motor, selectedAccs, envMode]);
+  }, [model, hullColor, motor, evaConfig, selectedAccs, envMode]);
 
   useEffect(() => {
     const dom = mountRef.current?.querySelector('canvas');

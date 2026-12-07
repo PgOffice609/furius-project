@@ -1,30 +1,72 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowUpRight, Check, Cpu, Gauge, Layers, RotateCcw, ShieldCheck, Sparkles, Waves
+  ArrowUpRight, Check, Cpu, Gauge, Grid, Layers, Palette, RotateCcw, ShieldCheck, Sparkles, Waves
 } from 'lucide-react';
 import BoatScene3D from './BoatScene3D';
+import { paintEvaDualToneCanvases } from '../utils/evaTextureEngine';
 import {
   MagneticButton, ScrambleText, SpeedTachometerHUD, SplitKineticHeading
 } from './KineticTypography';
 import {
-  ACCESSORIES, BOAT_MODELS, formatBRL, HULL_COLORS, MOTOR_OPTIONS
+  ACCESSORIES,
+  BOAT_MODELS,
+  calcEvaPrice,
+  DEFAULT_EVA_CONFIG,
+  describeEvaConfig,
+  EVA_COLOR_COMBOS,
+  EVA_INSTALL_MODES,
+  EVA_LINE_PATTERNS,
+  EVA_SURFACE_ZONES,
+  formatBRL,
+  HULL_COLORS,
+  MOTOR_OPTIONS,
 } from '../data/furiusData';
 import { soundFX } from '../utils/soundEngine';
 
+export function EvaLiveSwatch({ baseHex, lineHex, patternId, className = '' }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    paintEvaDualToneCanvases(el, null, baseHex, lineHex, patternId);
+  }, [baseHex, lineHex, patternId]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={256}
+      height={256}
+      className={`rounded-xl border border-white/20 shadow-inner object-cover ${className}`}
+    />
+  );
+}
+
 const CAM_BUTTONS = [
-  { id: 'quarter', label: '3/4 Naval' },
-  { id: 'deck',    label: 'Tampas & Bancos' },
-  { id: 'profile', label: 'Perfil Casco' },
-  { id: 'bow',     label: 'Proa & GPS' },
-  { id: 'cockpit', label: 'Cockpit 16"' },
-  { id: 'motor',   label: 'Motor Mercury' },
-  { id: 'top',     label: 'Vista Aérea' },
+  { id: 'quarter',  label: '3/4 Naval' },
+  { id: 'interior', label: 'Piso EVA & 90°' },
+  { id: 'deck',     label: 'Tampas & Bancos' },
+  { id: 'profile',  label: 'Perfil Casco' },
+  { id: 'bow',      label: 'Proa & GPS' },
+  { id: 'cockpit',  label: 'Cockpit 16"' },
+  { id: 'motor',    label: 'Motor Mercury' },
+  { id: 'top',      label: 'Vista Aérea' },
 ];
 
 const ENV_MODES = [
   { id: 'ocean',    label: 'Mar Aberto CFD', icon: Waves },
   { id: 'showroom', label: 'Showroom Black', icon: Sparkles },
   { id: 'xray',     label: 'Raio-X Solda TIG', icon: Layers },
+];
+
+const SURFACE_PRESETS = [
+  { label: 'Só Proa',          zones: ['bow'],                      cam: 'bow' },
+  { label: 'Só Cockpit',       zones: ['cockpit'],                  cam: 'interior' },
+  { label: 'Só Popa',          zones: ['stern'],                    cam: 'interior' },
+  { label: 'Proa + Popa',      zones: ['bow', 'stern'],             cam: 'interior' },
+  { label: 'Proa + Cockpit',   zones: ['bow', 'cockpit'],           cam: 'interior' },
+  { label: 'Cockpit + Popa',   zones: ['cockpit', 'stern'],         cam: 'interior' },
+  { label: 'Todas Superfícies',zones: ['bow', 'cockpit', 'stern'],  cam: 'interior' },
 ];
 
 export default function StudioConfigurator3D({
@@ -34,7 +76,8 @@ export default function StudioConfigurator3D({
 }) {
   const [colorId, setColorId] = useState('furius');
   const [motorId, setMotorId] = useState('m200');
-  const [selectedAccs, setSelectedAccs] = useState(['eva', 'sonar', 'led']);
+  const [evaConfig, setEvaConfig] = useState(DEFAULT_EVA_CONFIG);
+  const [selectedAccs, setSelectedAccs] = useState(['sonar', 'led']);
   const [cameraPreset, setCameraPreset] = useState('quarter');
   const [envMode, setEnvMode] = useState('ocean');
   const [throttle, setThrottle] = useState(34);
@@ -45,6 +88,13 @@ export default function StudioConfigurator3D({
   const model = BOAT_MODELS.find((m) => m.id === selectedModelId) || BOAT_MODELS[0];
   const hullColor = HULL_COLORS.find((c) => c.id === colorId) || HULL_COLORS[0];
   const motor = MOTOR_OPTIONS.find((m) => m.id === motorId) || MOTOR_OPTIONS[2];
+
+  const activeCombo =
+    EVA_COLOR_COMBOS.find((c) => c.id === evaConfig.colorId) || EVA_COLOR_COMBOS[0];
+  const effectiveEvaBase = evaConfig.customBaseHex || activeCombo.baseHex;
+  const effectiveEvaLine = evaConfig.customLineHex || activeCombo.lineHex;
+  const activePattern =
+    EVA_LINE_PATTERNS.find((p) => p.id === evaConfig.patternId) || EVA_LINE_PATTERNS[0];
 
   const toggleAccessory = (id) => {
     soundFX.playTick();
@@ -57,11 +107,30 @@ export default function StudioConfigurator3D({
     });
   };
 
+  const toggleSurfaceZone = (zoneId) => {
+    soundFX.playTick();
+    if (envMode === 'xray') setEnvMode('ocean');
+    setEvaConfig((prev) => {
+      const baseZones = prev.mode === 'surfaces' ? prev.zones : [];
+      const exists = baseZones.includes(zoneId);
+      const nextZones = exists
+        ? baseZones.filter((z) => z !== zoneId)
+        : [...baseZones, zoneId];
+
+      if (nextZones.length === 0) {
+        return { ...prev, mode: 'none', zones: [] };
+      }
+      return { ...prev, mode: 'surfaces', zones: nextZones };
+    });
+    setCameraPreset(zoneId === 'bow' ? 'bow' : 'interior');
+  };
+
+  const evaPrice = calcEvaPrice(evaConfig);
   const accsTotal = ACCESSORIES.filter((a) => selectedAccs.includes(a.id)).reduce(
     (sum, a) => sum + a.price,
     0
   );
-  const totalPrice = model.basePrice + hullColor.price + motor.price + accsTotal;
+  const totalPrice = model.basePrice + hullColor.price + motor.price + evaPrice + accsTotal;
 
   const downPayment = Math.round(totalPrice * 0.3);
   const financedBalance = totalPrice - downPayment;
@@ -86,13 +155,16 @@ export default function StudioConfigurator3D({
   const handleAddOrder = () => {
     soundFX.playConfirm();
     const accNames = ACCESSORIES.filter((a) => selectedAccs.includes(a.id)).map((a) => a.name);
+    const evaDesc = describeEvaConfig(evaConfig);
+    const detailParts = [motor.shortName, evaDesc, ...accNames].filter(Boolean);
+
     onAddConfiguredToCart({
-      id: `${model.id}-${hullColor.id}-${motor.id}-${selectedAccs.slice().sort().join('_')}`,
+      id: `${model.id}-${hullColor.id}-${motor.id}-${evaConfig.mode}-${evaConfig.zones.join('')}-${evaConfig.colorId}-${evaConfig.patternId}-${selectedAccs.slice().sort().join('_')}`,
       category: 'Embarcação Configurada 3D',
       name: `${model.name} — ${hullColor.name}`,
       price: totalPrice,
       image: model.image,
-      customDetails: `${motor.shortName}${accNames.length ? ' • ' + accNames.join(' • ') : ''}`,
+      customDetails: detailParts.join(' • '),
     });
   };
 
@@ -110,7 +182,7 @@ export default function StudioConfigurator3D({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div>
             <span className="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold tracking-[0.28em] uppercase text-[#A855F7]">
-              <Cpu size={14} /> <ScrambleText text="FURIUS 3D STUDIO • FORMA CAD B-REP + WEBGL" />
+              <Cpu size={14} /> <ScrambleText text="FURIUS 3D STUDIO • FORMA CAD B-REP + PISOS EVA CNC" />
             </span>
             <SplitKineticHeading
               text="CONSTRUA & PILOTE SEU FURIUS EM 3D"
@@ -159,6 +231,22 @@ export default function StudioConfigurator3D({
                     • {hullColor.name}
                   </span>
                 </div>
+
+                {evaConfig.mode !== 'none' && (
+                  <div className="hidden md:flex glass-panel px-3 py-2 rounded-lg items-center gap-2">
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border border-white/40 shrink-0"
+                      style={{
+                        background: `linear-gradient(135deg, ${effectiveEvaBase} 50%, ${effectiveEvaLine} 50%)`,
+                      }}
+                    />
+                    <span className="text-[10px] font-mono-tech font-bold uppercase text-zinc-200">
+                      {evaConfig.mode === 'wrapped'
+                        ? 'EVA ENVELOPADO 90°'
+                        : `EVA: ${evaConfig.zones.map((z) => (z === 'bow' ? 'PROA' : z === 'cockpit' ? 'COCKPIT' : 'POPA')).join('+')}`}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {activeHotspot && (
@@ -188,6 +276,7 @@ export default function StudioConfigurator3D({
                 model={model}
                 hullColor={hullColor}
                 motor={motor}
+                evaConfig={evaConfig}
                 selectedAccs={selectedAccs}
                 cameraPreset={cameraPreset}
                 envMode={envMode}
@@ -235,7 +324,7 @@ export default function StudioConfigurator3D({
               </div>
             </div>
 
-            {/* Simulador de Aceleração com Tacômetro Curvo Redline */}
+            {/* Simulador de Aceleração com Tacômetro Curvo Overdrive */}
             <div className="glass-panel rounded-2xl p-5 border border-white/10">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                 <div className="flex items-center gap-3">
@@ -274,19 +363,22 @@ export default function StudioConfigurator3D({
               <div className="flex justify-between text-[10px] font-mono-tech text-zinc-500 mt-2 uppercase">
                 <span>0% Marcha Lenta</span>
                 <span>50% Cruzeiro Stepped-V</span>
-                <span className="text-[#A855F7] font-bold">100% Overdrive Racing ({model.specs.topSpeed})</span>
+                <span className="text-[#A855F7] font-bold">
+                  100% Overdrive Racing ({model.specs.topSpeed})
+                </span>
               </div>
             </div>
           </div>
 
           {/* PAINEL DE ENGENHARIA & COMPRA */}
           <div className="xl:col-span-5 bg-[#09080E] border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-7 space-y-6 shadow-2xl">
-            <div className="grid grid-cols-4 gap-1.5 p-1.5 rounded-xl bg-[#000000] border border-white/10">
+            <div className="grid grid-cols-5 gap-1 p-1.5 rounded-xl bg-[#000000] border border-white/10">
               {[
                 { id: 'hull',  label: '01 Casco' },
                 { id: 'paint', label: '02 Pintura' },
-                { id: 'motor', label: '03 Mercury' },
-                { id: 'packs', label: '04 Packs' },
+                { id: 'eva',   label: '03 Piso EVA' },
+                { id: 'motor', label: '04 Mercury' },
+                { id: 'packs', label: '05 Packs' },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -296,8 +388,12 @@ export default function StudioConfigurator3D({
                     setActiveStepTab(tab.id);
                     if (tab.id === 'motor') setCameraPreset('motor');
                     if (tab.id === 'hull') setCameraPreset('quarter');
+                    if (tab.id === 'eva') {
+                      if (envMode === 'xray') setEnvMode('ocean');
+                      setCameraPreset('interior');
+                    }
                   }}
-                  className={`py-2.5 px-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-wider transition-all ${
+                  className={`py-2.5 px-1.5 rounded-lg text-[10px] sm:text-[11px] font-display font-bold uppercase tracking-wider transition-all ${
                     activeStepTab === tab.id
                       ? 'bg-furius-brand text-white shadow-md'
                       : 'text-zinc-400 hover:text-white'
@@ -316,7 +412,7 @@ export default function StudioConfigurator3D({
                   </span>
                   <span className="text-[11px] font-mono-tech text-white">{model.specs.length}</span>
                 </div>
-                <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
+                <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
                   {BOAT_MODELS.map((m) => {
                     const isSel = m.id === model.id;
                     return (
@@ -403,12 +499,338 @@ export default function StudioConfigurator3D({
               </div>
             )}
 
+            {/* ============================================================== */}
+            {/* ABA 03: SISTEMA COMPLETO DE PISOS NÁUTICOS EVA 8MM CNC         */}
+            {/* ============================================================== */}
+            {activeStepTab === 'eva' && (
+              <div className="space-y-4 max-h-[430px] overflow-y-auto pr-1.5">
+                {/* Macro Amostra CNC Ao Vivo */}
+                <div className="p-3.5 rounded-xl bg-[#000000] border border-[#8B5CF6]/40 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <EvaLiveSwatch
+                      baseHex={effectiveEvaBase}
+                      lineHex={effectiveEvaLine}
+                      patternId={evaConfig.patternId}
+                      className="w-14 h-14 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <span className="text-[9px] font-mono-tech font-bold uppercase tracking-widest text-[#A855F7] block">
+                        AMOSTRA MACRO CNC 8MM
+                      </span>
+                      <p className="text-xs font-display font-bold uppercase text-white truncate">
+                        {evaConfig.customBaseHex ? 'Dupla Personalizada' : activeCombo.name}
+                      </p>
+                      <p className="text-[10px] font-mono-tech text-zinc-400 truncate">
+                        {activePattern.name}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="text-xs font-mono-tech font-bold text-[#A855F7] block">
+                      {evaPrice === 0 ? 'Série' : `+ ${formatBRL(evaPrice)}`}
+                    </span>
+                    <span className="text-[9px] font-mono-tech uppercase text-zinc-400">
+                      {evaConfig.mode === 'wrapped'
+                        ? 'Envelopado 90°'
+                        : evaConfig.mode === 'surfaces'
+                        ? `${evaConfig.zones.length} área(s)`
+                        : 'Alumínio'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* 1. Modalidade: Sem EVA / Superfícies / Envelopado 90° */}
+                <div className="space-y-2">
+                  <span className="text-[11px] font-mono-tech uppercase tracking-widest text-zinc-400 block">
+                    1. Cobertura da Instalação (Superfícies vs Envelopado 90°)
+                  </span>
+                  <div className="space-y-2">
+                    {EVA_INSTALL_MODES.map((m) => {
+                      const isSel = evaConfig.mode === m.id;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            soundFX.playWhoosh();
+                            if (envMode === 'xray') setEnvMode('ocean');
+                            setCameraPreset('interior');
+                            setEvaConfig((prev) => ({
+                              ...prev,
+                              mode: m.id,
+                              zones:
+                                m.id === 'none'
+                                  ? []
+                                  : prev.zones.length > 0
+                                  ? prev.zones
+                                  : ['bow', 'cockpit', 'stern'],
+                            }));
+                          }}
+                          className={`w-full p-3 rounded-xl border text-left transition-all ${
+                            isSel
+                              ? 'bg-zinc-900 border-[#8B5CF6] shadow-md shadow-[#7C3AED]/15'
+                              : 'bg-[#050507] border-white/10 hover:border-white/30'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-display font-bold uppercase text-white">
+                                {m.name}
+                              </span>
+                              <span
+                                className={`px-1.5 py-0.5 rounded text-[9px] font-mono-tech font-bold uppercase ${
+                                  m.id === 'wrapped'
+                                    ? 'bg-furius-brand text-white'
+                                    : 'bg-white/10 text-zinc-300'
+                                }`}
+                              >
+                                {m.badge}
+                              </span>
+                            </div>
+                            {m.fixedPrice ? (
+                              <span className="text-xs font-mono-tech font-bold text-[#A855F7] shrink-0">
+                                +{formatBRL(m.fixedPrice)}
+                              </span>
+                            ) : m.id === 'none' ? (
+                              <span className="text-[11px] font-mono-tech text-zinc-400 shrink-0">
+                                R$ 0
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="text-[11px] text-zinc-400 mt-1 leading-snug">{m.desc}</p>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Seletor Modular de Superfícies (Só Proa, Só Cockpit, Só Popa ou Ambos!) */}
+                  {evaConfig.mode === 'surfaces' && (
+                    <div className="p-3.5 rounded-xl bg-[#040307] border border-white/15 space-y-3 mt-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono-tech font-bold uppercase text-[#A855F7]">
+                          Selecione as Superfícies (1, 2 ou Todas):
+                        </span>
+                        <span className="text-[10px] font-mono-tech text-zinc-400">
+                          Combo 3 Áreas = {formatBRL(8900)}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2">
+                        {EVA_SURFACE_ZONES.map((z) => {
+                          const active = evaConfig.zones.includes(z.id);
+                          return (
+                            <button
+                              key={z.id}
+                              type="button"
+                              onClick={() => toggleSurfaceZone(z.id)}
+                              className={`p-2.5 rounded-lg border text-left transition-all ${
+                                active
+                                  ? 'bg-[#4A0C6B]/40 border-[#A855F7] text-white'
+                                  : 'bg-[#09080E] border-white/10 text-zinc-400 hover:text-white'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-display font-bold uppercase">
+                                  {z.name}
+                                </span>
+                                {active && <Check size={13} className="text-[#A855F7]" />}
+                              </div>
+                              <span className="text-[10px] font-mono-tech text-zinc-300 block mt-0.5">
+                                +{formatBRL(z.price)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {SURFACE_PRESETS.map((preset) => {
+                          const isExact =
+                            evaConfig.zones.length === preset.zones.length &&
+                            preset.zones.every((z) => evaConfig.zones.includes(z));
+                          return (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              onClick={() => {
+                                soundFX.playTick();
+                                setEvaConfig((prev) => ({
+                                  ...prev,
+                                  mode: 'surfaces',
+                                  zones: preset.zones,
+                                }));
+                                setCameraPreset(preset.cam);
+                              }}
+                              className={`px-2.5 py-1 rounded text-[10px] font-mono-tech font-bold uppercase border transition-colors ${
+                                isExact
+                                  ? 'bg-furius-brand text-white border-[#A855F7]'
+                                  : 'bg-white/5 text-zinc-300 border-white/10 hover:border-white/30'
+                              }`}
+                            >
+                              {preset.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Detalhamento Técnico quando Envelopado 90° está Ativo */}
+                  {evaConfig.mode === 'wrapped' && (
+                    <div className="p-3 rounded-xl bg-[#4A0C6B]/20 border border-[#8B5CF6]/40 grid grid-cols-2 gap-2 text-[10px] font-mono-tech text-zinc-200">
+                      <span>✓ Proa, Cockpit & Popa</span>
+                      <span>✓ Paredes Laterais Internas</span>
+                      <span>✓ Junção 90° Parede c/ Piso</span>
+                      <span>✓ Corrimões & Bordas 360°</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* 2. Layout das Linhas Fresadas CNC */}
+                {evaConfig.mode !== 'none' && (
+                  <div className="space-y-2 pt-2 border-t border-white/10">
+                    <span className="text-[11px] font-mono-tech uppercase tracking-widest text-zinc-400 flex items-center gap-1.5">
+                      <Grid size={13} className="text-[#A855F7]" /> 2. Layout das Linhas CNC no Piso
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {EVA_LINE_PATTERNS.map((pat) => {
+                        const isSel = evaConfig.patternId === pat.id;
+                        return (
+                          <button
+                            key={pat.id}
+                            type="button"
+                            onClick={() => {
+                              soundFX.playTick();
+                              setEvaConfig((prev) => ({ ...prev, patternId: pat.id }));
+                            }}
+                            className={`p-2.5 rounded-xl border text-left transition-all ${
+                              isSel
+                                ? 'bg-zinc-900 border-[#8B5CF6]'
+                                : 'bg-[#050507] border-white/10 hover:border-white/30'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="text-xs font-display font-bold uppercase text-white">
+                                {pat.shortName}
+                              </span>
+                              {isSel && <Check size={14} className="text-[#A855F7]" />}
+                            </div>
+                            <p className="text-[10px] text-zinc-400 mt-0.5 leading-snug">
+                              {pat.desc}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* 3. Combinações de Duas Cores (Base + Linha CNC) */}
+                {evaConfig.mode !== 'none' && (
+                  <div className="space-y-2.5 pt-2 border-t border-white/10">
+                    <span className="text-[11px] font-mono-tech uppercase tracking-widest text-zinc-400 flex items-center gap-1.5">
+                      <Palette size={13} className="text-[#A855F7]" /> 3. Dupla de Cores (Topo EVA + Linha CNC)
+                    </span>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {EVA_COLOR_COMBOS.map((combo) => {
+                        const isSel =
+                          !evaConfig.customBaseHex && evaConfig.colorId === combo.id;
+                        return (
+                          <button
+                            key={combo.id}
+                            type="button"
+                            onClick={() => {
+                              soundFX.playTick();
+                              setEvaConfig((prev) => ({
+                                ...prev,
+                                colorId: combo.id,
+                                customBaseHex: null,
+                                customLineHex: null,
+                              }));
+                            }}
+                            className={`p-2.5 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${
+                              isSel
+                                ? 'bg-zinc-900 border-[#8B5CF6]'
+                                : 'bg-[#050507] border-white/10 hover:border-white/30'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className="w-7 h-7 rounded-full border-2 border-white/35 shrink-0 shadow-inner"
+                                style={{
+                                  background: `linear-gradient(135deg, ${combo.baseHex} 50%, ${combo.lineHex} 50%)`,
+                                }}
+                              />
+                              <div className="min-w-0">
+                                <p className="text-[11px] font-display font-bold uppercase text-white truncate">
+                                  {combo.name}
+                                </p>
+                                <p className="text-[9px] font-mono-tech text-zinc-400 uppercase">
+                                  {combo.tag}
+                                </p>
+                              </div>
+                            </div>
+                            {isSel && <Check size={14} className="text-[#A855F7] shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Mistura Livre Personalizada de 2 Cores */}
+                    <div className="p-3 rounded-xl bg-[#040307] border border-white/15 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <span className="text-[10px] font-mono-tech font-bold uppercase text-white block">
+                          Criar Sua Própria Dupla Bicolor
+                        </span>
+                        <span className="text-[10px] text-zinc-400">
+                          Escolha qualquer cor de topo e de friso CNC
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <label className="flex items-center gap-1.5 text-[10px] font-mono-tech uppercase text-zinc-300 cursor-pointer">
+                          <span>Topo</span>
+                          <input
+                            type="color"
+                            value={effectiveEvaBase}
+                            onChange={(e) =>
+                              setEvaConfig((prev) => ({
+                                ...prev,
+                                customBaseHex: e.target.value,
+                                customLineHex: prev.customLineHex || effectiveEvaLine,
+                              }))
+                            }
+                            className="w-7 h-7 rounded bg-transparent border border-white/25 cursor-pointer"
+                          />
+                        </label>
+                        <label className="flex items-center gap-1.5 text-[10px] font-mono-tech uppercase text-zinc-300 cursor-pointer">
+                          <span>Linha</span>
+                          <input
+                            type="color"
+                            value={effectiveEvaLine}
+                            onChange={(e) =>
+                              setEvaConfig((prev) => ({
+                                ...prev,
+                                customBaseHex: prev.customBaseHex || effectiveEvaBase,
+                                customLineHex: e.target.value,
+                              }))
+                            }
+                            className="w-7 h-7 rounded bg-transparent border border-white/25 cursor-pointer"
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {activeStepTab === 'motor' && (
               <div className="space-y-3">
                 <span className="text-xs font-mono-tech uppercase tracking-widest text-zinc-400 block">
                   Propulsão Oficial Mercury Marine
                 </span>
-                <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
+                <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
                   {MOTOR_OPTIONS.map((opt) => {
                     const isSel = opt.id === motor.id;
                     return (
@@ -452,7 +874,7 @@ export default function StudioConfigurator3D({
                 <span className="text-xs font-mono-tech uppercase tracking-widest text-zinc-400 block">
                   Equipamentos (Visíveis em Tempo Real no Barco 3D)
                 </span>
-                <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
+                <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
                   {ACCESSORIES.map((acc) => {
                     const active = selectedAccs.includes(acc.id);
                     return (

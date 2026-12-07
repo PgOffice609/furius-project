@@ -9,7 +9,7 @@ import {
 import BoatScene3D from './components/BoatScene3D';
 import TiltCard3D from './components/TiltCard3D';
 import ScrollStory3D from './components/ScrollStory3D';
-import StudioConfigurator3D from './components/StudioConfigurator3D';
+import StudioConfigurator3D, { EvaLiveSwatch } from './components/StudioConfigurator3D';
 import CheckoutDrawer from './components/CheckoutDrawer';
 import { CompareModal, SpecModal3D } from './components/SpecAndCompareModals';
 import {
@@ -20,7 +20,16 @@ import {
   VelocityScrollRibbon,
 } from './components/KineticTypography';
 import {
-  ACCESSORIES, BOAT_MODELS, formatBRL, HULL_COLORS, MOTOR_OPTIONS
+  ACCESSORIES,
+  BOAT_MODELS,
+  calcEvaPrice,
+  describeEvaConfig,
+  EVA_COLOR_COMBOS,
+  EVA_LINE_PATTERNS,
+  EVA_SURFACE_ZONES,
+  formatBRL,
+  HULL_COLORS,
+  MOTOR_OPTIONS,
 } from './data/furiusData';
 import { soundFX } from './utils/soundEngine';
 
@@ -179,7 +188,256 @@ function VipAccessModal({ isOpen, onClose, onRegister }) {
 }
 
 // ============================================================================
-// APLICAÇÃO PRINCIPAL FURIUS BARCOS — RADICAL BLACK, GRAY, WHITE & RED
+// CONFIGURADOR RÁPIDO DE KIT PISO NÁUTICO EVA CNC PARA A LOJA OFICIAL
+// ============================================================================
+function StoreEvaKitSection({ onAddKit, onOpenIn3D }) {
+  const [boatId, setBoatId] = useState('makinus-630');
+  const [evaCfg, setEvaCfg] = useState({
+    mode: 'wrapped',
+    zones: ['bow', 'cockpit', 'stern'],
+    colorId: 'ocre-preto',
+    patternId: 'chevron',
+    customBaseHex: null,
+    customLineHex: null,
+  });
+
+  const targetBoat = BOAT_MODELS.find((b) => b.id === boatId) || BOAT_MODELS[0];
+  const combo = EVA_COLOR_COMBOS.find((c) => c.id === evaCfg.colorId) || EVA_COLOR_COMBOS[0];
+  const baseHex = evaCfg.customBaseHex || combo.baseHex;
+  const lineHex = evaCfg.customLineHex || combo.lineHex;
+  const kitPrice = calcEvaPrice(evaCfg);
+  const kitDesc = describeEvaConfig(evaCfg);
+
+  const toggleZone = (zId) => {
+    soundFX.playTick();
+    setEvaCfg((prev) => {
+      const curr = prev.mode === 'surfaces' ? prev.zones : [];
+      const next = curr.includes(zId) ? curr.filter((x) => x !== zId) : [...curr, zId];
+      if (next.length === 0) return prev;
+      return { ...prev, mode: 'surfaces', zones: next };
+    });
+  };
+
+  return (
+    <section className="space-y-6 pt-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <h2 className="text-2xl font-display font-bold uppercase text-white flex items-center gap-2.5">
+          <Layers size={20} className="text-[#A855F7]" /> Kits de Piso Náutico EVA 8mm CNC Sob Medida
+        </h2>
+        <button
+          type="button"
+          onClick={() => onOpenIn3D(boatId)}
+          className="text-xs font-mono-tech font-bold uppercase text-[#A855F7] hover:text-white transition-colors cursor-pointer"
+        >
+          Visualizar no Barco 3D →
+        </button>
+      </div>
+
+      <div className="rounded-2xl bg-[#09080E] border border-white/15 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-4 space-y-4">
+          <EvaLiveSwatch
+            baseHex={baseHex}
+            lineHex={lineHex}
+            patternId={evaCfg.patternId}
+            className="w-full h-56"
+          />
+          <div className="p-4 rounded-xl bg-[#000000] border border-white/10 space-y-2">
+            <span className="text-[10px] font-mono-tech uppercase text-[#A855F7] font-bold block">
+              ESPECIFICAÇÃO DO KIT FRESADO CNC
+            </span>
+            <p className="text-xs text-zinc-300 leading-relaxed">{kitDesc}</p>
+            <div className="pt-2 border-t border-white/10 flex items-baseline justify-between">
+              <span className="text-[10px] font-mono-tech uppercase text-zinc-400">
+                Kit Sob Medida ({targetBoat.name.replace('FURIUS ', '')})
+              </span>
+              <span className="text-2xl font-display font-bold text-white">
+                {formatBRL(kitPrice)}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              onAddKit({
+                id: `eva-kit-${boatId}-${evaCfg.mode}-${evaCfg.zones.join('')}-${evaCfg.colorId}-${evaCfg.patternId}`,
+                category: 'Piso Náutico EVA 8mm CNC',
+                name: `Kit Piso EVA — ${targetBoat.name.replace('FURIUS ', '')}`,
+                price: kitPrice,
+                image: targetBoat.image,
+                customDetails: kitDesc,
+              })
+            }
+            className="w-full py-4 bg-furius-brand hover:bg-white text-white hover:text-[#000000] text-xs font-display font-bold uppercase tracking-wider clip-chamfer-sm transition-colors cursor-pointer"
+          >
+            + Adicionar Kit EVA ao Pedido
+          </button>
+        </div>
+
+        <div className="lg:col-span-8 space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="text-[10px] font-mono-tech uppercase text-zinc-400 block mb-1.5">
+                Embarcação Destino (Gabarito CNC Oficial)
+              </label>
+              <select
+                value={boatId}
+                onChange={(e) => setBoatId(e.target.value)}
+                className="w-full bg-[#000000] border border-white/15 rounded-xl px-4 py-3 text-xs font-display font-bold uppercase text-white focus:outline-none focus:border-[#8B5CF6]"
+              >
+                {BOAT_MODELS.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name} ({b.specs.length})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <span className="text-[10px] font-mono-tech uppercase text-zinc-400 block mb-1.5">
+                Modalidade de Revestimento
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundFX.playTick();
+                    setEvaCfg((p) => ({
+                      ...p,
+                      mode: 'surfaces',
+                      zones: p.zones.length ? p.zones : ['bow', 'cockpit', 'stern'],
+                    }));
+                  }}
+                  className={`py-3 px-3 rounded-xl border text-xs font-display font-bold uppercase transition-all cursor-pointer ${
+                    evaCfg.mode === 'surfaces'
+                      ? 'bg-furius-brand text-white border-[#8B5CF6]'
+                      : 'bg-[#000000] text-zinc-300 border-white/15'
+                  }`}
+                >
+                  Por Superfícies
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundFX.playTick();
+                    setEvaCfg((p) => ({
+                      ...p,
+                      mode: 'wrapped',
+                      zones: ['bow', 'cockpit', 'stern'],
+                    }));
+                  }}
+                  className={`py-3 px-3 rounded-xl border text-xs font-display font-bold uppercase transition-all cursor-pointer ${
+                    evaCfg.mode === 'wrapped'
+                      ? 'bg-furius-brand text-white border-[#8B5CF6]'
+                      : 'bg-[#000000] text-zinc-300 border-white/15'
+                  }`}
+                >
+                  Envelopado 90°
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {evaCfg.mode === 'surfaces' ? (
+            <div className="grid grid-cols-3 gap-2.5">
+              {EVA_SURFACE_ZONES.map((z) => {
+                const active = evaCfg.zones.includes(z.id);
+                return (
+                  <button
+                    key={z.id}
+                    type="button"
+                    onClick={() => toggleZone(z.id)}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#4A0C6B]/40 border-[#A855F7] text-white'
+                        : 'bg-[#000000] border-white/10 text-zinc-400'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-display font-bold uppercase">{z.name}</span>
+                      {active && <Check size={14} className="text-[#A855F7]" />}
+                    </div>
+                    <span className="text-[10px] font-mono-tech text-zinc-300 block mt-0.5">
+                      {formatBRL(z.price)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="p-3.5 rounded-xl bg-[#4A0C6B]/20 border border-[#8B5CF6]/40 text-xs text-zinc-200">
+              <strong className="text-white uppercase font-display">Envelopado Total 90°:</strong>{' '}
+              inclui pisos de proa, cockpit e popa, tampas CNC, paredes laterais internas, anteparas, acabamento contínuo de <strong>90° parede com piso</strong> e corrimões/bordas ({formatBRL(14800)}).
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <span className="text-[10px] font-mono-tech uppercase text-zinc-400 block">
+              Layout das Linhas CNC
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {EVA_LINE_PATTERNS.map((pat) => (
+                <button
+                  key={pat.id}
+                  type="button"
+                  onClick={() => {
+                    soundFX.playTick();
+                    setEvaCfg((p) => ({ ...p, patternId: pat.id }));
+                  }}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase border transition-all cursor-pointer ${
+                    evaCfg.patternId === pat.id
+                      ? 'bg-furius-brand text-white border-[#8B5CF6]'
+                      : 'bg-[#000000] text-zinc-300 border-white/15 hover:text-white'
+                  }`}
+                >
+                  {pat.shortName}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <span className="text-[10px] font-mono-tech uppercase text-zinc-400 block">
+              Dupla de Cores (Camada Superior + Linha CNC)
+            </span>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {EVA_COLOR_COMBOS.map((c) => {
+                const isSel = evaCfg.colorId === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      soundFX.playTick();
+                      setEvaCfg((p) => ({ ...p, colorId: c.id }));
+                    }}
+                    className={`p-2.5 rounded-xl border text-left transition-all flex items-center gap-2 cursor-pointer ${
+                      isSel
+                        ? 'bg-zinc-900 border-[#8B5CF6]'
+                        : 'bg-[#000000] border-white/10 hover:border-white/30'
+                    }`}
+                  >
+                    <span
+                      className="w-6 h-6 rounded-full border border-white/40 shrink-0"
+                      style={{
+                        background: `linear-gradient(135deg, ${c.baseHex} 50%, ${c.lineHex} 50%)`,
+                      }}
+                    />
+                    <span className="text-[10px] font-display font-bold uppercase text-white leading-tight line-clamp-2">
+                      {c.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ============================================================================
+// APLICAÇÃO PRINCIPAL FURIUS BARCOS — ROXO FURIUS OFICIAL & VIOLETA
 // ============================================================================
 export default function App() {
   const [booting, setBooting] = useState(true);
@@ -1209,6 +1467,7 @@ export default function App() {
               {[
                 ['all', 'Tudo na Loja'],
                 ['boats', 'Barcos & Makinus'],
+                ['eva', 'Pisos Náuticos EVA'],
                 ['motors', 'Motores Mercury'],
                 ['accs', 'Acessórios & Carretas'],
               ].map(([id, label]) => (
@@ -1299,6 +1558,13 @@ export default function App() {
                 ))}
               </div>
             </section>
+          )}
+
+          {(storeTab === 'all' || storeTab === 'eva') && (
+            <StoreEvaKitSection
+              onAddKit={(item) => addToCart(item, true)}
+              onOpenIn3D={(bId) => jumpToConfigurator(bId)}
+            />
           )}
 
           {(storeTab === 'all' || storeTab === 'motors') && (

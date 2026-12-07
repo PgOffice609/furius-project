@@ -314,14 +314,210 @@ export const MOTOR_OPTIONS = [
   },
 ];
 
-export const ACCESSORIES = [
+// ============================================================================
+// SISTEMA AVANÇADO DE PISOS NÁUTICOS EM EVA 8MM CNC (SUPERFÍCIES vs ENVELOPADO 90°)
+// ============================================================================
+
+export const EVA_INSTALL_MODES = [
   {
-    id: 'eva',
-    name: 'Piso Náutico EVA 8mm CNC Recortado nas Tampas',
-    tag: 'CONVÉS 3D',
-    desc: 'Tapete antiderrapante fresado sob medida ao redor de cada tampa e furo de banco.',
-    price: 8900,
+    id: 'none',
+    name: 'Sem Piso EVA (Alumínio Original)',
+    shortName: 'S/ Piso EVA',
+    badge: 'SÉRIE',
+    desc: 'Convés e cockpit em chapa naval 5052-H34 com acabamento antiderrapante original.',
   },
+  {
+    id: 'surfaces',
+    name: 'Por Superfícies (Proa, Cockpit, Popa ou Ambos)',
+    shortName: 'Superfícies CNC',
+    badge: 'MODULAR',
+    desc: 'Aplicação nas plataformas horizontais e tampas recortadas em CNC — escolha 1, 2 ou todas as áreas.',
+  },
+  {
+    id: 'wrapped',
+    name: 'Envelopado Total 90° (Todo o Interior + Paredes + Corrimões)',
+    shortName: 'Envelopado 90° Completo',
+    badge: 'PREMIUM 90°',
+    desc: 'EVA em todo o barco: pisos, tampas, paredes internas, anteparas, junções contínuas de 90° parede-piso e corrimões/bordas.',
+    fixedPrice: 14800,
+  },
+];
+
+export const EVA_SURFACE_ZONES = [
+  {
+    id: 'bow',
+    name: 'Proa',
+    fullLabel: 'Plataforma & Tampas de Proa',
+    desc: 'Paiol de âncora, caixas de varas, tampa central, bandeja de pedal e bordas frontais.',
+    price: 3400,
+  },
+  {
+    id: 'cockpit',
+    name: 'Cockpit',
+    fullLabel: 'Piso Central & Posto de Comando',
+    desc: 'Assoalho central rebaixado, apoios de pés sob os consoles e degrau de acesso.',
+    price: 2900,
+  },
+  {
+    id: 'stern',
+    name: 'Popa',
+    fullLabel: 'Plataforma de Popa & Viveiros',
+    desc: 'Tampas duplas do viveiro aerado, tampa do porão técnico e passadiços traseiros.',
+    price: 3100,
+  },
+];
+
+export const EVA_COLOR_COMBOS = [
+  {
+    id: 'ocre-preto',
+    name: 'Ocre Teca c/ Preto',
+    tag: 'CLÁSSICO TEAK',
+    baseHex: '#C6843E',
+    lineHex: '#0D0D10',
+  },
+  {
+    id: 'preto-azul',
+    name: 'Preto Carbono c/ Azul Royal',
+    tag: 'BASS RACING',
+    baseHex: '#15161C',
+    lineHex: '#0088FF',
+  },
+  {
+    id: 'preto-violeta',
+    name: 'Preto Obsidiana c/ Violeta Furius',
+    tag: 'OFICIAL FURIUS',
+    baseHex: '#13111B',
+    lineHex: '#9333EA',
+  },
+  {
+    id: 'cinza-preto',
+    name: 'Cinza Titânio c/ Preto',
+    tag: 'TÉRMICO PRO',
+    baseHex: '#7B808C',
+    lineHex: '#0E0E12',
+  },
+  {
+    id: 'caramelo-branco',
+    name: 'Terracota Imperial c/ Branco',
+    tag: 'LUXO IATE',
+    baseHex: '#A45A32',
+    lineHex: '#F4F4F8',
+  },
+  {
+    id: 'areia-cafe',
+    name: 'Areia Desert c/ Café Expresso',
+    tag: 'RIO ARAGUAIA',
+    baseHex: '#CCB08A',
+    lineHex: '#382012',
+  },
+  {
+    id: 'preto-prata',
+    name: 'Preto Fosco c/ Prata Gelo',
+    tag: 'STEALTH',
+    baseHex: '#141418',
+    lineHex: '#D4D4DC',
+  },
+  {
+    id: 'chumbo-laranja',
+    name: 'Chumbo Tático c/ Laranja Racing',
+    tag: 'TORNEIO PRO',
+    baseHex: '#2C2E36',
+    lineHex: '#FF6B00',
+  },
+  {
+    id: 'marinho-branco',
+    name: 'Azul Oceânico c/ Branco Puro',
+    tag: 'OFFSHORE',
+    baseHex: '#143361',
+    lineHex: '#F5F7FA',
+  },
+  {
+    id: 'oliva-preto',
+    name: 'Verde Oliva Militar c/ Preto',
+    tag: 'EXPEDIÇÃO',
+    baseHex: '#4B5939',
+    lineHex: '#0D0E0B',
+  },
+];
+
+export const EVA_LINE_PATTERNS = [
+  {
+    id: 'planks',
+    name: 'Tábuas Clássicas Teak',
+    shortName: 'Tábuas Teak',
+    desc: 'Frisos longitudinais contínuos com moldura chanfrada perimetral dupla.',
+  },
+  {
+    id: 'chevron',
+    name: 'Espinha de Peixe (Chevron 45°)',
+    shortName: 'Espinha Chevron',
+    desc: 'Linhas anguladas em V convergindo no eixo central da embarcação.',
+  },
+  {
+    id: 'diamond',
+    name: 'Diamante Escamado Grip',
+    shortName: 'Diamante Pro',
+    desc: 'Malha cruzada em losangos de máxima tração para pesca esportiva em pé.',
+  },
+  {
+    id: 'hex',
+    name: 'Colmeia Hexagonal CNC',
+    shortName: 'Hexagonal CNC',
+    desc: 'Geometria aeroespacial em favos fresados com drenagem multidirecional.',
+  },
+  {
+    id: 'blocks',
+    name: 'Painéis Modulares Furius',
+    shortName: 'Painéis Furius',
+    desc: 'Quadros técnicos escalonados com linhas duplas e trilhos laterais.',
+  },
+];
+
+export const DEFAULT_EVA_CONFIG = {
+  mode: 'wrapped', // 'none' | 'surfaces' | 'wrapped'
+  zones: ['bow', 'cockpit', 'stern'],
+  colorId: 'ocre-preto',
+  patternId: 'planks',
+  customBaseHex: null,
+  customLineHex: null,
+};
+
+export function calcEvaPrice(evaConfig) {
+  if (!evaConfig || evaConfig.mode === 'none') return 0;
+  if (evaConfig.mode === 'wrapped') return 14800;
+
+  const active = EVA_SURFACE_ZONES.filter((z) => evaConfig.zones?.includes(z.id));
+  if (active.length === 0) return 0;
+  if (active.length === 3) return 8900; // Combo completo das 3 superfícies
+  const raw = active.reduce((sum, z) => sum + z.price, 0);
+  return active.length === 2 ? raw - 300 : raw;
+}
+
+export function describeEvaConfig(evaConfig) {
+  if (!evaConfig || evaConfig.mode === 'none') return null;
+  const combo =
+    EVA_COLOR_COMBOS.find((c) => c.id === evaConfig.colorId) || EVA_COLOR_COMBOS[0];
+  const pat =
+    EVA_LINE_PATTERNS.find((p) => p.id === evaConfig.patternId) || EVA_LINE_PATTERNS[0];
+  const colorLabel =
+    evaConfig.customBaseHex && evaConfig.customLineHex
+      ? `Bicolor Personalizado (${evaConfig.customBaseHex.toUpperCase()} c/ ${evaConfig.customLineHex.toUpperCase()})`
+      : combo.name;
+
+  if (evaConfig.mode === 'wrapped') {
+    return `EVA Envelopado 90° Completo (Piso + Paredes + Corrimões) • ${colorLabel} • ${pat.shortName}`;
+  }
+
+  const activeNames = EVA_SURFACE_ZONES.filter((z) => evaConfig.zones?.includes(z.id)).map(
+    (z) => z.name
+  );
+  if (activeNames.length === 0) return null;
+  const zoneText =
+    activeNames.length === 3 ? 'Todas as Superfícies' : activeNames.join(' + ');
+  return `EVA Superfícies (${zoneText}) • ${colorLabel} • ${pat.shortName}`;
+}
+
+export const ACCESSORIES = [
   {
     id: 'sonar',
     name: 'Glass Cockpit Duplo GPS/Sonar 12" Touch',
@@ -349,6 +545,13 @@ export const ACCESSORIES = [
     tag: 'ÁUDIO',
     desc: '4 alto-falantes coaxiais embutidos nas laterais + subwoofer selado e amplificador.',
     price: 7200,
+  },
+  {
+    id: 'cover',
+    name: 'Capa Rodoviária Ripstop Impermeável Sob Medida',
+    tag: 'PROTEÇÃO',
+    desc: 'Tecido náutico respirável UV50+ com cintas catraca para viagem em rodovia.',
+    price: 3800,
   },
   {
     id: 'trailer',
