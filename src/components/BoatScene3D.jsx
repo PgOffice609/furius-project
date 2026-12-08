@@ -199,9 +199,10 @@ const CAMERA_PRESETS = {
   hero:     { pos: [4.95, 2.15, 4.45], target: [0, 0.18, 0.0] },
   quarter:  { pos: [4.75, 2.20, 4.15], target: [0, 0.18, 0.0] },
   deck:     { pos: [2.25, 2.95, 2.10], target: [0, 0.30, 0.65] },
-  interior: { pos: [2.05, 2.45, 1.35], target: [0, 0.18, -0.15] },
+  interior: { pos: [2.45, 3.35, -1.55], target: [0, 0.20, 0.15] },
+  stern:    { pos: [2.35, 2.35, -4.25], target: [0, 0.28, -1.75] },
   profile:  { pos: [5.85, 1.10, 0.0],  target: [0, 0.14, 0.0] },
-  bow:      { pos: [2.45, 1.55, 4.45], target: [0, 0.32, 1.55] },
+  bow:      { pos: [2.45, 1.85, 4.35], target: [0, 0.32, 1.55] },
   cockpit:  { pos: [1.55, 1.75, 1.05], target: [0, 0.45, -0.35] },
   motor:    { pos: [2.15, 1.25, -4.75],target: [0, 0.35, -3.05] },
   top:      { pos: [0.05, 6.60, 0.40], target: [0, 0, 0] },
@@ -990,6 +991,7 @@ export default function BoatScene3D({
 
         boatInstance.traverse((node) => {
           if (
+            !node.isMesh &&
             node.name &&
             [
               'hull',

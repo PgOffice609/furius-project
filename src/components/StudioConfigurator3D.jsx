@@ -45,9 +45,10 @@ export function EvaLiveSwatch({ baseHex, lineHex, patternId, className = '' }) {
 const CAM_BUTTONS = [
   { id: 'quarter',  label: '3/4 Naval' },
   { id: 'interior', label: 'Piso EVA & 90°' },
+  { id: 'bow',      label: 'Proa & GPS' },
+  { id: 'stern',    label: 'Popa & Viveiros' },
   { id: 'deck',     label: 'Tampas & Bancos' },
   { id: 'profile',  label: 'Perfil Casco' },
-  { id: 'bow',      label: 'Proa & GPS' },
   { id: 'cockpit',  label: 'Cockpit 16"' },
   { id: 'motor',    label: 'Motor Mercury' },
   { id: 'top',      label: 'Vista Aérea' },
@@ -62,7 +63,7 @@ const ENV_MODES = [
 const SURFACE_PRESETS = [
   { label: 'Só Proa',          zones: ['bow'],                      cam: 'bow' },
   { label: 'Só Cockpit',       zones: ['cockpit'],                  cam: 'interior' },
-  { label: 'Só Popa',          zones: ['stern'],                    cam: 'interior' },
+  { label: 'Só Popa',          zones: ['stern'],                    cam: 'stern' },
   { label: 'Proa + Popa',      zones: ['bow', 'stern'],             cam: 'interior' },
   { label: 'Proa + Cockpit',   zones: ['bow', 'cockpit'],           cam: 'interior' },
   { label: 'Cockpit + Popa',   zones: ['cockpit', 'stern'],         cam: 'interior' },
@@ -110,19 +111,20 @@ export default function StudioConfigurator3D({
   const toggleSurfaceZone = (zoneId) => {
     soundFX.playTick();
     if (envMode === 'xray') setEnvMode('ocean');
-    setEvaConfig((prev) => {
-      const baseZones = prev.mode === 'surfaces' ? prev.zones : [];
-      const exists = baseZones.includes(zoneId);
-      const nextZones = exists
-        ? baseZones.filter((z) => z !== zoneId)
-        : [...baseZones, zoneId];
+    const baseZones = evaConfig.mode === 'surfaces' ? evaConfig.zones : [];
+    const nextZones = baseZones.includes(zoneId)
+      ? baseZones.filter((z) => z !== zoneId)
+      : [...baseZones, zoneId];
 
-      if (nextZones.length === 0) {
-        return { ...prev, mode: 'none', zones: [] };
-      }
-      return { ...prev, mode: 'surfaces', zones: nextZones };
-    });
-    setCameraPreset(zoneId === 'bow' ? 'bow' : 'interior');
+    setEvaConfig((prev) =>
+      nextZones.length === 0
+        ? { ...prev, mode: 'none', zones: [] }
+        : { ...prev, mode: 'surfaces', zones: nextZones }
+    );
+
+    if (nextZones.length === 1 && nextZones[0] === 'bow') setCameraPreset('bow');
+    else if (nextZones.length === 1 && nextZones[0] === 'stern') setCameraPreset('stern');
+    else setCameraPreset('interior');
   };
 
   const evaPrice = calcEvaPrice(evaConfig);
