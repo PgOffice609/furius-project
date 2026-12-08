@@ -911,6 +911,21 @@ export default function App() {
                     type="button"
                     onClick={() => {
                       soundFX.playWhoosh();
+                      setHeroEnvMode('showroom');
+                      setHeroCamera('trailer');
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase inline-flex items-center gap-1.5 cursor-pointer transition-all ${
+                      heroEnvMode === 'showroom'
+                        ? 'bg-furius-brand text-white'
+                        : 'glass-panel text-zinc-300 hover:text-white'
+                    }`}
+                  >
+                    <Compass size={12} /> Showroom & Carreta
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundFX.playWhoosh();
                       setHeroEnvMode('xray');
                       setHeroCamera('xray');
                     }}
@@ -954,7 +969,7 @@ export default function App() {
                   model={heroModel}
                   hullColor={heroColor}
                   motor={heroMotor}
-                  selectedAccs={['eva', 'sonar', 'led', 'trolling']}
+                  selectedAccs={['sonar', 'led', 'trolling', 'trailer']}
                   cameraPreset={heroCamera}
                   envMode={heroEnvMode}
                   throttle={38}

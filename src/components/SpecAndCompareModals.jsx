@@ -43,7 +43,7 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
             model={boat}
             hullColor={defaultColor}
             motor={defaultMotor}
-            selectedAccs={['eva', 'sonar', 'led']}
+            selectedAccs={['sonar', 'led', 'trailer']}
             cameraPreset={modalEnv === 'xray' ? 'xray' : modalCam}
             envMode={modalEnv}
             throttle={38}
@@ -59,13 +59,27 @@ export function SpecModal3D({ boat, onClose, onConfigure, onQuickBuy }) {
                 setModalEnv('ocean');
                 setModalCam('quarter');
               }}
-              className={`px-3 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase inline-flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase inline-flex items-center gap-1.5 cursor-pointer ${
                 modalEnv === 'ocean' && modalCam === 'quarter'
                   ? 'bg-white text-[#000000]'
                   : 'glass-panel text-zinc-300'
               }`}
             >
               <Waves size={12} /> Visão 3D Mar
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setModalEnv('showroom');
+                setModalCam('trailer');
+              }}
+              className={`px-3 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase inline-flex items-center gap-1.5 cursor-pointer ${
+                modalEnv === 'showroom'
+                  ? 'bg-furius-brand text-white'
+                  : 'glass-panel text-zinc-300'
+              }`}
+            >
+              <Sliders size={12} /> Showroom & Carreta
             </button>
             <button
               type="button"

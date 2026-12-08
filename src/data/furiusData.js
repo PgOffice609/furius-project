@@ -555,9 +555,9 @@ export const ACCESSORIES = [
   },
   {
     id: 'trailer',
-    name: 'Carreta Rodoviária Trucada Black Edition',
-    tag: 'TRANSPORTE',
-    desc: 'Eixo duplo com freio hidráulico, berços reguláveis e rodas de liga diamantadas.',
+    name: 'Carreta Rodoviária Furius Tandem Sport Edition',
+    tag: 'FURIUS CUSTOM',
+    desc: 'Chassi em A rebaixado em V, eixo duplo com freio a disco e pinças violeta, rodas esportivas 6 raios diamantadas, estepe lateral, torre de proa com escada/guincho e degraus em EVA CNC.',
     price: 24000,
   },
 ];

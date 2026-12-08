@@ -44,6 +44,7 @@ export function EvaLiveSwatch({ baseHex, lineHex, patternId, className = '' }) {
 
 const CAM_BUTTONS = [
   { id: 'quarter',  label: '3/4 Naval' },
+  { id: 'trailer',  label: 'Carreta Furius' },
   { id: 'interior', label: 'Piso EVA & 90°' },
   { id: 'bow',      label: 'Proa & GPS' },
   { id: 'stern',    label: 'Popa & Viveiros' },
@@ -56,7 +57,7 @@ const CAM_BUTTONS = [
 
 const ENV_MODES = [
   { id: 'ocean',    label: 'Mar Aberto CFD', icon: Waves },
-  { id: 'showroom', label: 'Showroom Black', icon: Sparkles },
+  { id: 'showroom', label: 'Showroom & Carreta', icon: Sparkles },
   { id: 'xray',     label: 'Raio-X Solda TIG', icon: Layers },
 ];
 
@@ -78,7 +79,7 @@ export default function StudioConfigurator3D({
   const [colorId, setColorId] = useState('furius');
   const [motorId, setMotorId] = useState('m200');
   const [evaConfig, setEvaConfig] = useState(DEFAULT_EVA_CONFIG);
-  const [selectedAccs, setSelectedAccs] = useState(['sonar', 'led']);
+  const [selectedAccs, setSelectedAccs] = useState(['sonar', 'led', 'trailer']);
   const [cameraPreset, setCameraPreset] = useState('quarter');
   const [envMode, setEnvMode] = useState('ocean');
   const [throttle, setThrottle] = useState(34);
@@ -103,6 +104,7 @@ export default function StudioConfigurator3D({
       const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
       if (id === 'trailer' && !prev.includes('trailer')) {
         setEnvMode('showroom');
+        setCameraPreset('trailer');
       }
       return next;
     });
@@ -202,6 +204,7 @@ export default function StudioConfigurator3D({
                   soundFX.playWhoosh();
                   setEnvMode(id);
                   if (id === 'xray') setCameraPreset('xray');
+                  else if (id === 'showroom') setCameraPreset('trailer');
                 }}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-mono-tech font-bold uppercase tracking-wider border transition-all ${
                   envMode === id
@@ -297,6 +300,12 @@ export default function StudioConfigurator3D({
                       type="button"
                       onClick={() => {
                         soundFX.playWhoosh();
+                        if (cam.id === 'trailer') {
+                          setEnvMode('showroom');
+                          setSelectedAccs((prev) =>
+                            prev.includes('trailer') ? prev : [...prev, 'trailer']
+                          );
+                        }
                         setCameraPreset(cam.id);
                       }}
                       className={`px-3 py-1.5 rounded-md text-[10px] font-mono-tech font-bold uppercase whitespace-nowrap transition-all ${

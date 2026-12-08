@@ -695,11 +695,12 @@ for (const cfg of FLEET_CONFIGS) {
   console.log(`[forma] Generated ${cfg.id}.forma`);
 }
 
-// 2. Compilar todos os 7 modelos (.glb + .svg blueprint) com verificação --strict (WT=ok NM=0)
+// 2. Compilar todos os 8 modelos (.glb + .svg blueprint) com verificação --strict (WT=ok NM=0)
 const ALL_MODELS = [
   ...FLEET_CONFIGS.map((c) => c.id),
   'mercury-engine',
   'mercury-prop',
+  'furius-trailer',
 ];
 
 for (const name of ALL_MODELS) {

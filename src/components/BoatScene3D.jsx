@@ -198,10 +198,11 @@ function createSonarScreenTexture() {
 const CAMERA_PRESETS = {
   hero:     { pos: [4.95, 2.15, 4.45], target: [0, 0.18, 0.0] },
   quarter:  { pos: [4.75, 2.20, 4.15], target: [0, 0.18, 0.0] },
+  trailer:  { pos: [5.45, 1.45, 4.95], target: [0, -0.05, 0.20] },
   deck:     { pos: [2.25, 2.95, 2.10], target: [0, 0.30, 0.65] },
   interior: { pos: [2.45, 3.35, -1.55], target: [0, 0.20, 0.15] },
   stern:    { pos: [2.35, 2.35, -4.25], target: [0, 0.28, -1.75] },
-  profile:  { pos: [5.85, 1.10, 0.0],  target: [0, 0.14, 0.0] },
+  profile:  { pos: [6.25, 1.05, 0.15], target: [0, 0.06, 0.15] },
   bow:      { pos: [2.45, 1.85, 4.35], target: [0, 0.32, 1.55] },
   cockpit:  { pos: [1.55, 1.75, 1.05], target: [0, 0.45, -0.35] },
   motor:    { pos: [2.15, 1.25, -4.75],target: [0, 0.35, -3.05] },
@@ -227,6 +228,15 @@ function applyBoatSceneState(refs, { model, hullColor, motor, evaConfig, selecte
 
     refs.sharedAccentMat.color.set(hullColor.accent);
     refs.sharedAccentMat.emissive.set(hullColor.accent);
+
+    if (refs.sharedTrailerAccentMat) {
+      const trailerTrim =
+        hullColor.accent === '#FFFFFF' || hullColor.accent === '#4A0C6B'
+          ? '#8B5CF6'
+          : hullColor.accent;
+      refs.sharedTrailerAccentMat.color.set(trailerTrim);
+      refs.sharedTrailerAccentMat.emissive.set(trailerTrim);
+    }
   }
 
   // Atualiza textura bicolor e layout CNC do EVA quando selecionado
@@ -299,7 +309,18 @@ function applyBoatSceneState(refs, { model, hullColor, motor, evaConfig, selecte
   if (g.leds) g.leds.visible = accList.includes('led');
 
   refs.sternGlowLight.visible = accList.includes('led');
-  refs.trailerGroup.visible = isShowroom && accList.includes('trailer');
+  const showTrailer = isShowroom && accList.includes('trailer');
+  refs.trailerGroup.visible = showTrailer;
+  if (showTrailer) {
+    const bScale = model?.hullProfile?.beamScale ?? 1.0;
+    const lScale = model?.hullProfile?.lengthScale ?? 1.0;
+    refs.trailerGroup.scale.set(bScale, 1.0, lScale);
+    if (refs.trailerWheelNodes?.length) {
+      for (const wNode of refs.trailerWheelNodes) {
+        wNode.scale.set(1.0, 1.0, 1.0 / lScale);
+      }
+    }
+  }
 }
 
 // ============================================================================
@@ -529,17 +550,17 @@ export default function BoatScene3D({
     oceanMesh.position.y = -0.22;
     scene.add(oceanMesh);
 
-    // Piso Showroom Black
+    // Piso Showroom Black (Dimensionado para Carreta Furius Tandem Sport Edition)
     const showroomGroup = new THREE.Group();
     const floorDisk = new THREE.Mesh(
-      new THREE.CylinderGeometry(7.5, 7.9, 0.08, 64),
+      new THREE.CylinderGeometry(8.4, 8.8, 0.08, 64),
       new THREE.MeshStandardMaterial({ color: '#08080A', metalness: 0.78, roughness: 0.2 })
     );
     floorDisk.position.y = -0.62;
     showroomGroup.add(floorDisk);
 
     const ringGlow = new THREE.Mesh(
-      new THREE.RingGeometry(4.35, 4.42, 96),
+      new THREE.RingGeometry(5.15, 5.23, 96),
       new THREE.MeshBasicMaterial({ color: '#8B5CF6', side: THREE.DoubleSide })
     );
     ringGlow.rotation.x = -Math.PI / 2;
@@ -639,27 +660,80 @@ export default function BoatScene3D({
     sternGlowLight.position.set(0, -0.15, -3.25);
     boatRoot.add(sternGlowLight);
 
-    // Carreta Rodoviária Trucada Black Edition (Showroom)
+    // Carreta Rodoviária Furius Tandem Sport Edition Forma 3D (.glb)
     const trailerGroup = new THREE.Group();
-    const galvMat = new THREE.MeshStandardMaterial({ color: '#24242B', metalness: 0.85, roughness: 0.26 });
-    const tireMat = new THREE.MeshStandardMaterial({ color: '#0A0A0D', roughness: 0.88 });
-    [-0.96, 0.96].forEach((tx) => {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 5.6), galvMat);
-      rail.position.set(tx, -0.39, 0.0);
-      trailerGroup.add(rail);
-      [-1.15, -1.75].forEach((tz) => {
-        const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.16, 24), tireMat);
-        tire.rotation.z = Math.PI / 2;
-        tire.position.set(tx + (tx > 0 ? 0.12 : -0.12), -0.35, tz);
-        trailerGroup.add(tire);
-        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.17, 16), sharedChromeMat);
-        rim.rotation.z = Math.PI / 2;
-        rim.position.copy(tire.position);
-        trailerGroup.add(rim);
-      });
-    });
     trailerGroup.visible = false;
     boatRoot.add(trailerGroup);
+
+    const sharedTrailerFrameMat = new THREE.MeshPhysicalMaterial({
+      color: '#0A0A0F',
+      metalness: 0.76,
+      roughness: 0.19,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.1,
+    });
+    const sharedTrailerAccentMat = new THREE.MeshStandardMaterial({
+      color: '#8B5CF6',
+      emissive: '#7C3AED',
+      emissiveIntensity: 0.34,
+      metalness: 0.62,
+      roughness: 0.2,
+    });
+    const sharedTrailerTireMat = new THREE.MeshStandardMaterial({
+      color: '#08080B',
+      metalness: 0.08,
+      roughness: 0.86,
+    });
+    const sharedTrailerCarpetMat = new THREE.MeshStandardMaterial({
+      color: '#131319',
+      metalness: 0.05,
+      roughness: 0.92,
+    });
+    const sharedTrailerLedMat = new THREE.MeshStandardMaterial({
+      color: '#E9D5FF',
+      emissive: '#A855F7',
+      emissiveIntensity: 1.5,
+      roughness: 0.15,
+    });
+
+    const trailerWheelNodes = [];
+    loadFormaGlb('/models/furius-trailer.glb')
+      .then((trailerScene) => {
+        if (disposed) return;
+        const trailerClone = trailerScene.clone(true);
+        trailerClone.traverse((node) => {
+          if (
+            node.isMesh &&
+            Math.abs(node.position.z) > 0.2 &&
+            Math.abs(node.position.y + 0.39) < 0.05
+          ) {
+            trailerWheelNodes.push(node);
+          }
+          if (!node.isMesh) return;
+          const mName = node.material?.name || '';
+          if (mName === 'trailer_frame' || mName === 'anodized_black') {
+            node.material = sharedTrailerFrameMat;
+          } else if (mName === 'trailer_accent') {
+            node.material = sharedTrailerAccentMat;
+          } else if (mName === 'chrome_steel' || mName === 'brushed_titanium') {
+            node.material = sharedChromeMat;
+          } else if (mName === 'tire_rubber') {
+            node.material = sharedTrailerTireMat;
+          } else if (mName === 'bunk_carpet') {
+            node.material = sharedTrailerCarpetMat;
+          } else if (mName === 'eva_foam') {
+            node.geometry = buildEvaGeometryWithWorldUVs(node.geometry);
+            node.material = sharedEvaMat;
+          } else if (mName === 'trailer_led') {
+            node.material = sharedTrailerLedMat;
+          }
+        });
+        trailerGroup.add(trailerClone);
+        if (sceneRefs.current) {
+          applyBoatSceneState(sceneRefs.current, stateRef.current);
+        }
+      })
+      .catch(() => {});
 
     // Grupo do Motor Oficial Mercury Forma (.glb) + Hélice 4 Pás (.glb)
     const motorAnchor = new THREE.Group();
@@ -738,9 +812,11 @@ export default function BoatScene3D({
       lastEvaPaintKey: '',
       sharedSonarMat,
       sharedMotorAccentMat,
+      sharedTrailerAccentMat,
       motorAnchor,
       sternGlowLight,
       trailerGroup,
+      trailerWheelNodes,
       oceanMesh,
       oceanMat,
       showroomGroup,
@@ -821,7 +897,9 @@ export default function BoatScene3D({
         camera.updateProjectionMatrix();
       }
 
-      // Física Hidrodinâmica na Água
+      // Física Hidrodinâmica na Água vs Apoio Preciso na Carreta Furius no Showroom
+      const trailerActive =
+        st.envMode === 'showroom' && (st.selectedAccs || []).includes('trailer');
       if (st.envMode === 'ocean') {
         const heave = Math.sin(elapsed * (1.8 + activeThrottle * 5.8)) * (0.024 + activeThrottle * 0.015);
         const roll = Math.cos(elapsed * 1.35) * (0.026 * (1 - activeThrottle * 0.55));
@@ -829,10 +907,17 @@ export default function BoatScene3D({
         boatRoot.position.y = THREE.MathUtils.lerp(boatRoot.position.y, heave + activeThrottle * 0.09, 0.1);
         boatRoot.rotation.z = THREE.MathUtils.lerp(boatRoot.rotation.z, roll, 0.1);
         boatRoot.rotation.x = THREE.MathUtils.lerp(boatRoot.rotation.x, planingPitch, 0.08);
+        motorAnchor.rotation.x = THREE.MathUtils.lerp(motorAnchor.rotation.x, 0, 0.1);
       } else {
-        boatRoot.position.y = THREE.MathUtils.lerp(boatRoot.position.y, 0.05, 0.1);
+        const targetShowroomY = trailerActive ? 0.12 : 0.05;
+        boatRoot.position.y = THREE.MathUtils.lerp(boatRoot.position.y, targetShowroomY, 0.1);
         boatRoot.rotation.z = THREE.MathUtils.lerp(boatRoot.rotation.z, 0, 0.1);
         boatRoot.rotation.x = THREE.MathUtils.lerp(boatRoot.rotation.x, 0, 0.1);
+        motorAnchor.rotation.x = THREE.MathUtils.lerp(
+          motorAnchor.rotation.x,
+          trailerActive ? 0.2 : 0,
+          0.1
+        );
       }
 
       // Animação Interativa de Abertura das Tampas Forma 3D + Placas de EVA coladas nas tampas!
@@ -856,8 +941,10 @@ export default function BoatScene3D({
         }
       }
 
-      // Rotação da Hélice 4 Pás Forma 3D
-      propellerSpinPivot.rotation.z += dt * (2.8 + activeThrottle * 46.0) * (hasMotor ? 1 : 0);
+      // Rotação da Hélice 4 Pás Forma 3D (pausada quando estacionado sobre a carreta no Showroom)
+      if (!trailerActive) {
+        propellerSpinPivot.rotation.z += dt * (2.8 + activeThrottle * 46.0) * (hasMotor ? 1 : 0);
+      }
 
       oceanMat.uniforms.uTime.value = elapsed;
       oceanMat.uniforms.uThrottle.value = THREE.MathUtils.lerp(

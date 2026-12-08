@@ -1,0 +1,304 @@
+# ============================================================================
+# FURIUS TANDEM SPORT EDITION — CUSTOM BASS & PERFORMANCE BOAT TRAILER (FORMA)
+# Coordinates (Forma Z-up -> glTF Y-up via --scene):
+#   X: Port (-) / Starboard (+)
+#   Y: Fore (-Y tongue/winch ahead of bow) / Aft (+Y rear LED crossmember)
+#   Z: Vertical (Ground plane at Z = -0.695; Hull keel sits at Z ≈ -0.36)
+# ============================================================================
+
+def spoke_angles() = [i * 60 for i in range(6)]
+def lug_ring(cx, cy, cz, r) = [(cx, cy + r * cos(2 * pi * i / 5), cz + r * sin(2 * pi * i / 5)) for i in range(5)]
+
+# 1. HEAVY-DUTY BOXED CHASSIS, SWEPT A-FRAME DRAWBAR & DROPPED V-CROSSMEMBERS
+# Outer longitudinal side rails (Y = -1.25 to +2.86, X = ±1.01, Z = -0.39)
+_rail_side_r = box(0.075, 4.12, 0.115, at=(1.01, 0.81, -0.39))
+  | bevel(all, 0.010)
+  | cut(box(0.030, 3.80, 0.055, at=(1.04, 0.81, -0.39)))
+_rail_side_l = _rail_side_r | mirror(x)
+
+# Swept A-Frame converging beams (from X = ±1.01, Y = -1.22 to X = ±0.09, Y = -3.32)
+# Length = sqrt(0.92^2 + 2.10^2) = 2.293, angle around Z = atan2(0.92, 2.10) = 23.66 deg
+_aframe_r = box(0.072, 2.34, 0.112)
+  | bevel(all, 0.009)
+  | rot(0, 0, -23.66)
+  | move(0.55, -2.26, -0.39)
+_aframe_l = _aframe_r | mirror(x)
+
+# Central heavy drawbar tongue (Y = -4.06 to -2.95) + rear LED bumper tube (Y = +2.86)
+_center_tongue = box(0.095, 1.32, 0.115, at=(0, -3.46, -0.39)) | bevel(all, 0.010)
+_rear_bumper_l = box(0.56, 0.085, 0.105, at=(-0.76, 2.86, -0.41)) | bevel(all, 0.010)
+_rear_bumper_r = _rear_bumper_l | mirror(x)
+
+# Dropped Gullwing V-Crossmembers (cradling deep Stepped-V hull without keel contact)
+_vcross_half_r = box(1.04, 0.070, 0.085)
+  | bevel(all, 0.008)
+  | rot(0, -7.2, 0)
+  | move(0.50, 0, -0.455)
+_vcross_proto = _vcross_half_r
+  | add(_vcross_half_r | mirror(x))
+  | add(box(0.24, 0.076, 0.082, at=(0, 0, -0.520)) | bevel(all, 0.008))
+
+chassis_main = _rail_side_l
+  | add(_rail_side_r)
+  | add(_aframe_l)
+  | add(_aframe_r)
+  | add(_center_tongue)
+  | add(_rear_bumper_l)
+  | add(_rear_bumper_r)
+  | add(_vcross_proto | move(0,  2.72, 0))
+  | add(_vcross_proto | move(0,  1.88, 0))
+  | add(_vcross_proto | move(0,  0.82, 0))
+  | add(_vcross_proto | move(0, -0.24, 0))
+  | add(_vcross_proto | move(0, -1.22, 0))
+  | add(box(1.12, 0.068, 0.085, at=(0, -2.18, -0.40)) | bevel(all, 0.008))
+  | add(box(0.26, 2.32, 0.026, at=(0, -2.36, -0.330)) | bevel(all, 0.006))
+  | group("trailer_chassis")
+  | mat("trailer_frame", color=(0.05, 0.05, 0.07), metallic=0.72, roughness=0.22)
+
+# Tandem Torsion Axles & Hub Spindles (Y = +1.00 and Y = +1.72, Z = -0.390)
+trailer_axles = cyl(0.032, 2.34, segs=20, axis=x, at=(0, 1.00, -0.415))
+  | add(cyl(0.032, 2.34, segs=20, axis=x, at=(0, 1.72, -0.415)))
+  | add(box(0.08, 0.22, 0.09, at=(-1.02, 1.00, -0.41)))
+  | add(box(0.08, 0.22, 0.09, at=( 1.02, 1.00, -0.41)))
+  | add(box(0.08, 0.22, 0.09, at=(-1.02, 1.72, -0.41)))
+  | add(box(0.08, 0.22, 0.09, at=( 1.02, 1.72, -0.41)))
+  | group("trailer_chassis")
+  | mat("anodized_black", color=(0.08, 0.08, 0.10), metallic=0.78, roughness=0.28)
+
+# 2. FACETED AERO TANDEM FENDERS + FORE/AFT BOARDING STEPS + VIOLET RACING BLADES
+# Sculpted trapezoidal tandem arch + integrated front/rear step platforms (X = 1.045..1.325)
+_fender_top_r = loft([
+  (-0.37, [(1.045, 0.63), (1.325, 0.66), (1.325, 2.06), (1.045, 2.09)]),
+  (-0.055, [(1.045, 0.83), (1.315, 0.85), (1.315, 1.87), (1.045, 1.89)])
+])
+  | cut(
+      loft([
+        (-0.40, [(1.075, 0.68), (1.35, 0.70), (1.35, 2.02), (1.075, 2.04)]),
+        (-0.095, [(1.075, 0.86), (1.35, 0.88), (1.35, 1.84), (1.075, 1.86)])
+      ])
+    )
+  | add(box(0.026, 1.44, 0.31, at=(1.055, 1.36, -0.22)))
+  | add(box(0.28, 0.36, 0.050, at=(1.185, 0.48, -0.385)) | bevel(all, 0.008))
+  | add(box(0.28, 0.36, 0.050, at=(1.185, 2.24, -0.385)) | bevel(all, 0.008))
+  | add(box(0.22, 0.28, 0.045, at=(1.145, -0.68, -0.385)) | bevel(all, 0.008))
+
+_fender_top_l = _fender_top_r | mirror(x)
+
+trailer_fenders = _fender_top_l
+  | add(_fender_top_r)
+  | group("trailer_fenders")
+  | mat("trailer_frame", color=(0.06, 0.06, 0.08), metallic=0.74, roughness=0.20)
+
+# Furius Signature Violet/Accent Pinstripe Blades on Fenders & Chassis Side Rails
+_accent_blade_r = box(0.016, 0.96, 0.028, at=(1.322, 1.36, -0.078))
+  | add(box(0.016, 1.55, 0.030, at=(1.050, -0.25, -0.39)))
+  | add(box(0.016, 1.65, 0.026) | rot(0, 0, -23.66) | move(0.59, -2.26, -0.39))
+_accent_blade_l = _accent_blade_r | mirror(x)
+
+trailer_accent_trim = _accent_blade_l
+  | add(_accent_blade_r)
+  | group("trailer_fenders")
+  | mat("trailer_accent", color=(0.55, 0.36, 0.96), metallic=0.58, roughness=0.20)
+
+# Non-Slip CNC EVA Boarding Step Pads on Fenders, Mid-Step, Tongue Walkboard & Winch Ladder
+_eva_step_r = (box(0.23, 0.30, 0.010, at=(1.185, 0.48, -0.356)) | bevel(vertical, 0.012))
+  | add(box(0.23, 0.30, 0.010, at=(1.185, 2.24, -0.356)) | bevel(vertical, 0.012))
+  | add(box(0.21, 0.92, 0.009, at=(1.180, 1.36, -0.051)) | bevel(vertical, 0.014))
+  | add(box(0.18, 0.23, 0.010, at=(1.145, -0.68, -0.358)) | bevel(vertical, 0.010))
+_eva_step_l = _eva_step_r | mirror(x)
+
+trailer_eva_steps = _eva_step_l
+  | add(_eva_step_r)
+  | add(box(0.22, 2.22, 0.009, at=(0, -2.36, -0.313)) | bevel(vertical, 0.014))
+  | add(box(0.28, 0.16, 0.009, at=(0, -3.26, -0.195)) | bevel(vertical, 0.010))
+  | add(box(0.28, 0.16, 0.009, at=(0, -3.13, -0.045)) | bevel(vertical, 0.010))
+  | group("trailer_fenders")
+  | mat("eva_foam", color=(0.78, 0.53, 0.26), metallic=0.06, roughness=0.80)
+
+# 3. DEEP-DISH 6-SPOKE DIAMOND-CUT SPORT ALLOY WHEELS, TIRES & VIOLET DISC BRAKES
+# Wheel prototype centered at origin, axis = X; tire outer radius = 0.305 (Z = -0.390 -> ground -0.695)
+_tire_proto = pipe(0.305, 0.196, 0.215, segs=36, axis=x)
+  | bevel(outer_rim, 0.028)
+  | cut(pipe(0.308, 0.296, 0.014, segs=36, axis=x, at=(-0.052, 0, 0)))
+  | cut(pipe(0.308, 0.296, 0.014, segs=36, axis=x, at=( 0.000, 0, 0)))
+  | cut(pipe(0.308, 0.296, 0.014, segs=36, axis=x, at=( 0.052, 0, 0)))
+  | mat("tire_rubber", color=(0.04, 0.04, 0.05), metallic=0.10, roughness=0.86)
+
+# Diamond-cut 6-spoke sport rim (outer lip + 6 twin-angled spokes + 5-lug center hub)
+_spoke_single = box(0.024, 0.034, 0.175, at=(0.052, 0, 0.095))
+  | bevel(all, 0.004)
+  | cut(box(0.030, 0.011, 0.105, at=(0.052, 0, 0.098)))
+
+_rim_proto = pipe(0.202, 0.178, 0.205, segs=32, axis=x)
+  | add(cyl(0.056, 0.15, segs=24, axis=x, at=(0.018, 0, 0)) | bevel(all, 0.008))
+  | add(_spoke_single)
+  | add(_spoke_single | rot(60, 0, 0))
+  | add(_spoke_single | rot(120, 0, 0))
+  | add(_spoke_single | rot(180, 0, 0))
+  | add(_spoke_single | rot(240, 0, 0))
+  | add(_spoke_single | rot(300, 0, 0))
+  | cut(cyl(0.007, 0.06, segs=10, axis=x), at=lug_ring(0.075, 0, 0, 0.034))
+  | mat("chrome_steel", color=(0.93, 0.94, 0.97), metallic=0.96, roughness=0.09)
+
+_rim_proto_l = _rim_proto | mirror(x)
+
+# Ventilated Stainless Brake Rotor + Furius Violet Hydraulic Brake Caliper
+_rotor_proto = pipe(0.148, 0.062, 0.016, segs=28, axis=x)
+  | mat("brushed_titanium", color=(0.76, 0.78, 0.82), metallic=0.90, roughness=0.22)
+
+_caliper_proto = (box(0.052, 0.075, 0.115, at=(0, -0.105, 0.085)) | rot(-32, 0, 0))
+  | bevel(all, 0.008)
+  | mat("trailer_accent", color=(0.55, 0.36, 0.96), metallic=0.62, roughness=0.20)
+
+trailer_tires = inst(_tire_proto, at=[
+  (-1.185, 1.00, -0.390),
+  (-1.185, 1.72, -0.390),
+  ( 1.185, 1.00, -0.390),
+  ( 1.185, 1.72, -0.390)
+], group="trailer_wheels")
+
+trailer_rims_r = inst(_rim_proto, at=[
+  ( 1.185, 1.00, -0.390),
+  ( 1.185, 1.72, -0.390)
+], group="trailer_wheels")
+
+trailer_rims_l = inst(_rim_proto_l, at=[
+  (-1.185, 1.00, -0.390),
+  (-1.185, 1.72, -0.390)
+], group="trailer_wheels")
+
+trailer_rotors = inst(_rotor_proto, at=[
+  (-1.155, 1.00, -0.390),
+  (-1.155, 1.72, -0.390),
+  ( 1.155, 1.00, -0.390),
+  ( 1.155, 1.72, -0.390)
+], group="trailer_wheels")
+
+trailer_calipers = inst(_caliper_proto, at=[
+  (-1.155, 1.00, -0.390),
+  (-1.155, 1.72, -0.390),
+  ( 1.155, 1.00, -0.390),
+  ( 1.155, 1.72, -0.390)
+], group="trailer_wheels")
+
+# Side-Mounted A-Frame Spare Sport Wheel & Carrier Bracket (Estepe Esportivo)
+spare_carrier = (box(0.18, 0.07, 0.14, at=(0.56, -2.18, -0.34)) | bevel(all, 0.008))
+  | group("trailer_bow")
+  | mat("trailer_frame", color=(0.06, 0.06, 0.08), metallic=0.72, roughness=0.22)
+
+spare_tire = (_tire_proto | rot(0, -72, -23.66) | move(0.68, -2.15, -0.25))
+  | group("trailer_bow")
+
+spare_rim = (_rim_proto | rot(0, -72, -23.66) | move(0.68, -2.15, -0.25))
+  | group("trailer_bow")
+
+# 4. QUAD ADJUSTABLE STEPPED-V HULL BUNK BOARDS & POLYURETHANE KEEL ROLLERS
+_bunk_inner_r = (box(0.11, 4.18, 0.052) | bevel(all, 0.008) | rot(0, -16, 0) | move(0.43, 0.72, -0.335))
+_bunk_outer_r = (box(0.10, 3.30, 0.048) | bevel(all, 0.008) | rot(0, -14, 0) | move(0.83, 1.16, -0.228))
+_bunk_all_r = _bunk_inner_r | add(_bunk_outer_r)
+
+trailer_bunks = (_bunk_all_r | mirror(x))
+  | add(_bunk_all_r)
+  | group("trailer_bunks")
+  | mat("bunk_carpet", color=(0.09, 0.09, 0.11), metallic=0.08, roughness=0.90)
+
+# Billet Bunk Riser Brackets + Polyurethane Keel V-Rollers
+_riser_pair = box(0.035, 0.05, 0.12, at=(-0.43, 0, -0.40))
+  | add(box(0.035, 0.05, 0.12, at=( 0.43, 0, -0.40)))
+  | add(box(0.035, 0.05, 0.17, at=(-0.83, 0, -0.32)))
+  | add(box(0.035, 0.05, 0.17, at=( 0.83, 0, -0.32)))
+
+bunk_risers = (_riser_pair | move(0, 2.72, 0))
+  | add(_riser_pair | move(0, 1.88, 0))
+  | add(_riser_pair | move(0, 0.82, 0))
+  | add(_riser_pair | move(0, -0.24, 0))
+  | group("trailer_bunks")
+  | mat("chrome_steel", color=(0.86, 0.87, 0.90), metallic=0.92, roughness=0.14)
+
+_keel_roller = cyl(0.034, 0.20, segs=18, axis=x)
+  | cut(pipe(0.038, 0.020, 0.04, segs=18, axis=x))
+  | mat("trailer_accent", color=(0.55, 0.36, 0.96), metallic=0.35, roughness=0.40)
+
+keel_rollers = inst(_keel_roller, at=[
+  (0,  2.72, -0.455),
+  (0,  0.82, -0.455),
+  (0, -1.22, -0.435)
+], group="trailer_bunks")
+
+# 5. SLANTED BOW WINCH TOWER + 2-STEP BOARDING LADDER + SWIVEL JACK + HITCH COUPLER
+# Slanted heavy-duty winch post positioned cleanly ahead of bow stem + 2 boarding steps + handrail
+bow_winch_tower = (box(0.085, 0.085, 0.64) | bevel(all, 0.008) | rot(-22, 0, 0) | move(0, -3.18, -0.13))
+  | add(box(0.075, 0.24, 0.062, at=(0, -2.99, 0.055)) | bevel(all, 0.007))
+  | add(box(0.32, 0.20, 0.022, at=(0, -3.26, -0.21)) | bevel(all, 0.005))
+  | add(box(0.32, 0.20, 0.022, at=(0, -3.13, -0.06)) | bevel(all, 0.005))
+  | add(tube([(-0.20, -3.30, -0.22), (-0.22, -3.18, 0.20), (-0.18, -3.06, 0.34)], r=0.014))
+  | add(box(0.11, 0.16, 0.12, at=(0, -3.10, 0.11)) | bevel(all, 0.012))
+  | add(box(0.12, 0.34, 0.10, at=(0, -4.04, -0.36)) | bevel(all, 0.012))
+  | add(sphere(0.046, at=(0, -4.21, -0.35)))
+  | group("trailer_bow")
+  | mat("trailer_frame", color=(0.06, 0.06, 0.08), metallic=0.75, roughness=0.20)
+
+# Bow V-Stop Roller + Violet Winch Tow Strap kissing hull bow stem at (0, -2.85, +0.06)
+bow_roller_strap = cyl(0.044, 0.18, segs=20, axis=x, at=(0, -2.90, 0.055))
+  | add(cyl(0.058, 0.032, segs=20, axis=x, at=(-0.095, -2.90, 0.055)))
+  | add(cyl(0.058, 0.032, segs=20, axis=x, at=( 0.095, -2.90, 0.055)))
+  | add(box(0.048, 0.22, 0.010) | rot(-14, 0, 0) | move(0, -2.98, 0.085))
+  | group("trailer_bow")
+  | mat("trailer_accent", color=(0.55, 0.36, 0.96), metallic=0.45, roughness=0.32)
+
+# Swivel Pedestal Tongue Jack (Telescoping Chrome Tube + Crank + Fork + Caster Wheel on Ground Z=-0.695)
+tongue_jack_chrome = cyl(0.028, 0.44, segs=20, at=(-0.14, -3.48, -0.36))
+  | add(cyl(0.022, 0.16, segs=18, at=(-0.14, -3.48, -0.56)))
+  | add(box(0.095, 0.08, 0.09, at=(-0.14, -3.48, -0.60)) | cut(box(0.062, 0.10, 0.08, at=(-0.14, -3.48, -0.62))))
+  | add(cyl(0.008, 0.11, segs=12, axis=x, at=(-0.14, -3.48, -0.13)))
+  | add(cyl(0.008, 0.09, segs=12, at=(-0.195, -3.48, -0.09)))
+  | add(cyl(0.009, 0.18, segs=12) | rot(-28, 0, 0) | move(0, -3.96, -0.24))
+  | add(cyl(0.008, 0.20, segs=12, axis=x, at=(0, -3.08, 0.14)))
+  | add(tube([(-0.05, -3.95, -0.43), (-0.11, -4.08, -0.50), (-0.06, -4.18, -0.42)], r=0.009))
+  | add(tube([( 0.05, -3.95, -0.43), ( 0.11, -4.08, -0.50), ( 0.06, -4.18, -0.42)], r=0.009))
+  | group("trailer_bow")
+  | mat("chrome_steel", color=(0.93, 0.94, 0.97), metallic=0.96, roughness=0.08)
+
+# Jack Solid Dual Caster Wheel (center Z = -0.620, radius = 0.075 -> bottom Z = -0.695 flush on floor!)
+tongue_jack_wheel = cyl(0.075, 0.054, segs=24, axis=x, at=(-0.14, -3.48, -0.620))
+  | bevel(outer_rim, 0.010)
+  | group("trailer_bow")
+  | mat("tire_rubber", color=(0.04, 0.04, 0.05), metallic=0.10, roughness=0.86)
+
+# 6. STERN PADDED GUIDE-ON POSTS & WATERPROOF SEQUENTIAL LED TAIL/MARKER LIGHTS
+_guide_arm_r = tube([
+  (0.98, 2.74, -0.41),
+  (1.18, 2.74, -0.41),
+  (1.22, 2.74, -0.24),
+  (1.22, 2.74,  0.42)
+], r=0.020)
+_guide_arm_l = _guide_arm_r | mirror(x)
+
+stern_guide_brackets = _guide_arm_l
+  | add(_guide_arm_r)
+  | group("trailer_guides")
+  | mat("chrome_steel", color=(0.90, 0.91, 0.95), metallic=0.94, roughness=0.10)
+
+stern_guide_pads = cyl(0.044, 0.56, segs=22, at=(-1.22, 2.74, 0.12))
+  | add(cyl(0.044, 0.56, segs=22, at=( 1.22, 2.74, 0.12)))
+  | group("trailer_guides")
+  | mat("trailer_frame", color=(0.07, 0.07, 0.09), metallic=0.25, roughness=0.68)
+
+stern_guide_rings = cyl(0.047, 0.045, segs=22, at=(-1.22, 2.74, 0.28))
+  | add(cyl(0.047, 0.045, segs=22, at=( 1.22, 2.74, 0.28)))
+  | add(cyl(0.047, 0.045, segs=22, at=(-1.22, 2.74, -0.04)))
+  | add(cyl(0.047, 0.045, segs=22, at=( 1.22, 2.74, -0.04)))
+  | group("trailer_guides")
+  | mat("trailer_accent", color=(0.55, 0.36, 0.96), metallic=0.55, roughness=0.22)
+
+# Sequential Waterproof LED Tail Light Bars & Fender Clearance LEDs
+trailer_leds = (box(0.28, 0.026, 0.042, at=(-0.78, 2.90, -0.41)) | bevel(all, 0.006))
+  | add(box(0.28, 0.026, 0.042, at=( 0.78, 2.90, -0.41)) | bevel(all, 0.006))
+  | add(cyl(0.024, 0.04, segs=16, at=(-1.22, 2.74, 0.42)))
+  | add(cyl(0.024, 0.04, segs=16, at=( 1.22, 2.74, 0.42)))
+  | add(box(0.016, 0.08, 0.022, at=(-1.325, 0.48, -0.385)))
+  | add(box(0.016, 0.08, 0.022, at=( 1.325, 0.48, -0.385)))
+  | add(box(0.016, 0.08, 0.022, at=(-1.325, 2.24, -0.385)))
+  | add(box(0.016, 0.08, 0.022, at=( 1.325, 2.24, -0.385)))
+  | group("trailer_lights")
+  | mat("trailer_led", color=(0.76, 0.48, 1.0), emissive=(0.55, 0.36, 0.96))
