@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight, Check, ChevronRight, Compass, Eye, Layers,
-  Menu, MessageCircle, Scale, ShoppingBag, Sliders, User,
+  Menu, MessageCircle, Play, Scale, ShoppingBag, Sliders, User,
   Volume2, VolumeX, Waves, Wrench, X, Zap
 } from 'lucide-react';
 
 import BoatScene3D from './components/BoatScene3D';
+import FuriusImmersiveIntro from './components/FuriusImmersiveIntro';
 import TiltCard3D from './components/TiltCard3D';
 import ScrollStory3D from './components/ScrollStory3D';
 import StudioConfigurator3D, { EvaLiveSwatch } from './components/StudioConfigurator3D';
@@ -32,75 +33,6 @@ import {
   MOTOR_OPTIONS,
 } from './data/furiusData';
 import { soundFX } from './utils/soundEngine';
-
-// ============================================================================
-// PRELOADER RADICAL DE IGNIÇÃO (PRETO OBSIDIANA, BRANCO & VERMELHO)
-// ============================================================================
-function TelemetryBoot({ onDone }) {
-  const [pct, setPct] = useState(0);
-
-  useEffect(() => {
-    const start = performance.now();
-    const duration = 1100;
-    let raf;
-    const tick = (now) => {
-      const p = Math.min(100, Math.round(((now - start) / duration) * 100));
-      setPct(p);
-      if (p < 100) {
-        raf = requestAnimationFrame(tick);
-      } else {
-        setTimeout(onDone, 160);
-      }
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [onDone]);
-
-  return (
-    <motion.div
-      exit={{ opacity: 0, scale: 1.04 }}
-      transition={{ duration: 0.42, ease: 'easeOut' }}
-      className="fixed inset-0 z-[120] bg-[#000000] bg-cad-grid flex flex-col items-center justify-between p-8"
-    >
-      <div className="w-full max-w-[1600px] flex justify-between items-center text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500">
-        <span>FURIUS BARCOS • 9 ANOS PRODUZINDO SONHOS</span>
-        <button
-          type="button"
-          onClick={onDone}
-          className="text-zinc-300 hover:text-[#A855F7] transition-colors"
-        >
-          ENTRAR DIRETO [ESC]
-        </button>
-      </div>
-
-      <div className="text-center space-y-5 max-w-md w-full">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#A855F7]/15 border border-[#8B5CF6]/45 text-[10px] font-mono-tech font-bold text-white uppercase tracking-widest">
-          <span className="w-2 h-2 rounded-full bg-[#A855F7] animate-ping" />
-          <ScrambleText text="IGNIÇÃO HIDRODINÂMICA 3D" scrambleOnHover={false} />
-        </div>
-        <img
-          src="/furius-logo.svg"
-          alt="Furius Barcos"
-          className="h-12 sm:h-16 w-auto mx-auto object-contain drop-shadow-[0_0_26px_rgba(139,92,246,0.48)]"
-        />
-        <div className="w-full h-1.5 bg-white/10 overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-[#4A0C6B] via-[#8B5CF6] to-white transition-all duration-75"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-        <div className="flex justify-between text-[11px] font-mono-tech text-zinc-400">
-          <span>STEPPED-V HULL + MERCURY RACING</span>
-          <span className="text-[#A855F7] font-bold">{pct}%</span>
-        </div>
-      </div>
-
-      <div className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-600">
-        FURIUS.COM.BR • BARCOS DE ALTA PERFORMANCE
-      </div>
-    </motion.div>
-  );
-}
 
 // ============================================================================
 // MODAL VIP OWNERS CLUB
@@ -548,7 +480,7 @@ export default function App() {
       <TacticalCursor />
 
       <AnimatePresence>
-        {booting && <TelemetryBoot onDone={() => setBooting(false)} />}
+        {booting && <FuriusImmersiveIntro onDone={() => setBooting(false)} />}
       </AnimatePresence>
 
       {/* Barra Superior de Progresso Laser Branca & Vermelha */}
@@ -697,6 +629,18 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                soundFX.playWhoosh();
+                setBooting(true);
+              }}
+              className="w-9 h-9 rounded-lg border bg-white/5 border-white/10 text-zinc-400 hover:text-[#A855F7] hover:border-[#8B5CF6]/50 flex items-center justify-center transition-all cursor-pointer"
+              title="Rever Intro Imersiva Furius"
+            >
+              <Play size={14} />
+            </button>
+
             <button
               type="button"
               onClick={() => setSoundOn(soundFX.toggle())}
