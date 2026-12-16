@@ -1,14 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Compass, Cpu, Layers, Shield, Zap } from 'lucide-react';
+import { ArrowRight, Compass, Cpu, Layers, Shield, Zap } from 'lucide-react';
 import BoatScene3D from './BoatScene3D';
-import { ScrambleText, SplitKineticHeading } from './KineticTypography';
 import { BOAT_MODELS, HULL_COLORS, MOTOR_OPTIONS, STORY_CHAPTERS } from '../data/furiusData';
 import { soundFX } from '../utils/soundEngine';
 
+// ============================================================================
+// TASTE-SKILL DEALT STICKY MOMENT (1 Único Contexto WebGL + Zero Scroll Fade-In)
+// ============================================================================
 export default function ScrollStory3D({ onJumpToStudio }) {
   const sectionRef = useRef(null);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsDesktop(window.innerWidth >= 1024);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -31,8 +41,8 @@ export default function ScrollStory3D({ onJumpToStudio }) {
 
   const current = STORY_CHAPTERS[activeIdx] || STORY_CHAPTERS[0];
   const showcaseModel = BOAT_MODELS[0];
-  const showcaseColor = HULL_COLORS[0]; // Roxo Furius Oficial (#4A0C6B / Violeta)
-  const showcaseMotor = MOTOR_OPTIONS[3]; // Mercury V8 300R
+  const showcaseColor = HULL_COLORS[0];
+  const showcaseMotor = MOTOR_OPTIONS[3];
 
   const icons = [Zap, Layers, Cpu, Compass];
   const ActiveIcon = icons[activeIdx] || Shield;
@@ -40,30 +50,28 @@ export default function ScrollStory3D({ onJumpToStudio }) {
   return (
     <section
       id="engenharia-3d"
+      data-moment="pinned-chapters"
       ref={sectionRef}
-      className="relative bg-[#000000] border-t border-white/10"
+      className="relative bg-[#09080E]"
     >
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12 py-16 lg:py-0">
+      <div className="ts-wrap py-20 lg:py-0">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Coluna Esquerda: Capítulos Narrativos */}
-          <div className="lg:col-span-5 lg:py-28 space-y-12 lg:space-y-[36vh]">
-            <div className="space-y-4">
-              <span className="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold uppercase tracking-[0.25em] text-[#A855F7]">
-                <span className="w-2 h-2 rounded-full bg-[#8B5CF6] animate-ping" />
-                <ScrambleText text="IMERSÃO GUIADA POR SCROLL 3D" />
+          {/* Coluna Esquerda: Capítulos Técnicos */}
+          <div className="lg:col-span-5 lg:py-24 space-y-10 lg:space-y-[26vh]">
+            <div className="space-y-3">
+              <span className="text-[13px] font-medium text-[#A855F7] block">
+                Engenharia naval em CAD B-Rep
               </span>
-              <SplitKineticHeading
-                text="ENGENHARIA VISÍVEL EM TEMPO REAL."
-                highlightWords={['TEMPO', 'REAL.']}
-                className="text-3xl sm:text-5xl font-display font-bold uppercase tracking-tight leading-[0.95]"
-              />
-              <p className="text-sm text-zinc-400 leading-relaxed">
-                Role a página ou selecione um capítulo para voar com a câmera 3D pelo casco Stepped-V, ativar o Raio-X estrutural TIG e testar a propulsão Mercury Racing.
-              </p>
+              <h2 className="text-3xl sm:text-4xl xl:text-[42px] font-display font-bold tracking-tight leading-[1.08] text-white">
+                Estrutura visível em tempo real.{' '}
+                <span className="text-[#9E9EA8] font-normal">
+                  Casco Stepped-V, solda TIG e propulsão Mercury capítulo a capítulo.
+                </span>
+              </h2>
             </div>
 
-            {/* Pílulas rápidas Mobile */}
-            <div className="flex lg:hidden flex-wrap gap-2 sticky top-20 z-30 py-2 bg-[#000000]/90 backdrop-blur-md">
+            {/* Pílulas rápidas Mobile/Tablet */}
+            <div className="flex lg:hidden flex-wrap gap-2 sticky top-[60px] z-30 py-2.5 bg-[#09080E]/95">
               {STORY_CHAPTERS.map((ch, idx) => (
                 <button
                   key={ch.index}
@@ -72,87 +80,79 @@ export default function ScrollStory3D({ onJumpToStudio }) {
                     soundFX.playWhoosh();
                     setActiveIdx(idx);
                   }}
-                  className={`px-3 py-1.5 text-[11px] font-mono-tech font-bold uppercase rounded border transition-all ${
+                  className={`min-h-[44px] px-4 text-[13px] font-medium rounded-lg border transition-colors cursor-pointer ${
                     activeIdx === idx
-                      ? 'bg-[#8B5CF6] text-white border-[#8B5CF6]'
-                      : 'bg-[#09080E] text-zinc-400 border-white/10'
+                      ? 'bg-furius-brand text-white border-[#8B5CF6]'
+                      : 'bg-[#000000] text-zinc-300 border-white/15'
                   }`}
                 >
-                  0{idx + 1}
+                  Capítulo 0{idx + 1}
                 </button>
               ))}
             </div>
 
-            {/* Palco 3D Mobile */}
-            <div className="lg:hidden relative h-[320px] sm:h-[400px] rounded-2xl overflow-hidden border border-[#8B5CF6]/35 bg-[#09080E] bg-cad-grid shadow-2xl">
-              <BoatScene3D
-                model={showcaseModel}
-                hullColor={showcaseColor}
-                motor={showcaseMotor}
-                selectedAccs={['eva', 'sonar', 'led', 'trolling']}
-                cameraPreset={current.cameraPreset}
-                envMode={current.envMode}
-                throttle={current.throttle}
-                forceHatchesOpen={Boolean(current.openHatches)}
-                showHotspots={false}
-              />
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-2 rounded-lg glass-panel text-[10px] font-mono-tech uppercase">
-                <span className="text-white font-bold">{current.metric}</span>
-                <span className="text-[#A855F7] font-bold">MODO: {current.envMode.toUpperCase()}</span>
+            {/* Palco 3D Mobile/Tablet (montado apenas abaixo de 1024px) */}
+            {!isDesktop && (
+              <div className="relative h-[340px] sm:h-[420px] rounded-[20px] overflow-hidden border border-white/15 bg-[#000000] bg-cad-grid">
+                <BoatScene3D
+                  model={showcaseModel}
+                  hullColor={showcaseColor}
+                  motor={showcaseMotor}
+                  selectedAccs={['sonar', 'led', 'trolling', 'trailer']}
+                  cameraPreset={current.cameraPreset}
+                  envMode={current.envMode}
+                  throttle={current.throttle}
+                  forceHatchesOpen={Boolean(current.openHatches)}
+                  showHotspots={false}
+                />
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3.5 py-2.5 rounded-xl glass-panel text-[13px]">
+                  <span className="text-white font-medium">{current.metric}</span>
+                  <span className="text-[#A855F7] font-mono-tech font-semibold">
+                    {current.envMode === 'xray' ? 'Raio-X TIG' : 'Oceano CFD'}
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
 
             {STORY_CHAPTERS.map((chap, idx) => {
               const Icon = icons[idx] || Shield;
               const isCurrent = activeIdx === idx;
               return (
-                <motion.div
+                <article
                   key={chap.index}
-                  data-cursor
                   onClick={() => {
                     soundFX.playWhoosh();
                     setActiveIdx(idx);
                   }}
-                  initial={{ opacity: 0.35, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: false, amount: 0.4 }}
-                  className={`relative overflow-hidden cursor-pointer p-6 sm:p-8 rounded-2xl border transition-all duration-300 ${
+                  className={`ts-card ts-card--interactive cursor-pointer p-6 sm:p-8 ${
                     isCurrent
-                      ? 'glass-panel-violet border-[#8B5CF6]/60 shadow-2xl'
-                      : 'bg-[#09080E]/70 border-white/5 hover:border-white/20'
+                      ? 'glass-panel-violet border-[#8B5CF6]/65'
+                      : 'bg-[#000000]/80 border-white/10'
                   }`}
                 >
-                  {/* Marca d'água gigante cinética de fundo */}
-                  <span className="pointer-events-none select-none absolute -bottom-3 right-2 text-6xl sm:text-7xl font-display font-bold uppercase text-white/[0.04] tracking-tighter">
-                    {chap.watermark}
-                  </span>
-
-                  <div className="relative z-10 flex items-center justify-between gap-4 mb-4">
-                    <span className="text-[11px] font-mono-tech font-bold tracking-[0.22em] text-[#A855F7] uppercase">
+                  <div className="flex items-center justify-between gap-4 mb-4">
+                    <span className="text-[13px] font-mono-tech font-medium text-[#A855F7]">
                       {chap.index}
                     </span>
                     <div
-                      className={`w-9 h-9 rounded-lg flex items-center justify-center border ${
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center border ${
                         isCurrent
-                          ? 'bg-[#8B5CF6] text-white border-[#8B5CF6]'
+                          ? 'bg-[#7C3AED] text-white border-[#A855F7]'
                           : 'bg-white/5 text-zinc-300 border-white/10'
                       }`}
                     >
                       <Icon size={18} />
                     </div>
                   </div>
-                  <h3 className="relative z-10 text-2xl sm:text-3xl font-display font-bold uppercase tracking-tight text-white">
+                  <h3 className="text-2xl sm:text-[28px] font-display font-bold tracking-tight text-white leading-tight">
                     {chap.title}
                   </h3>
-                  <p className="relative z-10 text-xs font-mono-tech text-zinc-300 mt-2">
-                    {chap.subtitle}
-                  </p>
-                  <p className="relative z-10 text-sm text-zinc-400 font-light leading-relaxed mt-4">
+                  <p className="text-[15px] font-medium text-zinc-200 mt-2">{chap.subtitle}</p>
+                  <p className="text-[16px] text-zinc-300 leading-relaxed mt-3">
                     {chap.description}
                   </p>
-                  <div className="relative z-10 mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-                    <span className="text-[11px] font-mono-tech font-bold uppercase tracking-wider text-white">
-                      <span className="text-[#A855F7] mr-1.5">■</span>
+                  <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-[13px] font-mono-tech font-medium text-zinc-200">
                       {chap.metric}
                     </span>
                     <button
@@ -162,29 +162,25 @@ export default function ScrollStory3D({ onJumpToStudio }) {
                         soundFX.playConfirm();
                         onJumpToStudio('makinus-630');
                       }}
-                      className="text-[11px] font-display font-bold uppercase tracking-widest text-[#A855F7] hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] text-[14px] font-semibold text-[#A855F7] hover:text-white transition-colors cursor-pointer group"
                     >
-                      Testar no Estúdio 3D →
+                      <span>Abrir no Estúdio 3D</span>
+                      <ArrowRight size={15} className="m-arrow" />
                     </button>
                   </div>
-                </motion.div>
+                </article>
               );
             })}
           </div>
 
-          {/* Coluna Direita Sticky Desktop */}
-          <div className="hidden lg:flex lg:col-span-7 sticky top-24 h-[calc(100vh-7.5rem)] py-4 flex-col">
-            <div className="relative flex-1 rounded-3xl overflow-hidden border border-white/15 bg-[#09080E] bg-cad-grid bg-radial-glow shadow-[0_25px_90px_rgba(0,0,0,0.9)]">
-              <div className="absolute top-5 left-5 right-16 z-20 flex items-center justify-between pointer-events-none">
-                <div className="glass-panel px-4 py-2 rounded-lg flex items-center gap-3">
+          {/* Coluna Direita Sticky Desktop (montada apenas >= 1024px) */}
+          <div className="hidden lg:flex lg:col-span-7 sticky top-[88px] h-[calc(100svh-6.8rem)] py-3 flex-col">
+            <div className="relative flex-1 rounded-[20px] overflow-hidden border border-white/15 bg-[#000000] bg-cad-grid bg-radial-glow">
+              <div className="absolute top-4 left-4 right-24 z-20 flex items-center justify-between pointer-events-none">
+                <div className="glass-panel px-4 py-2.5 rounded-xl flex items-center gap-3">
                   <ActiveIcon size={16} className="text-[#A855F7]" />
                   <div>
-                    <p className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-400">
-                      CÂMERA COREOGRAFADA 3D
-                    </p>
-                    <p className="text-xs font-display font-bold uppercase text-white">
-                      {current.index}
-                    </p>
+                    <p className="text-[13px] font-medium text-white">{current.index}</p>
                   </div>
                 </div>
 
@@ -197,47 +193,53 @@ export default function ScrollStory3D({ onJumpToStudio }) {
                         soundFX.playWhoosh();
                         setActiveIdx(i);
                       }}
-                      className={`h-2 rounded-full transition-all ${
-                        activeIdx === i ? 'w-10 bg-[#8B5CF6]' : 'w-2.5 bg-white/20 hover:bg-white/50'
-                      }`}
-                      aria-label={`Capítulo ${i + 1}`}
-                    />
+                      className="h-11 px-1 flex items-center cursor-pointer"
+                      aria-label={`Selecionar capítulo ${i + 1}`}
+                    >
+                      <span
+                        className={`block h-2 rounded-full transition-all ${
+                          activeIdx === i
+                            ? 'w-9 bg-[#8B5CF6]'
+                            : 'w-2.5 bg-white/25 hover:bg-white/55'
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
               </div>
 
-              <BoatScene3D
-                model={showcaseModel}
-                hullColor={showcaseColor}
-                motor={showcaseMotor}
-                selectedAccs={['eva', 'sonar', 'led', 'trolling']}
-                cameraPreset={current.cameraPreset}
-                envMode={current.envMode}
-                throttle={current.throttle}
-                forceHatchesOpen={Boolean(current.openHatches)}
-                showHotspots={false}
-              />
+              {isDesktop && (
+                <BoatScene3D
+                  model={showcaseModel}
+                  hullColor={showcaseColor}
+                  motor={showcaseMotor}
+                  selectedAccs={['sonar', 'led', 'trolling', 'trailer']}
+                  cameraPreset={current.cameraPreset}
+                  envMode={current.envMode}
+                  throttle={current.throttle}
+                  forceHatchesOpen={Boolean(current.openHatches)}
+                  showHotspots={false}
+                />
+              )}
 
-              <div className="absolute bottom-5 left-5 right-5 z-20 flex items-center justify-between gap-4 glass-panel px-5 py-3.5 rounded-xl pointer-events-none">
+              <div className="absolute bottom-4 left-4 right-4 z-20 flex items-center justify-between gap-4 glass-panel px-5 py-3.5 rounded-xl pointer-events-none">
                 <div>
-                  <span className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-500 block">
-                    EMBARCAÇÃO EM ANÁLISE CAD
-                  </span>
-                  <span className="text-sm font-display font-bold uppercase text-white">
-                    FURIUS MAKINUS 630 • MERCURY V8 300R
+                  <span className="text-[13px] text-zinc-400 block">Embarcação em inspeção CAD</span>
+                  <span className="text-[15px] font-display font-bold text-white">
+                    Furius Makinus 630 • Mercury V8 300R
                   </span>
                 </div>
                 <div className="flex items-center gap-6">
                   <div>
-                    <span className="text-[10px] font-mono-tech uppercase text-zinc-500 block">AMBIENTE</span>
-                    <span className="text-xs font-mono-tech font-bold text-white uppercase">
-                      {current.envMode === 'xray' ? 'RAIO-X SOLDA TIG' : 'OCEANO CFD'}
+                    <span className="text-[13px] text-zinc-400 block">Ambiente</span>
+                    <span className="text-[14px] font-mono-tech font-semibold text-white">
+                      {current.envMode === 'xray' ? 'Raio-X Solda TIG' : 'Oceano CFD'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] font-mono-tech uppercase text-zinc-500 block">ACELERAÇÃO</span>
-                    <span className="text-xs font-mono-tech font-bold text-[#A855F7]">
-                      {current.throttle}% POTÊNCIA
+                    <span className="text-[13px] text-zinc-400 block">Aceleração</span>
+                    <span className="text-[14px] font-mono-tech font-semibold text-[#A855F7]">
+                      {current.throttle}% potência
                     </span>
                   </div>
                 </div>
