@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight, Check, Cpu, Gauge, Grid, Layers, Palette, RotateCcw, ShieldCheck, Sparkles, Waves
+  ArrowUpRight, Check, Cpu, Gauge, Grid, Layers, Palette, RotateCcw, ShieldCheck, Sparkles, Waves
 } from 'lucide-react';
 import BoatScene3D from './BoatScene3D';
 import { paintEvaDualToneCanvases } from '../utils/evaTextureEngine';
-import { SpeedTachometerHUD } from './KineticTypography';
+import {
+  MagneticButton, ScrambleText, SpeedTachometerHUD, SplitKineticHeading
+} from './KineticTypography';
 import {
   ACCESSORIES,
   BOAT_MODELS,
@@ -173,20 +175,24 @@ export default function StudioConfigurator3D({
   return (
     <section
       id="configurador"
-      className="relative py-20 md:py-28 bg-[#000000] overflow-hidden"
+      className="relative py-20 md:py-32 bg-[#000000] border-t border-white/10 overflow-hidden"
     >
-      <div className="relative z-10 ts-wrap">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-          <div className="max-w-3xl space-y-2">
-            <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[#A855F7]">
-              <Cpu size={15} /> Estúdio de configuração 3D • Forma CAD B-Rep
+      {/* Marca d'água monumental de fundo */}
+      <div className="pointer-events-none select-none absolute top-10 right-6 text-[18vw] leading-none font-display font-bold uppercase text-white/[0.02] tracking-tighter">
+        STUDIO
+      </div>
+
+      <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+          <div>
+            <span className="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold tracking-[0.28em] uppercase text-[#A855F7]">
+              <Cpu size={14} /> <ScrambleText text="FURIUS 3D STUDIO • FORMA CAD B-REP + PISOS EVA CNC" />
             </span>
-            <h2 className="text-3xl sm:text-4xl xl:text-[44px] font-display font-bold tracking-tight leading-[1.08] text-white">
-              Construa e pilote seu Furius em 3D.{' '}
-              <span className="text-[#9E9EA8] font-normal">
-                Pintura oficial, piso EVA CNC, propulsão Mercury e carreta em tempo real.
-              </span>
-            </h2>
+            <SplitKineticHeading
+              text="CONSTRUA & PILOTE SEU FURIUS EM 3D"
+              highlightWords={['FURIUS', '3D']}
+              className="text-3xl sm:text-5xl md:text-6xl font-display font-bold uppercase tracking-tight mt-2"
+            />
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -200,13 +206,13 @@ export default function StudioConfigurator3D({
                   if (id === 'xray') setCameraPreset('xray');
                   else if (id === 'showroom') setCameraPreset('trailer');
                 }}
-                className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-[13px] font-medium border transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-mono-tech font-bold uppercase tracking-wider border transition-all ${
                   envMode === id
-                    ? 'bg-furius-brand text-white border-[#8B5CF6]'
-                    : 'bg-[#09080E] text-zinc-200 border-white/15 hover:border-white/35'
+                    ? 'bg-furius-brand text-white border-[#8B5CF6] shadow-lg shadow-[#7C3AED]/30'
+                    : 'bg-[#09080E] text-zinc-300 border-white/10 hover:border-white/35'
                 }`}
               >
-                <Icon size={15} />
+                <Icon size={14} />
                 <span>{label}</span>
               </button>
             ))}
@@ -968,18 +974,18 @@ export default function StudioConfigurator3D({
                 </div>
               </div>
 
-              <button
-                type="button"
+              <MagneticButton
                 onClick={handleAddOrder}
-                className="ts-btn ts-btn--primary w-full py-3.5 text-[15px]"
+                variant="primary"
+                className="w-full py-4 px-6 text-sm"
               >
-                <span>Adicionar barco 3D ao pedido</span>
-                <ArrowRight size={17} className="m-arrow" />
-              </button>
+                <span>Adicionar Barco 3D ao Pedido</span>
+                <ArrowUpRight size={18} />
+              </MagneticButton>
 
-              <div className="flex items-center justify-center gap-2 text-[13px] text-zinc-400">
-                <ShieldCheck size={15} className="text-[#A855F7]" />
-                <span>Garantia estrutural de 5 anos de fábrica • Entrega segurada no Brasil</span>
+              <div className="flex items-center justify-center gap-2 text-[11px] text-zinc-400">
+                <ShieldCheck size={14} className="text-[#A855F7]" />
+                <span>Garantia Estrutural de 5 Anos de Fábrica • Entrega Segurada Brasil</span>
               </div>
             </div>
           </div>

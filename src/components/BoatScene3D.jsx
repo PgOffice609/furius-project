@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { FolderOpen, Maximize2, Minimize2, Pause, Play } from 'lucide-react';
+import { FolderOpen, Maximize2, Minimize2 } from 'lucide-react';
 import { DEFAULT_EVA_CONFIG, EVA_COLOR_COMBOS, HOTSPOTS_3D } from '../data/furiusData';
 import { paintEvaDualToneCanvases } from '../utils/evaTextureEngine';
 import { soundFX } from '../utils/soundEngine';
@@ -351,11 +351,6 @@ export default function BoatScene3D({
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [localHatchesOpen, setLocalHatchesOpen] = useState(false);
-  const [motionPaused, setMotionPaused] = useState(() =>
-    typeof window !== 'undefined'
-      ? Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-      : false
-  );
 
   const hatchesOpen =
     typeof forceHatchesOpen === 'boolean' ? forceHatchesOpen : localHatchesOpen;
@@ -371,7 +366,6 @@ export default function BoatScene3D({
     throttle,
     hatchesOpen,
     showHotspots,
-    motionPaused,
   });
 
   useEffect(() => {
@@ -386,7 +380,6 @@ export default function BoatScene3D({
       throttle,
       hatchesOpen,
       showHotspots,
-      motionPaused,
     };
   }, [
     model,
@@ -399,7 +392,6 @@ export default function BoatScene3D({
     throttle,
     hatchesOpen,
     showHotspots,
-    motionPaused,
   ]);
 
   useEffect(() => {
@@ -885,17 +877,13 @@ export default function BoatScene3D({
     const desiredCamPos = new THREE.Vector3();
     const desiredTarget = new THREE.Vector3();
     const offsetSpherical = new THREE.Spherical();
-    let simElapsed = 0;
     let rafId;
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const rawDt = Math.min(clock.getDelta(), 0.05);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
       const st = stateRef.current;
-      const simDt = st.motionPaused ? 0 : rawDt;
-      simElapsed += simDt;
-      const elapsed = simElapsed;
-      const dt = simDt;
 
       const thr = Math.max(0, Math.min(100, st.throttle)) / 100;
       const hasMotor = st.motor?.id !== 'none';
@@ -1211,22 +1199,8 @@ export default function BoatScene3D({
       {/* Canvas WebGL */}
       <div ref={mountRef} className="w-full h-full" />
 
-      {/* Ações Superiores Direitas: Pausa 3D (taste-skill loop-pause) + Abrir Tampas 3D + Fullscreen */}
+      {/* Ações Superiores Direitas: Abrir Tampas 3D (Forma) + Fullscreen */}
       <div className={`hidden sm:flex items-center gap-2 absolute z-30 ${controlsClassName}`}>
-        <button
-          type="button"
-          onClick={() => {
-            soundFX.playTick();
-            setMotionPaused((p) => !p);
-          }}
-          aria-pressed={motionPaused}
-          aria-label={motionPaused ? 'Retomar movimento 3D' : 'Pausar movimento 3D'}
-          title={motionPaused ? 'Retomar simulação 3D' : 'Pausar ondas e hélice 3D'}
-          className="w-8 h-8 rounded-full glass-panel hover:border-[#A855F7] text-zinc-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-        >
-          {motionPaused ? <Play size={13} /> : <Pause size={13} />}
-        </button>
-
         {typeof forceHatchesOpen !== 'boolean' && (
           <button
             type="button"
