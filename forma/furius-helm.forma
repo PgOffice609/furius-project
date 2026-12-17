@@ -1,0 +1,48 @@
+# ============================================================================
+# FURIUS RACING 3-SPOKE CARBON & BILLET STEERING WHEEL (FORMA 3D CAD)
+# High-Detail Scroll Flyby & Cockpit Inspection Model (furius-helm.forma)
+# ============================================================================
+
+def bolt_ring6(r, z) = [(r * cos(2 * pi * i / 6), r * sin(2 * pi * i / 6), z) for i in range(6)]
+
+# 1. Outer Anatomical Carbon-Fiber Wheel Rim + Thumb Grip Bolsters
+helm_rim_carbon = torus(0.175, 0.021, segs=48)
+  | group("helm_wheel")
+  | mat("carbon_console", color=(0.07, 0.07, 0.09), metallic=0.58, roughness=0.22)
+
+# Top Dead-Center Violet Racing Stripe & Ergonomic Side Grip Rings
+helm_top_marker = (torus(0.175, 0.0235, segs=44)
+  | cut(box(0.50, 0.50, 0.20, at=(0, -0.11, 0)))
+  | cut(box(0.24, 0.30, 0.20, at=(-0.145, 0.14, 0)))
+  | cut(box(0.24, 0.30, 0.20, at=( 0.145, 0.14, 0))))
+  | group("helm_accent")
+  | mat("motor_accent", color=(0.55, 0.36, 0.96), metallic=0.62, roughness=0.18)
+
+# 2. CNC-Machined 3-Spoke Slotted Billet Aluminum Spider
+_spoke_arm = (box(0.044, 0.155, 0.014, at=(0, 0.088, 0.004))
+  | bevel(vertical, 0.008)
+  | cut(box(0.016, 0.072, 0.04, at=(0, 0.092, 0.004)) | bevel(vertical, 0.005)))
+
+helm_spokes = (_spoke_arm | rot(0, 0, 60))
+  | add(_spoke_arm | rot(0, 0, -60))
+  | add(_spoke_arm | rot(0, 0, 180))
+  | add(cyl(0.064, 0.018, segs=36, at=(0, 0, -0.001)) | bevel(top_rim, 0.004))
+  | cut(cyl(0.0055, 0.05, segs=12), at=bolt_ring6(0.046, 0.0))
+  | group("helm_metal")
+  | mat("chrome_steel", color=(0.93, 0.94, 0.97), metallic=0.97, roughness=0.08)
+
+# 3. Center Anodized Hub Boss, Violet Racing Center Lock Nut & Tilt Column
+helm_center_hub = (cyl(0.054, 0.036, segs=36, at=(0, 0, -0.022)) | bevel(all, 0.005))
+  | add(cyl(0.036, 0.085, segs=32, at=(0, 0, -0.076)))
+  | group("helm_hub")
+  | mat("anodized_black", color=(0.07, 0.07, 0.09), metallic=0.78, roughness=0.25)
+
+helm_center_cap = (cyl(0.034, 0.016, segs=6, at=(0, 0, 0.014)) | bevel(top_rim, 0.004))
+  | group("helm_accent")
+  | mat("motor_accent", color=(0.55, 0.36, 0.96), metallic=0.68, roughness=0.16)
+
+helm_bolts = inst(
+  cyl(0.0048, 0.016, segs=6) | mat("chrome_steel", color=(0.95, 0.96, 0.98), metallic=0.98, roughness=0.06),
+  at=bolt_ring6(0.046, 0.006),
+  group="helm_metal"
+)

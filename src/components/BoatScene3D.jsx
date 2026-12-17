@@ -1,33 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { FolderOpen, Maximize2, Minimize2 } from 'lucide-react';
 import { DEFAULT_EVA_CONFIG, EVA_COLOR_COMBOS, HOTSPOTS_3D } from '../data/furiusData';
 import { paintEvaDualToneCanvases } from '../utils/evaTextureEngine';
+import {
+  createMeshyPbrMaterialSet,
+  ensureBoxProjectedUVs,
+  loadFormaGlb,
+} from '../utils/meshyPbrEngine';
 import { soundFX } from '../utils/soundEngine';
-
-// ============================================================================
-// CACHE GLOBAL DE MODELOS FORMA 3D (.GLB) PARA TROCA INSTANTÂNEA A 60 FPS
-// ============================================================================
-const gltfLoader = new GLTFLoader();
-const glbPromiseCache = new Map();
-
-function loadFormaGlb(url) {
-  if (!glbPromiseCache.has(url)) {
-    glbPromiseCache.set(
-      url,
-      new Promise((resolve, reject) => {
-        gltfLoader.load(
-          url,
-          (gltf) => resolve(gltf.scene),
-          undefined,
-          (err) => reject(err)
-        );
-      })
-    );
-  }
-  return glbPromiseCache.get(url);
-}
 
 // ============================================================================
 // ENVIRONMENT MAP PROCEDURAL PBR (PRETO OBSIDIANA, PRATA & VERMELHO FURIUS)
@@ -581,13 +562,17 @@ export default function BoatScene3D({
       bumpTex: evaBumpTex,
     } = createEvaMaterialTextures();
     const sonarTex = createSonarScreenTexture();
+    const meshyPbr = createMeshyPbrMaterialSet();
 
     const sharedHullMat = new THREE.MeshPhysicalMaterial({
       color: '#581082',
-      metalness: 0.64,
-      roughness: 0.16,
+      bumpMap: meshyPbr.flakeBumpTex,
+      bumpScale: 0.0014,
+      metalness: 0.66,
+      roughness: 0.15,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.09,
+      clearcoatRoughness: 0.07,
+      reflectivity: 1.0,
       side: THREE.DoubleSide,
     });
     const sharedAccentMat = new THREE.MeshStandardMaterial({
@@ -606,17 +591,18 @@ export default function BoatScene3D({
       clearcoat: 1.0,
       side: THREE.DoubleSide,
     });
-    const sharedChromeMat = new THREE.MeshPhysicalMaterial({
-      color: '#F4F4F7',
-      metalness: 0.96,
-      roughness: 0.08,
-      clearcoat: 0.6,
-    });
+    const sharedChromeMat = meshyPbr.brushedChromeMat;
+    const sharedCarbonMat = meshyPbr.carbonConsoleMat;
+    const sharedSeatMat = meshyPbr.alcantaraSeatMat;
+    const sharedAnodizedMat = meshyPbr.anodizedBilletMat;
+    const sharedRubrailMat = meshyPbr.matteRubrailMat;
     const sharedHatchMat = new THREE.MeshPhysicalMaterial({
       color: '#18181D',
-      metalness: 0.68,
-      roughness: 0.3,
-      clearcoat: 0.5,
+      bumpMap: meshyPbr.brushedBumpTex,
+      bumpScale: 0.002,
+      metalness: 0.7,
+      roughness: 0.28,
+      clearcoat: 0.55,
     });
     const sharedEvaMat = new THREE.MeshStandardMaterial({
       map: evaTex,
@@ -635,8 +621,10 @@ export default function BoatScene3D({
     });
     const sharedMotorBlackMat = new THREE.MeshPhysicalMaterial({
       color: '#070709',
-      metalness: 0.72,
-      roughness: 0.11,
+      bumpMap: meshyPbr.flakeBumpTex,
+      bumpScale: 0.001,
+      metalness: 0.74,
+      roughness: 0.1,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
     });
@@ -803,6 +791,10 @@ export default function BoatScene3D({
       sharedAccentMat,
       sharedGlassMat,
       sharedChromeMat,
+      sharedCarbonMat,
+      sharedSeatMat,
+      sharedAnodizedMat,
+      sharedRubrailMat,
       sharedHatchMat,
       sharedEvaMat,
       evaColorCanvas,
@@ -1105,15 +1097,30 @@ export default function BoatScene3D({
           if (!node.isMesh) return;
           const mName = node.material?.name || '';
           if (mName === 'hull_paint') {
+            node.geometry = ensureBoxProjectedUVs(node.geometry, 3.0);
             node.material = refs.sharedHullMat;
             if (node.name === 'hull_body') hullMeshForWire = node;
           } else if (mName === 'hull_accent') {
             node.material = refs.sharedAccentMat;
           } else if (mName === 'smoked_glass') {
             node.material = refs.sharedGlassMat;
-          } else if (mName === 'chrome_steel') {
+          } else if (mName === 'chrome_steel' || mName === 'tig_aluminum') {
+            node.geometry = ensureBoxProjectedUVs(node.geometry, 6.0);
             node.material = refs.sharedChromeMat;
+          } else if (mName === 'carbon_console') {
+            node.geometry = ensureBoxProjectedUVs(node.geometry, 9.0);
+            node.material = refs.sharedCarbonMat;
+          } else if (mName === 'seat_upholstery') {
+            node.geometry = ensureBoxProjectedUVs(node.geometry, 7.5);
+            node.material = refs.sharedSeatMat;
+          } else if (mName === 'anodized_black' || mName === 'deck_metal') {
+            node.geometry = ensureBoxProjectedUVs(node.geometry, 5.0);
+            node.material = refs.sharedAnodizedMat;
+          } else if (mName === 'matte_rubrail') {
+            node.geometry = ensureBoxProjectedUVs(node.geometry, 6.0);
+            node.material = refs.sharedRubrailMat;
           } else if (mName === 'hatch_aluminum') {
+            node.geometry = ensureBoxProjectedUVs(node.geometry, 5.0);
             node.material = refs.sharedHatchMat;
           } else if (mName === 'eva_foam') {
             node.geometry = buildEvaGeometryWithWorldUVs(node.geometry);
@@ -1205,8 +1212,12 @@ export default function BoatScene3D({
           <button
             type="button"
             onClick={() => {
-              soundFX.playWhoosh();
-              setLocalHatchesOpen((v) => !v);
+              const nextOpen = !hatchesOpen;
+              soundFX.playHatchToggle(nextOpen);
+              if (nextOpen) {
+                soundFX.speakTelemetry('Tampas náuticas abertas para inspeção dos paióis e viveiro aerado.');
+              }
+              setLocalHatchesOpen(nextOpen);
             }}
             className={`px-3 py-2 rounded-lg text-[10px] font-mono-tech font-bold uppercase tracking-wider inline-flex items-center gap-1.5 border transition-all cursor-pointer ${
               hatchesOpen
@@ -1244,7 +1255,10 @@ export default function BoatScene3D({
               }}
               type="button"
               onClick={() => {
-                soundFX.playWhoosh();
+                soundFX.playSonarPing();
+                if (!isSelected) {
+                  soundFX.speakTelemetry(`${hs.title}: ${hs.detail}`);
+                }
                 if (onSelectHotspot) onSelectHotspot(isSelected ? null : hs);
               }}
               className="absolute top-0 left-0 z-20 group flex items-center gap-2 transition-opacity duration-200"
@@ -1279,8 +1293,9 @@ export default function BoatScene3D({
             <button
               type="button"
               onClick={() => {
-                soundFX.playWhoosh();
-                setLocalHatchesOpen((v) => !v);
+                const nextOpen = !hatchesOpen;
+                soundFX.playHatchToggle(nextOpen);
+                setLocalHatchesOpen(nextOpen);
               }}
               className={`px-2.5 py-1.5 rounded-lg text-[10px] font-mono-tech font-bold uppercase border backdrop-blur-md ${
                 hatchesOpen

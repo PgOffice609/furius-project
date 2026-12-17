@@ -3,16 +3,18 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight, Check, ChevronRight, Compass, Eye, Layers,
   Menu, MessageCircle, Play, Scale, ShoppingBag, Sliders, User,
-  Volume2, VolumeX, Waves, Wrench, X, Zap
+  Waves, Wrench, X, Zap
 } from 'lucide-react';
 
 import BoatScene3D from './components/BoatScene3D';
 import FuriusImmersiveIntro from './components/FuriusImmersiveIntro';
+import ScrollFlybyOverlay3D from './components/ScrollFlybyOverlay3D';
 import TiltCard3D from './components/TiltCard3D';
 import ScrollStory3D from './components/ScrollStory3D';
 import StudioConfigurator3D, { EvaLiveSwatch } from './components/StudioConfigurator3D';
 import CheckoutDrawer from './components/CheckoutDrawer';
 import { CompareModal, SpecModal3D } from './components/SpecAndCompareModals';
+import VoiceStudioDock from './components/VoiceStudioDock';
 import {
   MagneticButton,
   ScrambleText,
@@ -554,6 +556,18 @@ export default function App() {
         user={user}
       />
 
+      {/* Camada WebGL de Modelos 3D fazendo Passagem Dinâmica no Scroll */}
+      <ScrollFlybyOverlay3D
+        enabled={
+          view === 'home' &&
+          !booting &&
+          !specBoat &&
+          !compareOpen &&
+          !vipModalOpen &&
+          !isCartOpen
+        }
+      />
+
       {/* ==================================================================== */}
       {/* NAVBAR GLASS STEALTH BLACK                                           */}
       {/* ==================================================================== */}
@@ -641,18 +655,7 @@ export default function App() {
               <Play size={14} />
             </button>
 
-            <button
-              type="button"
-              onClick={() => setSoundOn(soundFX.toggle())}
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${
-                soundOn
-                  ? 'bg-[#4A0C6B]/40 border-[#8B5CF6] text-white'
-                  : 'bg-white/5 border-white/10 text-zinc-400 hover:text-white'
-              }`}
-              title={soundOn ? 'Som Telemétrico Ativado' : 'Ativar Som de Telemetria UI'}
-            >
-              {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
-            </button>
+            <VoiceStudioDock soundOn={soundOn} setSoundOn={setSoundOn} />
 
             <button
               type="button"
@@ -843,6 +846,7 @@ export default function App() {
                           type="button"
                           onClick={() => {
                             soundFX.playWhoosh();
+                            soundFX.speakTelemetry(`${b.name}: ${b.specSummary}.`);
                             setHeroModelId(id);
                             setHeroCamera('hero');
                           }}
@@ -925,7 +929,8 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => {
-                      soundFX.playWhoosh();
+                      soundFX.playSonarPing();
+                      soundFX.speakTelemetry('Raio-X estrutural ativado: longarinas e cavernas em alumínio soldado cem por cento em TIG.');
                       setHeroEnvMode('xray');
                       setHeroCamera('xray');
                     }}

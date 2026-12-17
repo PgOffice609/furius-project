@@ -392,6 +392,18 @@ cockpit_hardware = _wheel
   | group("cockpit")
   | mat("chrome_steel", color=(0.94, 0.95, 0.97), metallic=0.96, roughness=0.08)
 
+# Billet DTS Throttle Grip, Bow Shark-Eye Navigation Housings & Transom Tie-Down Eyes
+dts_throttle_grip = (box(0.056, 0.038, 0.028) | bevel(all, 0.008) | rot(-24, 0, 0) | move(${f(hb * 0.77)}, ${f(consoleY + 0.28)}, ${f(dz + 0.16)}))
+  | group("cockpit")
+  | mat("hull_accent", color=(0.55, 0.36, 0.96), metallic=0.58, roughness=0.22)
+
+bow_shark_nav_bezels = (box(0.032, 0.14, 0.028) | bevel(all, 0.007) | rot(0, 0, -21) | move(${f(-hb * 0.44)}, ${f(yAt(0.90))}, ${f(dz - 0.045)}))
+  | add(box(0.032, 0.14, 0.028) | bevel(all, 0.007) | rot(0, 0, 21) | move(${f(hb * 0.44)}, ${f(yAt(0.90))}, ${f(dz - 0.045)}))
+  | add(torus(0.026, 0.008, segs=24) | rot(90, 0, 0) | move(${f(-hb * 0.56)}, ${f(yAt(0.0) + 0.015)}, ${f(dz - 0.12)}))
+  | add(torus(0.026, 0.008, segs=24) | rot(90, 0, 0) | move(${f( hb * 0.56)}, ${f(yAt(0.0) + 0.015)}, ${f(dz - 0.12)}))
+  | group("hull")
+  | mat("chrome_steel", color=(0.94, 0.95, 0.97), metallic=0.96, roughness=0.08)
+
 ${grabRailsExpr}
 
 # Anatomical Race Bucket Seats with Dual Pass-Through Cutout Holes (Furos nos Bancos)
@@ -695,12 +707,13 @@ for (const cfg of FLEET_CONFIGS) {
   console.log(`[forma] Generated ${cfg.id}.forma`);
 }
 
-// 2. Compilar todos os 8 modelos (.glb + .svg blueprint) com verificação --strict (WT=ok NM=0)
+// 2. Compilar todos os 9 modelos (.glb + .svg blueprint) com verificação --strict (WT=ok NM=0)
 const ALL_MODELS = [
   ...FLEET_CONFIGS.map((c) => c.id),
   'mercury-engine',
   'mercury-prop',
   'furius-trailer',
+  'furius-helm',
 ];
 
 for (const name of ALL_MODELS) {

@@ -9,6 +9,15 @@ import { soundFX } from '../utils/soundEngine';
 export default function ScrollStory3D({ onJumpToStudio }) {
   const sectionRef = useRef(null);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsDesktop(window.innerWidth >= 1024);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -84,23 +93,25 @@ export default function ScrollStory3D({ onJumpToStudio }) {
             </div>
 
             {/* Palco 3D Mobile */}
-            <div className="lg:hidden relative h-[320px] sm:h-[400px] rounded-2xl overflow-hidden border border-[#8B5CF6]/35 bg-[#09080E] bg-cad-grid shadow-2xl">
-              <BoatScene3D
-                model={showcaseModel}
-                hullColor={showcaseColor}
-                motor={showcaseMotor}
-                selectedAccs={['eva', 'sonar', 'led', 'trolling']}
-                cameraPreset={current.cameraPreset}
-                envMode={current.envMode}
-                throttle={current.throttle}
-                forceHatchesOpen={Boolean(current.openHatches)}
-                showHotspots={false}
-              />
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-2 rounded-lg glass-panel text-[10px] font-mono-tech uppercase">
-                <span className="text-white font-bold">{current.metric}</span>
-                <span className="text-[#A855F7] font-bold">MODO: {current.envMode.toUpperCase()}</span>
+            {!isDesktop && (
+              <div className="lg:hidden relative h-[320px] sm:h-[400px] rounded-2xl overflow-hidden border border-[#8B5CF6]/35 bg-[#09080E] bg-cad-grid shadow-2xl">
+                <BoatScene3D
+                  model={showcaseModel}
+                  hullColor={showcaseColor}
+                  motor={showcaseMotor}
+                  selectedAccs={['eva', 'sonar', 'led', 'trolling']}
+                  cameraPreset={current.cameraPreset}
+                  envMode={current.envMode}
+                  throttle={current.throttle}
+                  forceHatchesOpen={Boolean(current.openHatches)}
+                  showHotspots={false}
+                />
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-2 rounded-lg glass-panel text-[10px] font-mono-tech uppercase">
+                  <span className="text-white font-bold">{current.metric}</span>
+                  <span className="text-[#A855F7] font-bold">MODO: {current.envMode.toUpperCase()}</span>
+                </div>
               </div>
-            </div>
+            )}
 
             {STORY_CHAPTERS.map((chap, idx) => {
               const Icon = icons[idx] || Shield;
@@ -206,17 +217,19 @@ export default function ScrollStory3D({ onJumpToStudio }) {
                 </div>
               </div>
 
-              <BoatScene3D
-                model={showcaseModel}
-                hullColor={showcaseColor}
-                motor={showcaseMotor}
-                selectedAccs={['eva', 'sonar', 'led', 'trolling']}
-                cameraPreset={current.cameraPreset}
-                envMode={current.envMode}
-                throttle={current.throttle}
-                forceHatchesOpen={Boolean(current.openHatches)}
-                showHotspots={false}
-              />
+              {isDesktop && (
+                <BoatScene3D
+                  model={showcaseModel}
+                  hullColor={showcaseColor}
+                  motor={showcaseMotor}
+                  selectedAccs={['eva', 'sonar', 'led', 'trolling']}
+                  cameraPreset={current.cameraPreset}
+                  envMode={current.envMode}
+                  throttle={current.throttle}
+                  forceHatchesOpen={Boolean(current.openHatches)}
+                  showHotspots={false}
+                />
+              )}
 
               <div className="absolute bottom-5 left-5 right-5 z-20 flex items-center justify-between gap-4 glass-panel px-5 py-3.5 rounded-xl pointer-events-none">
                 <div>

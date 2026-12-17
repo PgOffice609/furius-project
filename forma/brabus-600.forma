@@ -190,6 +190,18 @@ cockpit_hardware = _wheel
   | group("cockpit")
   | mat("chrome_steel", color=(0.94, 0.95, 0.97), metallic=0.96, roughness=0.08)
 
+# Billet DTS Throttle Grip, Bow Shark-Eye Navigation Housings & Transom Tie-Down Eyes
+dts_throttle_grip = (box(0.056, 0.038, 0.028) | bevel(all, 0.008) | rot(-24, 0, 0) | move(0.839, 0.306, 0.500))
+  | group("cockpit")
+  | mat("hull_accent", color=(0.55, 0.36, 0.96), metallic=0.58, roughness=0.22)
+
+bow_shark_nav_bezels = (box(0.032, 0.14, 0.028) | bevel(all, 0.007) | rot(0, 0, -21) | move(-0.480, -2.290, 0.295))
+  | add(box(0.032, 0.14, 0.028) | bevel(all, 0.007) | rot(0, 0, 21) | move(0.480, -2.290, 0.295))
+  | add(torus(0.026, 0.008, segs=24) | rot(90, 0, 0) | move(-0.610, 2.765, 0.220))
+  | add(torus(0.026, 0.008, segs=24) | rot(90, 0, 0) | move(0.610, 2.765, 0.220))
+  | group("hull")
+  | mat("chrome_steel", color=(0.94, 0.95, 0.97), metallic=0.96, roughness=0.08)
+
 grab_rails = tube([(-0.850, -0.442, 0.340), (-0.785, -1.058, 0.430), (-0.567, -1.842, 0.430), (-0.501, -2.066, 0.340)], r=0.015)
   | add(tube([(0.850, -0.442, 0.340), (0.785, -1.058, 0.430), (0.567, -1.842, 0.430), (0.501, -2.066, 0.340)], r=0.015))
   | group("cockpit")

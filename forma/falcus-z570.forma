@@ -188,6 +188,18 @@ cockpit_hardware = _wheel
   | group("cockpit")
   | mat("chrome_steel", color=(0.94, 0.95, 0.97), metallic=0.96, roughness=0.08)
 
+# Billet DTS Throttle Grip, Bow Shark-Eye Navigation Housings & Transom Tie-Down Eyes
+dts_throttle_grip = (box(0.056, 0.038, 0.028) | bevel(all, 0.008) | rot(-24, 0, 0) | move(0.778, 0.316, 0.470))
+  | group("cockpit")
+  | mat("hull_accent", color=(0.55, 0.36, 0.96), metallic=0.58, roughness=0.22)
+
+bow_shark_nav_bezels = (box(0.032, 0.14, 0.028) | bevel(all, 0.007) | rot(0, 0, -21) | move(-0.444, -2.186, 0.265))
+  | add(box(0.032, 0.14, 0.028) | bevel(all, 0.007) | rot(0, 0, 21) | move(0.444, -2.186, 0.265))
+  | add(torus(0.026, 0.008, segs=24) | rot(90, 0, 0) | move(-0.566, 2.635, 0.190))
+  | add(torus(0.026, 0.008, segs=24) | rot(90, 0, 0) | move(0.566, 2.635, 0.190))
+  | group("hull")
+  | mat("chrome_steel", color=(0.94, 0.95, 0.97), metallic=0.96, roughness=0.08)
+
 
 
 # Anatomical Race Bucket Seats with Dual Pass-Through Cutout Holes (Furos nos Bancos)

@@ -24,7 +24,7 @@ jack_plate = _jp_plate_base
   | group("jackplate")
   | mat("anodized_black", color=(0.10, 0.10, 0.12), metallic=0.82, roughness=0.26)
 
-# Twin Hydraulic Trim Cylinders + Tilt Pivot Tube + Hex Bolts
+# Twin Hydraulic Trim Cylinders + Tilt Pivot Tube + SeaStar Pro Front Hydraulic Steering Ram + Hex Bolts
 _ram_body = cyl(0.026, 0.22, segs=20, at=(0, 0.04, -0.03)) | rot(-22, 0, 0)
 _ram_rod  = cyl(0.013, 0.20, segs=16, at=(0, 0.08, 0.11)) | rot(-22, 0, 0)
 _pivot_tube = cyl(0.028, 0.42, segs=24, axis=x, at=(0, 0.05, 0.22))
@@ -36,6 +36,13 @@ trim_hydraulics = _pivot_tube
   | add(_hex_bolt, at=[(-0.20, -0.03, 0.16), (-0.20, -0.03, 0.06), (-0.20, -0.03, -0.04), (0.20, -0.03, 0.16), (0.20, -0.03, 0.06), (0.20, -0.03, -0.04)])
   | group("jackplate")
   | mat("chrome_steel", color=(0.92, 0.93, 0.95), metallic=0.96, roughness=0.08)
+
+steering_hydraulic_bar = cyl(0.022, 0.30, segs=20, axis=x, at=(0, -0.07, 0.25))
+  | add(cyl(0.010, 0.52, segs=16, axis=x, at=(0, -0.07, 0.25)))
+  | add(box(0.028, 0.11, 0.022, at=(-0.22, -0.02, 0.25)) | bevel(all, 0.004))
+  | add(box(0.028, 0.11, 0.022, at=( 0.22, -0.02, 0.25)) | bevel(all, 0.004))
+  | group("jackplate")
+  | mat("chrome_steel", color=(0.94, 0.95, 0.97), metallic=0.97, roughness=0.07)
 
 # Corrugated Rigging Hose curving from transom into cowling front
 rigging_tube = arc_tube(center=(0.08, -0.02, 0.34), rx=0.14, rz=0.11, start=-15, end=125, r=0.026)

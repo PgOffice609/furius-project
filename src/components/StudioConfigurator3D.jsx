@@ -201,10 +201,17 @@ export default function StudioConfigurator3D({
                 key={id}
                 type="button"
                 onClick={() => {
-                  soundFX.playWhoosh();
+                  if (id === 'xray') {
+                    soundFX.playSonarPing();
+                    soundFX.speakTelemetry('Modo Raio-X ativado: estrutura interna em alumínio naval soldada cem por cento em TIG.');
+                    setCameraPreset('xray');
+                  } else if (id === 'showroom') {
+                    soundFX.playWhoosh();
+                    setCameraPreset('trailer');
+                  } else {
+                    soundFX.playWhoosh();
+                  }
                   setEnvMode(id);
-                  if (id === 'xray') setCameraPreset('xray');
-                  else if (id === 'showroom') setCameraPreset('trailer');
                 }}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-mono-tech font-bold uppercase tracking-wider border transition-all ${
                   envMode === id
@@ -366,7 +373,11 @@ export default function StudioConfigurator3D({
                 value={throttle}
                 onChange={(e) => {
                   if (envMode !== 'ocean') setEnvMode('ocean');
-                  setThrottle(Number(e.target.value));
+                  const nextThr = Number(e.target.value);
+                  setThrottle(nextThr);
+                  if (motor.id !== 'none') {
+                    soundFX.pulseThrottleRev(nextThr);
+                  }
                 }}
                 aria-label="Manete de Aceleração 3D"
                 className="w-full furius-slider"
@@ -849,7 +860,12 @@ export default function StudioConfigurator3D({
                         key={opt.id}
                         type="button"
                         onClick={() => {
-                          soundFX.playWhoosh();
+                          if (opt.id !== 'none') {
+                            soundFX.playEngineIgnite();
+                            soundFX.speakTelemetry(`${opt.name} selecionado na popa.`);
+                          } else {
+                            soundFX.playTick();
+                          }
                           setMotorId(opt.id);
                           setCameraPreset('motor');
                         }}
